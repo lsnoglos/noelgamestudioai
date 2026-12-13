@@ -12,7 +12,7 @@ avdmanager create avd --name NoelTest --package "$image" --device pixel_4 <<<no
 if [[ -c /dev/kvm && ! -w /dev/kvm ]]; then
     sudo setfacl -m "u:$(id -un):rw" /dev/kvm
 fi
-emulator -avd NoelTest -no-audio -no-window -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics >"$sandbox/emulator.log" 2>&1 &
+emulator -avd NoelTest -no-audio -no-window -no-boot-anim -no-snapshot -gpu lavapipe -no-metrics >"$sandbox/emulator.log" 2>&1 &
 emu=$!
 trap 'kill "$emu" 2>/dev/null || true' EXIT
 base=https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable
@@ -39,12 +39,21 @@ for _ in {1..40}; do
     if grep -F 'Noel runtime | Bosque abandonado | 469' "$sandbox/device.log"; then
         sleep 4
         adb shell pidof org.noel.bosque
-        adb shell input tap 640 438
+        grep -E 'OpenGL API|Vulkan API' "$sandbox/device.log" || true
+        for frame in {1..6}; do
+            adb exec-out screencap -p > "$sandbox/menu.png"
+            if "$sandbox/Godot_v4.7.2-stable_linux.x86_64" --headless --script tests/menu_hit.gd -- "$sandbox/menu.png" "$sandbox/hit"; then break; fi
+            sleep 3
+        done
+        if [[ ! -s "$sandbox/hit" ]]; then break; fi
+        read -r button_x button_y < "$sandbox/hit"
+        adb shell input tap "$button_x" "$button_y"
         for t in {1..20}; do
             sleep 2
             adb logcat -d >"$sandbox/device.log"
             if grep -F 'Noel play | El vado | Normal' "$sandbox/device.log"; then
                 adb shell input swipe 205 530 205 395 1100
+                if grep -E 'SCRIPT ERROR|Program linking failed|FATAL EXCEPTION' "$sandbox/device.log"; then exit 1; fi
                 adb shell pidof org.noel.bosque
                 exit 0
             fi
