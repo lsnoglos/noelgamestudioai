@@ -16,5 +16,5 @@ func _init():
 	for folder in ["assets","editor","runtime","ai","providers","examples","exporters","third_party"]:
 		var path="res://"+folder
 		for file in DirAccess.get_files_at(path):
-			if file.get_extension() in ["svg","gd","tscn","txt","glb","noel","json"]: add(path+"/"+file)
+			if file.get_extension() in ["png","svg","gd","tscn","txt","glb","noel","json"]: add(path+"/"+file)
 	quit(0 if pack.flush()==OK and not failed else 1)

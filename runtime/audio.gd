@@ -1,6 +1,7 @@
 extends Node
 const Library=preload("res://runtime/library.gd")
-const THEMES={"ambiente":[50,57,62,65,64,57,53,60,48,55,60,64,62,55,52,57],"salto":[62,69],"paso":[33],"pulso":[79,71,64],"impacto":[46,32],"premio":[76,83,88],"daño":[41,34],"victoria":[62,66,69,74,81],"derrota":[57,53,50,38]}
+const MUSIC=["ambiente","fortaleza","jefe"]
+const THEMES={"fortaleza":[45,52,60,57,48,55,57,60,41,48,56,60,44,51,56,63],"jefe":[38,50,38,57,41,53,41,60,39,51,39,58,37,49,37,56],"cura":[67,71,74,79],"ambiente":[50,57,62,65,64,57,53,60,48,55,60,64,62,55,52,57],"salto":[62,69],"paso":[33],"pulso":[79,71,64],"impacto":[46,32],"premio":[76,83,88],"daño":[41,34],"victoria":[62,66,69,74,81],"derrota":[57,53,50,38]}
 static var samples={}
 var project={}
 var folder=""
@@ -9,7 +10,7 @@ var bg:AudioStreamPlayer
 static func synth(key:String,tempo:int) -> AudioStreamWAV:
 	var id=key+str(tempo)
 	if samples.has(id): return samples[id]
-	var track=key=="ambiente"
+	var track=key in MUSIC
 	var rate=16000
 	var count=int(rate*(60.0/maxi(30,tempo) if track else (.06 if key in ["paso","pulso"] else .13)))
 	var pcm=PackedByteArray()
@@ -49,6 +50,13 @@ func sound(key):
 		if samples[path]: return samples[path]
 	return synth(key,int(project.tempo))
 
+func music(key):
+	if is_instance_valid(bg):
+		bg.stop()
+		bg.queue_free()
+		bg=null
+	if key: play(key)
+
 func play(key:String,pos=null):
 	var player=AudioStreamPlayer3D.new() if pos!=null else AudioStreamPlayer.new()
 	add_child(player)
@@ -56,8 +64,8 @@ func play(key:String,pos=null):
 		player.global_position=pos
 		player.unit_size=9
 	player.stream=sound(key)
-	player.volume_db=linear_to_db(project.volume*(.37 if key=="ambiente" else .93))
-	if key=="ambiente":
+	player.volume_db=linear_to_db(project.volume*(.37 if key in MUSIC else .93))
+	if key in MUSIC:
 		bg=player
 		player.finished.connect(player.play)
 	else: player.finished.connect(player.queue_free)

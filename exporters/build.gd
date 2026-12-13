@@ -2,7 +2,7 @@ extends RefCounted
 ## Runtime-only staging area. Never recursively copy the editor or a project directory.
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
-const RUNTIME=["validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
+const RUNTIME=["game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
 const PLATFORMS={"Windows":["Windows Desktop","exe"],"Android":["Android","apk"],"Linux":["Linux","x86_64"],"Web":["Web","html"]}
 const PACK_FIELDS=["format","name","genre","goal","levels","difficulties","keys","touch","menu","graphics","rules","volume","tempo"]
 var error=""
@@ -69,6 +69,10 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 		if not copy("res://third_party/"+file,"licenses/"+file): return false
 	var game={}
 	for key in PACK_FIELDS: game[key]=d[key]
+	game.mode=d.get("mode","3D")
+	if game.mode=="2D":
+		game.sounds=d.sounds
+		game.progression=d.progression
 	game.assets={}
 	game.audio={}
 	var credits=["Godot Engine · MIT · godotengine.org/license"]

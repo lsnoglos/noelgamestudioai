@@ -1,0 +1,1599 @@
+{
+ "yellow": {
+  "label": "Luz",
+  "role": "jugador",
+  "file": "characters.png",
+  "sha256": "f3d060ab294c262d51a8033074d1cd799506b7c536c941b4109ec35def178d3e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 88,
+  "h": 88,
+  "layer": 9,
+  "frames": [
+   [
+    774,
+    645,
+    128,
+    128
+   ],
+   [
+    129,
+    774,
+    128,
+    128
+   ],
+   [
+    258,
+    774,
+    128,
+    128
+   ],
+   [
+    0,
+    774,
+    128,
+    128
+   ],
+   [
+    645,
+    645,
+    128,
+    128
+   ],
+   [
+    387,
+    645,
+    128,
+    128
+   ],
+   [
+    129,
+    645,
+    128,
+    128
+   ],
+   [
+    258,
+    645,
+    128,
+    128
+   ]
+  ],
+  "fps": 7,
+  "tags": "hero player character_yellow_idle character_yellow_walk_a character_yellow_walk_b character_yellow_jump character_yellow_hit character_yellow_duck character_yellow_climb_a character_yellow_climb_b",
+  "clips": {
+   "reposo": [
+    0
+   ],
+   "correr": [
+    1,
+    2
+   ],
+   "salto": [
+    3
+   ],
+   "daño": [
+    4
+   ],
+   "agacharse": [
+    5
+   ],
+   "trepar": [
+    6,
+    7
+   ]
+  }
+ },
+ "green": {
+  "label": "Menta",
+  "role": "jugador",
+  "file": "characters.png",
+  "sha256": "f3d060ab294c262d51a8033074d1cd799506b7c536c941b4109ec35def178d3e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 88,
+  "h": 88,
+  "layer": 9,
+  "frames": [
+   [
+    0,
+    258,
+    128,
+    128
+   ],
+   [
+    258,
+    258,
+    128,
+    128
+   ],
+   [
+    387,
+    258,
+    128,
+    128
+   ],
+   [
+    129,
+    258,
+    128,
+    128
+   ],
+   [
+    774,
+    129,
+    128,
+    128
+   ],
+   [
+    516,
+    129,
+    128,
+    128
+   ],
+   [
+    258,
+    129,
+    128,
+    128
+   ],
+   [
+    387,
+    129,
+    128,
+    128
+   ]
+  ],
+  "fps": 7,
+  "tags": "hero player character_green_idle character_green_walk_a character_green_walk_b character_green_jump character_green_hit character_green_duck character_green_climb_a character_green_climb_b",
+  "clips": {
+   "reposo": [
+    0
+   ],
+   "correr": [
+    1,
+    2
+   ],
+   "salto": [
+    3
+   ],
+   "daño": [
+    4
+   ],
+   "agacharse": [
+    5
+   ],
+   "trepar": [
+    6,
+    7
+   ]
+  }
+ },
+ "purple": {
+  "label": "Malva",
+  "role": "jugador",
+  "file": "characters.png",
+  "sha256": "f3d060ab294c262d51a8033074d1cd799506b7c536c941b4109ec35def178d3e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 88,
+  "h": 88,
+  "layer": 9,
+  "frames": [
+   [
+    516,
+    516,
+    128,
+    128
+   ],
+   [
+    774,
+    516,
+    128,
+    128
+   ],
+   [
+    0,
+    645,
+    128,
+    128
+   ],
+   [
+    645,
+    516,
+    128,
+    128
+   ],
+   [
+    387,
+    516,
+    128,
+    128
+   ],
+   [
+    129,
+    516,
+    128,
+    128
+   ],
+   [
+    774,
+    387,
+    128,
+    128
+   ],
+   [
+    0,
+    516,
+    128,
+    128
+   ]
+  ],
+  "fps": 7,
+  "tags": "hero player character_purple_idle character_purple_walk_a character_purple_walk_b character_purple_jump character_purple_hit character_purple_duck character_purple_climb_a character_purple_climb_b",
+  "clips": {
+   "reposo": [
+    0
+   ],
+   "correr": [
+    1,
+    2
+   ],
+   "salto": [
+    3
+   ],
+   "daño": [
+    4
+   ],
+   "agacharse": [
+    5
+   ],
+   "trepar": [
+    6,
+    7
+   ]
+  }
+ },
+ "pink": {
+  "label": "Coral",
+  "role": "jugador",
+  "file": "characters.png",
+  "sha256": "f3d060ab294c262d51a8033074d1cd799506b7c536c941b4109ec35def178d3e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 88,
+  "h": 88,
+  "layer": 9,
+  "frames": [
+   [
+    258,
+    387,
+    128,
+    128
+   ],
+   [
+    516,
+    387,
+    128,
+    128
+   ],
+   [
+    645,
+    387,
+    128,
+    128
+   ],
+   [
+    387,
+    387,
+    128,
+    128
+   ],
+   [
+    129,
+    387,
+    128,
+    128
+   ],
+   [
+    774,
+    258,
+    128,
+    128
+   ],
+   [
+    516,
+    258,
+    128,
+    128
+   ],
+   [
+    645,
+    258,
+    128,
+    128
+   ]
+  ],
+  "fps": 7,
+  "tags": "hero player character_pink_idle character_pink_walk_a character_pink_walk_b character_pink_jump character_pink_hit character_pink_duck character_pink_climb_a character_pink_climb_b",
+  "clips": {
+   "reposo": [
+    0
+   ],
+   "correr": [
+    1,
+    2
+   ],
+   "salto": [
+    3
+   ],
+   "daño": [
+    4
+   ],
+   "agacharse": [
+    5
+   ],
+   "trepar": [
+    6,
+    7
+   ]
+  }
+ },
+ "beige": {
+  "label": "Nube",
+  "role": "jugador",
+  "file": "characters.png",
+  "sha256": "f3d060ab294c262d51a8033074d1cd799506b7c536c941b4109ec35def178d3e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 88,
+  "h": 88,
+  "layer": 9,
+  "frames": [
+   [
+    645,
+    0,
+    128,
+    128
+   ],
+   [
+    0,
+    129,
+    128,
+    128
+   ],
+   [
+    129,
+    129,
+    128,
+    128
+   ],
+   [
+    774,
+    0,
+    128,
+    128
+   ],
+   [
+    516,
+    0,
+    128,
+    128
+   ],
+   [
+    258,
+    0,
+    128,
+    128
+   ],
+   [
+    0,
+    0,
+    128,
+    128
+   ],
+   [
+    129,
+    0,
+    128,
+    128
+   ]
+  ],
+  "fps": 7,
+  "tags": "hero player character_beige_idle character_beige_walk_a character_beige_walk_b character_beige_jump character_beige_hit character_beige_duck character_beige_climb_a character_beige_climb_b",
+  "clips": {
+   "reposo": [
+    0
+   ],
+   "correr": [
+    1,
+    2
+   ],
+   "salto": [
+    3
+   ],
+   "daño": [
+    4
+   ],
+   "agacharse": [
+    5
+   ],
+   "trepar": [
+    6,
+    7
+   ]
+  }
+ },
+ "slime": {
+  "label": "Gelatina",
+  "role": "patrulla",
+  "file": "enemies.png",
+  "sha256": "2cab7bcb106db10c7ce261609ce5be9db80373920f8851e0a11bcd364e43f23e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 8,
+  "frames": [
+   [
+    260,
+    325,
+    64,
+    64
+   ],
+   [
+    325,
+    325,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": "enemigo enemy slime_normal_walk_a slime_normal_walk_b"
+ },
+ "frog": {
+  "label": "Rana",
+  "role": "saltador",
+  "file": "enemies.png",
+  "sha256": "2cab7bcb106db10c7ce261609ce5be9db80373920f8851e0a11bcd364e43f23e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 8,
+  "frames": [
+   [
+    325,
+    130,
+    64,
+    64
+   ],
+   [
+    390,
+    130,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": "enemigo enemy frog_idle frog_jump"
+ },
+ "bat": {
+  "label": "Mosca",
+  "role": "volador",
+  "file": "enemies.png",
+  "sha256": "2cab7bcb106db10c7ce261609ce5be9db80373920f8851e0a11bcd364e43f23e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 8,
+  "frames": [
+   [
+    130,
+    130,
+    64,
+    64
+   ],
+   [
+    195,
+    130,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": "enemigo enemy fly_a fly_b"
+ },
+ "bee": {
+  "label": "Abeja",
+  "role": "perseguidor",
+  "file": "enemies.png",
+  "sha256": "2cab7bcb106db10c7ce261609ce5be9db80373920f8851e0a11bcd364e43f23e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 8,
+  "frames": [
+   [
+    195,
+    0,
+    64,
+    64
+   ],
+   [
+    260,
+    0,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": "enemigo enemy bee_a bee_b"
+ },
+ "snail": {
+  "label": "Caracol",
+  "role": "patrulla",
+  "file": "enemies.png",
+  "sha256": "2cab7bcb106db10c7ce261609ce5be9db80373920f8851e0a11bcd364e43f23e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 8,
+  "frames": [
+   [
+    260,
+    390,
+    64,
+    64
+   ],
+   [
+    325,
+    390,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": "enemigo enemy snail_walk_a snail_walk_b"
+ },
+ "sentinel": {
+  "label": "Vigía",
+  "role": "tirador",
+  "file": "enemies.png",
+  "sha256": "2cab7bcb106db10c7ce261609ce5be9db80373920f8851e0a11bcd364e43f23e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 8,
+  "frames": [
+   [
+    0,
+    0,
+    64,
+    64
+   ],
+   [
+    65,
+    0,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": "enemigo enemy barnacle_attack_a barnacle_attack_b"
+ },
+ "fire": {
+  "label": "Ascua",
+  "role": "patrulla",
+  "file": "enemies.png",
+  "sha256": "2cab7bcb106db10c7ce261609ce5be9db80373920f8851e0a11bcd364e43f23e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 8,
+  "frames": [
+   [
+    0,
+    325,
+    64,
+    64
+   ],
+   [
+    65,
+    325,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": "enemigo enemy slime_fire_walk_a slime_fire_walk_b"
+ },
+ "bird": {
+  "label": "Mariquita",
+  "role": "adorno",
+  "file": "enemies.png",
+  "sha256": "2cab7bcb106db10c7ce261609ce5be9db80373920f8851e0a11bcd364e43f23e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 3,
+  "frames": [
+   [
+    0,
+    195,
+    64,
+    64
+   ],
+   [
+    65,
+    195,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": "enemigo enemy ladybug_fly ladybug_rest"
+ },
+ "boss": {
+  "label": "Rey del eclipse",
+  "role": "jefe",
+  "file": "guardian.png",
+  "sha256": "e70c472a9366199876a0bcdbd8c3fc6effd24788b25da7b33cc717a7f6227f7d",
+  "author": "Noel Game Studio AI",
+  "license": "CC0-1.0",
+  "w": 186,
+  "h": 186,
+  "layer": 8,
+  "frames": [
+   [
+    0,
+    0,
+    256,
+    256
+   ],
+   [
+    256,
+    0,
+    256,
+    256
+   ],
+   [
+    512,
+    0,
+    256,
+    256
+   ],
+   [
+    768,
+    0,
+    256,
+    256
+   ]
+  ],
+  "fps": 7,
+  "tags": "boss monstruo guardian0 guardian1 guardian2 guardian3",
+  "clips": {
+   "reposo": [
+    0,
+    1
+   ],
+   "ataque": [
+    2,
+    1
+   ],
+   "derrota": [
+    2,
+    3
+   ]
+  }
+ },
+ "coin": {
+  "label": "Moneda",
+  "role": "moneda",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 52,
+  "h": 52,
+  "layer": 7,
+  "frames": [
+   [
+    0,
+    130,
+    64,
+    64
+   ],
+   [
+    65,
+    130,
+    64,
+    64
+   ],
+   [
+    0,
+    130,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " coin_gold coin_gold_side coin_gold"
+ },
+ "heart": {
+  "label": "Corazón",
+  "role": "salud",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 52,
+  "h": 52,
+  "layer": 7,
+  "frames": [
+   [
+    585,
+    195,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " heart"
+ },
+ "life": {
+  "label": "Vida extra",
+  "role": "vida",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 52,
+  "h": 52,
+  "layer": 7,
+  "frames": [
+   [
+    390,
+    325,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " hud_player_yellow"
+ },
+ "shield": {
+  "label": "Escudo",
+  "role": "escudo",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 52,
+  "h": 52,
+  "layer": 7,
+  "frames": [
+   [
+    195,
+    195,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " gem_blue"
+ },
+ "boots": {
+  "label": "Aceleración",
+  "role": "velocidad",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 52,
+  "h": 52,
+  "layer": 7,
+  "frames": [
+   [
+    260,
+    195,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " gem_green"
+ },
+ "wings": {
+  "label": "Vuelo",
+  "role": "vuelo",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 52,
+  "h": 52,
+  "layer": 7,
+  "frames": [
+   [
+    390,
+    195,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " gem_yellow"
+ },
+ "double": {
+  "label": "Doble salto",
+  "role": "doble",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 52,
+  "h": 52,
+  "layer": 7,
+  "frames": [
+   [
+    325,
+    195,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " gem_red"
+ },
+ "magic": {
+  "label": "Pulso solar",
+  "role": "pulso",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 52,
+  "h": 52,
+  "layer": 7,
+  "frames": [
+   [
+    195,
+    455,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " star"
+ },
+ "key": {
+  "label": "Llave",
+  "role": "llave",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 52,
+  "h": 52,
+  "layer": 7,
+  "frames": [
+   [
+    650,
+    325,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " key_yellow"
+ },
+ "spikes": {
+  "label": "Espinas",
+  "role": "trampa",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 7,
+  "frames": [
+   [
+    0,
+    455,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " spikes"
+ },
+ "saw": {
+  "label": "Sierra",
+  "role": "trampa",
+  "file": "enemies.png",
+  "sha256": "2cab7bcb106db10c7ce261609ce5be9db80373920f8851e0a11bcd364e43f23e",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 7,
+  "frames": [
+   [
+    455,
+    195,
+    64,
+    64
+   ],
+   [
+    0,
+    260,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " saw_a saw_b"
+ },
+ "lava": {
+  "label": "Lava",
+  "role": "trampa",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 7,
+  "frames": [
+   [
+    975,
+    325,
+    64,
+    64
+   ],
+   [
+    1040,
+    325,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " lava_top lava_top_low"
+ },
+ "chest": {
+  "label": "Bloque premio",
+  "role": "bloque",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 7,
+  "frames": [
+   [
+    65,
+    0,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " block_coin"
+ },
+ "spring": {
+  "label": "Resorte",
+  "role": "rebote",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 7,
+  "frames": [
+   [
+    65,
+    455,
+    64,
+    64
+   ],
+   [
+    130,
+    455,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " spring spring_out"
+ },
+ "exit": {
+  "label": "Meta",
+  "role": "salida",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 7,
+  "frames": [
+   [
+    910,
+    390,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " sign_exit"
+ },
+ "door": {
+  "label": "Puerta",
+  "role": "puerta",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 7,
+  "frames": [
+   [
+    325,
+    130,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " door_closed"
+ },
+ "flag": {
+  "label": "Bandera",
+  "role": "bandera",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 7,
+  "frames": [
+   [
+    910,
+    130,
+    64,
+    64
+   ],
+   [
+    975,
+    130,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " flag_green_a flag_green_b"
+ },
+ "grass": {
+  "label": "Césped",
+  "role": "suelo",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 5,
+  "frames": [
+   [
+    715,
+    585,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " terrain_grass_block_top"
+ },
+ "dirt": {
+  "label": "Tierra",
+  "role": "suelo",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 5,
+  "frames": [
+   [
+    520,
+    585,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " terrain_grass_block_center"
+ },
+ "stone": {
+  "label": "Roca",
+  "role": "suelo",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 5,
+  "frames": [
+   [
+    975,
+    975,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " terrain_stone_block_top"
+ },
+ "bricks": {
+  "label": "Muralla",
+  "role": "suelo",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 5,
+  "frames": [
+   [
+    650,
+    65,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " bricks_grey"
+ },
+ "ice": {
+  "label": "Nieve",
+  "role": "suelo",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 5,
+  "frames": [
+   [
+    325,
+    910,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " terrain_snow_block_top"
+ },
+ "sand": {
+  "label": "Arena",
+  "role": "suelo",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 5,
+  "frames": [
+   [
+    845,
+    780,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " terrain_sand_block_top"
+ },
+ "wood": {
+  "label": "Madera",
+  "role": "suelo",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 5,
+  "frames": [
+   [
+    585,
+    0,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " block_planks"
+ },
+ "platform": {
+  "label": "Plataforma",
+  "role": "suelo",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 6,
+  "frames": [
+   [
+    130,
+    650,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " terrain_grass_horizontal_middle"
+ },
+ "bridge": {
+  "label": "Puente",
+  "role": "suelo",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 6,
+  "frames": [
+   [
+    715,
+    65,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " bridge"
+ },
+ "moving": {
+  "label": "Móvil",
+  "role": "móvil",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 6,
+  "frames": [
+   [
+    520,
+    0,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " block_plank"
+ },
+ "sky": {
+  "label": "Cielo",
+  "role": "adorno",
+  "file": "backgrounds.png",
+  "sha256": "ac8b1d9869a4e6eebdcd339af53e6f4be0a9b499242418d632bdeda85c3a9cae",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 720,
+  "h": 720,
+  "layer": 0,
+  "frames": [
+   [
+    0,
+    0,
+    256,
+    256
+   ]
+  ],
+  "fps": 7,
+  "tags": " background_clouds"
+ },
+ "hills": {
+  "label": "Montañas",
+  "role": "adorno",
+  "file": "backgrounds.png",
+  "sha256": "ac8b1d9869a4e6eebdcd339af53e6f4be0a9b499242418d632bdeda85c3a9cae",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 650,
+  "h": 650,
+  "layer": 1,
+  "frames": [
+   [
+    514,
+    257,
+    256,
+    256
+   ]
+  ],
+  "fps": 7,
+  "tags": " background_fade_hills"
+ },
+ "trees": {
+  "label": "Bosque",
+  "role": "adorno",
+  "file": "backgrounds.png",
+  "sha256": "ac8b1d9869a4e6eebdcd339af53e6f4be0a9b499242418d632bdeda85c3a9cae",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 490,
+  "h": 490,
+  "layer": 4,
+  "frames": [
+   [
+    0,
+    257,
+    256,
+    256
+   ]
+  ],
+  "fps": 7,
+  "tags": " background_color_trees"
+ },
+ "cave": {
+  "label": "Colinas",
+  "role": "adorno",
+  "file": "backgrounds.png",
+  "sha256": "ac8b1d9869a4e6eebdcd339af53e6f4be0a9b499242418d632bdeda85c3a9cae",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 650,
+  "h": 650,
+  "layer": 1,
+  "frames": [
+   [
+    771,
+    257,
+    256,
+    256
+   ]
+  ],
+  "fps": 7,
+  "tags": " background_fade_mushrooms"
+ },
+ "bush": {
+  "label": "Arbusto",
+  "role": "adorno",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 96,
+  "h": 96,
+  "layer": 4,
+  "frames": [
+   [
+    845,
+    65,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " bush"
+ },
+ "rock": {
+  "label": "Piedra",
+  "role": "adorno",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 80,
+  "h": 80,
+  "layer": 4,
+  "frames": [
+   [
+    585,
+    390,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " rock"
+ },
+ "torch": {
+  "label": "Antorcha",
+  "role": "adorno",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 4,
+  "frames": [
+   [
+    65,
+    1105,
+    64,
+    64
+   ],
+   [
+    130,
+    1105,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " torch_on_a torch_on_b"
+ },
+ "arch": {
+  "label": "Arco",
+  "role": "adorno",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 4,
+  "frames": [
+   [
+    390,
+    130,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " door_closed_top"
+ },
+ "window": {
+  "label": "Ventana",
+  "role": "adorno",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 4,
+  "frames": [
+   [
+    455,
+    1105,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " window"
+ },
+ "chain": {
+  "label": "Cadena",
+  "role": "adorno",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 4,
+  "frames": [
+   [
+    975,
+    65,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " chain"
+ },
+ "wall": {
+  "label": "Castillo",
+  "role": "adorno",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 64,
+  "h": 64,
+  "layer": 3,
+  "frames": [
+   [
+    650,
+    65,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " bricks_grey"
+ },
+ "cloud": {
+  "label": "Nube",
+  "role": "adorno",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 96,
+  "h": 96,
+  "layer": 2,
+  "frames": [
+   [
+    910,
+    585,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " terrain_grass_cloud"
+ },
+ "flower": {
+  "label": "Seta",
+  "role": "adorno",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 60,
+  "h": 60,
+  "layer": 4,
+  "frames": [
+   [
+    455,
+    390,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " mushroom_red"
+ },
+ "leaves": {
+  "label": "Hierba",
+  "role": "adorno",
+  "file": "tiles.png",
+  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "w": 54,
+  "h": 54,
+  "layer": 4,
+  "frames": [
+   [
+    455,
+    195,
+    64,
+    64
+   ]
+  ],
+  "fps": 7,
+  "tags": " grass"
+ }
+}

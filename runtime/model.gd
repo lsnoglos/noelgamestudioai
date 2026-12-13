@@ -5,7 +5,7 @@ const VERSION = 1
 const ROLES = ["jugador","enemigo","árbol","adorno","sólido","edificio","puente","colección","salud","salida"]
 const TRIGGERS = ["recoger","eliminar","daño","inicio","entrada","salud","salida"]
 const ACTIONS = ["puntos","curar","vidas","mensaje","sonido"]
-const SOUNDS = ["ambiente","salto","paso","pulso","impacto","premio","daño","victoria","derrota"]
+const SOUNDS = ["ambiente","salto","paso","pulso","impacto","premio","daño","victoria","derrota","fortaleza","jefe","cura"]
 const ANIMS = {"idle":"Idle","walk":"Walking_A","run":"Running_A","jump":"Jump_Idle","cast":"Spellcast_Shoot","attack":"Unarmed_Melee_Attack_Punch_A","death":"Death_A","hit":"Hit_A"}
 const DIFFICULTIES = [
 	{"name":"Fácil","health":125,"lives":4,"speed":0.7,"damage":0.55,"hp":0.75,"cooldown":1.4,"points":0.8},
@@ -79,6 +79,8 @@ static func check(d:Dictionary, playable=false) -> String:
 		if not k in SOUNDS or not d.audio[k] is Dictionary or not safe_file(d.audio[k].get("file")): return "Audio inválido"
 	for r in d.rules:
 		if not r is Dictionary or not r.get("event") in TRIGGERS or not r.get("action") in ACTIONS or not r.get("sound") in SOUNDS: return "Regla inválida"
+	if d.get("mode","3D")=="2D": return preload("res://runtime/validate2.gd").check(d,playable)
+	if d.get("mode","3D")!="3D": return "Modalidad desconocida"
 	var ids={}
 	for a in d.levels:
 		if not a is Dictionary or not a.get("objects") is Array or a.objects.size()>10000: return "Instancias inválidas"

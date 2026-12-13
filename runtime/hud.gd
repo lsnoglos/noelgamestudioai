@@ -101,6 +101,9 @@ func screen(mode,score):
 	elif mode=="paused":
 		button("Continuar","resume")
 		button("Reiniciar","restart")
+	elif ui.get("mode")=="2D":
+		if mode=="win": button("Continuar · siguiente ronda","again")
+		else: button("Volver a jugar","restart")
 	if mode!="menu": button("Menú principal","menu")
 	card.reset_size()
 	center_card.call_deferred()
