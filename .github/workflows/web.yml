@@ -1,0 +1,47 @@
+name: Web games
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/web.yml', 'tests/web.py']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build and play the two projects in Chrome
+        run: |
+          set -euo pipefail
+          version=4.7.2-stable
+          base=https://github.com/godotengine/godot/releases/download/$version/Godot_v$version
+          curl -fsSL --retry 3 "${base}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          echo "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  $RUNNER_TEMP/godot.zip" | sha512sum -c
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          godot="$RUNNER_TEMP/Godot_v${version}_linux.x86_64"
+          curl -fsSL --retry 3 "${base}_export_templates.tpz" -o "$RUNNER_TEMP/godot.tpz"
+          echo "ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079  $RUNNER_TEMP/godot.tpz" | sha512sum -c
+          templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          mkdir -p "$templates" "$RUNNER_TEMP/games"
+          unzip -qj "$RUNNER_TEMP/godot.tpz" templates/web_nothreads_release.zip templates/version.txt -d "$templates"
+          python3 -m pip install --only-binary=:all: playwright==1.55.0
+          "$godot" --headless --script scripts/projects.gd -- "$RUNNER_TEMP/games"
+          for title in NoelAdventure Bosque; do
+            mode=2D
+            if [[ $title == Bosque ]]; then mode=3D; fi
+            "$godot" --headless --script scripts/export.gd -- Web "$RUNNER_TEMP/games" "$RUNNER_TEMP/games/$title.nls"
+            mv "$RUNNER_TEMP"/games/Web-* "$RUNNER_TEMP/games/$title"
+            python3 -u tests/web.py "$RUNNER_TEMP/games/$title" "$(command -v google-chrome)" "$mode"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Juegos-Web
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/games/Bosque
+            ${{ runner.temp }}/games/NoelAdventure
