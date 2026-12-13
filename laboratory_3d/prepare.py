@@ -31,7 +31,8 @@ def prepare(root):
         if not p.exists():
             tmp=p.with_suffix(".part")
             with urllib.request.urlopen(url,timeout=180) as response, tmp.open("wb") as dst:
-                shutil.copyfileobj(response,dst)
+                print(f"Fetching {name}", flush=True)
+                shutil.copyfileobj(response,dst,4*1024*1024)
             verify(tmp,sha)
             tmp.replace(p)
         verify(p,sha)
