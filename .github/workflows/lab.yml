@@ -1,0 +1,23 @@
+name: Windows TripoSR
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lab.yml'
+      - 'scripts/test-lab.ps1'
+      - 'laboratory_3d/prepare.py'
+      - 'laboratory_3d/noel_worker.py'
+permissions:
+  contents: read
+jobs:
+  reconstruct:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install the optional module and reconstruct a photo
+        shell: pwsh
+        run: ./scripts/test-lab.ps1
