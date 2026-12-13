@@ -13,7 +13,7 @@ func run():
 	var n=app.area().objects.size()
 	s.ask("Decora la entrada del bosque con dos árboles distintos a ambos lados del camino, un cedro en (-4, 14) y un roble en (4, 14). Usa solo recursos existentes.")
 	while s.ai.pid>0: await process_frame
-	print(s.agent_log)
+	print(s.agent_log," · ",s.ai.generated.left(360))
 	if s.proposal.is_empty():
 		quit(1)
 		return

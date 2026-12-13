@@ -121,6 +121,7 @@ func draw():
 			number("Zona muerta","touch","deadzone",d.touch.deadzone,.01,.55,.01)
 			number("Sensibilidad","touch","sensitivity",d.touch.sensitivity,.001,.012,.001)
 			UI.check(body,"Para zurdos",d.touch.left,func(v):update("touch","left",v))
+			button("Restaurar posiciones",update.bind("touch","positions",{}))
 		"Audio": audio_page()
 		"Recursos 3D": resources()
 		"Laboratorio 3D":
@@ -368,11 +369,13 @@ func export_page():
 
 func settings_page():
 	text(OS.get_processor_name())
+	text(s.hardware.summarize())
 	text(RenderingServer.get_video_adapter_name()+" · "+RenderingServer.get_current_rendering_method())
 	var mem=OS.get_memory_info()
 	var dir=DirAccess.open("user://")
 	text("RAM disponible %.1f GB\nDisco libre %.1f GB"%[mem.get("available",0)/1e9,dir.get_space_left()/1e9])
 	section("Procesamiento")
+	text("llama.cpp · CPU con 0 capas. Para uso híbrido aumenta las capas Vulkan. Se libera el modelo tras cada plan.")
 	for key in ["threads","gpu","context","tokens","temperature"]:
 		var ranges={"threads":["Hilos",1,64,1],"gpu":["Capas GPU",0,100,1],"context":["Contexto",1024,32768,512],"tokens":["Tokens",64,4096,32],"temperature":["Temperatura",0,1.8,.05]}[key]
 		UI.number(body,ranges[0],s.ai.config[key],ranges[1],ranges[2],ranges[3],func(v):

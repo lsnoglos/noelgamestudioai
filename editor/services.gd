@@ -6,6 +6,7 @@ const Inference=preload("res://ai/inference.gd")
 const Build=preload("res://exporters/build.gd")
 var app
 var ai=Inference.new()
+var hardware=preload("res://editor/hardware.gd").new()
 var models=Model.read("res://ai/models.json")
 var remote=Model.read("res://providers/kaykit.json")
 var selected_model=models.keys()[0]
@@ -80,6 +81,7 @@ func settings():
 	config.save("user://settings.cfg")
 
 func report(msg):
+	if app.page=="Asistente IA" and ai.pid<0 and not proposal: agent_log=""
 	info=msg
 	app.message(msg)
 
@@ -102,6 +104,7 @@ func import_glb(path:String,meta={}):
 	for k in ["label","role","license","author","source","tags"]:
 		if meta.has(k): entry[k]=meta[k]
 	d.assets[key]=entry
+	app.panel.asset_key=key
 	app.commit(d,"Importación GLB · "+entry.label,false)
 	app.filter.text=""
 	app.fill_palette()
@@ -176,6 +179,10 @@ func download_complete(result,code,_headers,_body):
 
 func ask(text):
 	if pid>0 or app.game: return report("Termina la otra operación antes de generar")
+	if not model_path: return report("Descarga o selecciona un GGUF")
+	if ai.config.gpu>0:
+		var mem=hardware.sample()
+		if mem.get("nv_total",0)>0 and mem.nv_free<1073741824: return report("Menos de 1 GiB de VRAM libre. Elige CPU o libera memoria.")
 	if not text.strip_edges(): return
 	revision=app.db.revision
 	level=app.idx

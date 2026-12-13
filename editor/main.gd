@@ -36,6 +36,7 @@ var pause_button
 var play_button
 var project_buttons=[]
 var design
+var layout_pad
 var play_android=false
 var thumbnails={}
 var pending_thumbs=[]
@@ -112,6 +113,7 @@ func build_shell():
 	var views=["3D","2D","Cenital","Frente","Lado"]
 	UI.choice(row,views,"3D",func(v):
 		design.visible=false
+		layout_pad.hide()
 		stage.visible=true
 		stage.set_view(v))
 	UI.action(row,"Centrar",center_on)
@@ -129,6 +131,10 @@ func build_shell():
 	design.app=self
 	center.add_child(UI.stretch(design,true))
 	design.hide()
+	layout_pad=preload("res://editor/layout.gd").new()
+	layout_pad.app=self
+	center.add_child(UI.stretch(layout_pad,true))
+	layout_pad.hide()
 	active_view=SubViewportContainer.new()
 	active_view.stretch=true
 	active_view.custom_minimum_size=Vector2(360,235)
@@ -237,7 +243,9 @@ func navigate(k):
 		tabs[key].add_theme_color_override("font_color",UI.ACCENT if key==k else UI.DIM)
 	if not game:
 		design.visible=k=="Menús"
-		stage.visible=not design.visible
+		layout_pad.visible=k=="Controles"
+		layout_pad.refresh()
+		stage.visible=not design.visible and not layout_pad.visible
 	panel.draw()
 	design.queue_redraw()
 
@@ -269,6 +277,7 @@ func refresh(rebuild=true):
 	level_select.select(idx)
 	if rebuild: stage.refresh()
 	fill_palette(filter.text)
+	layout_pad.refresh()
 	panel.draw()
 	design.queue_redraw()
 
@@ -353,6 +362,7 @@ func guard(fn):
 
 func new_project():
 	guard(func():
+		clear_recovery()
 		db.adopt(Model.create("Mi juego"))
 		switch_level(0)
 		navigate("Proyectos")
@@ -369,6 +379,7 @@ func open_external(path):
 func open_project(path,recover=false):
 	guard(func():
 		if not db.open(path): return message(db.error)
+		if not recover: clear_recovery()
 		if recover or path.begins_with("res://") or not path.ends_with(".noel"):
 			db.path=""
 			db.dirty=true
@@ -415,6 +426,7 @@ func play():
 		for o in a.objects:
 			if not FileAccess.file_exists(Library.resolve(db.data.assets[o.asset],db.root)): return message("Falta "+o.asset)
 	if stage.world.missing: return message("Corrige los recursos que faltan")
+	services.listen("")
 	var view=SubViewport.new()
 	view.own_world_3d=true
 	active_view.add_child(view)
@@ -422,6 +434,7 @@ func play():
 	view.add_child(game)
 	stage.hide()
 	design.hide()
+	layout_pad.hide()
 	active_view.show()
 	dock.hide()
 	level_select.disabled=true

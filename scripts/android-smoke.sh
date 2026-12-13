@@ -31,6 +31,7 @@ for _ in {1..120}; do
     sleep 3
 done
 adb install "$sandbox"/Android-*/*.apk
+adb shell wm size 720x1280
 adb logcat -c
 adb shell monkey -p org.noel.bosque -c android.intent.category.LAUNCHER 1
 for _ in {1..40}; do
@@ -38,7 +39,17 @@ for _ in {1..40}; do
     if grep -F 'Noel runtime | Bosque abandonado | 469' "$sandbox/device.log"; then
         sleep 4
         adb shell pidof org.noel.bosque
-        exit 0
+        adb shell input tap 640 438
+        for t in {1..20}; do
+            sleep 2
+            adb logcat -d >"$sandbox/device.log"
+            if grep -F 'Noel play | El vado | Normal' "$sandbox/device.log"; then
+                adb shell input swipe 205 530 205 395 1100
+                adb shell pidof org.noel.bosque
+                exit 0
+            fi
+        done
+        break
     fi
     sleep 2
 done

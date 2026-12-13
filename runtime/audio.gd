@@ -38,6 +38,10 @@ static func load_file(path:String):
 		"mp3": return AudioStreamMP3.load_from_file(path)
 	return null
 
+func _exit_tree():
+	for node in get_children():
+		if node is AudioStreamPlayer or node is AudioStreamPlayer3D: node.stop()
+
 func sound(key):
 	if project.audio.has(key):
 		var path=Library.resolve(project.audio[key],folder)

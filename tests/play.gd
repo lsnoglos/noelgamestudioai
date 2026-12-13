@@ -9,4 +9,6 @@ func run():
 	game.command("start")
 	for i in 24: await physics_frame
 	print(game.hero.position,game.enemies[0].state)
+	game.queue_free()
+	for i in 10: await physics_frame
 	quit()

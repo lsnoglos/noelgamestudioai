@@ -25,15 +25,28 @@ func register(id,description,params,fn,destructive=false):
 func schema(d:Dictionary,prompt=""):
 	var alternatives=[]
 	var requested=tools.keys().filter(func(k): return prompt.contains(k))
-	var single=prompt.to_lower().contains("una operación") or prompt.to_lower().contains("un solo")
+	# Narrow the grammar when the request explicitly names available assets.
+	var terms=prompt.to_lower().replace(","," ").replace("."," ").split(" ",false)
+	var named=d.assets.keys().filter(func(k):return k.to_lower() in terms or d.assets[k].label.to_lower() in terms)
+	var add_verbs=["agrega","agregar","añade","añadir","coloca","decora","planta","inserta","distribuye","ubica","pon","place","add"]
+	var other_verbs=["mueve","gira","quita","borra","elimina","agranda","reduce","cambia","crea","ajusta"]
+	var adding=add_verbs.any(func(v):return v in terms)
+	if not requested and named and adding and not other_verbs.any(func(v):return v in terms):
+		requested=["objects.create"]
+	var count_limit=12
+	var words={"un":1,"una":1,"dos":2,"tres":3,"cuatro":4,"cinco":5,"seis":6,"siete":7,"ocho":8,"nueve":9,"diez":10}
+	var match_count=RegEx.create_from_string(r"\b(\d+|una?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) (?:operaci|árbol|arbol|instancia|objeto|edificio|enemigo|elemento|recurso|personaje)").search(prompt.to_lower())
+	if match_count:
+		var value=match_count.get_string(1)
+		count_limit=clampi(words.get(value,value.to_int()),1,24)
 	for key in tools:
 		if requested.size() and not key in requested: continue
 		var props=tools[key].params.duplicate(true)
 		var fields={"tool":{"const":key}}
 		fields.merge(props)
-		if fields.has("asset"): fields.asset={"enum":d.assets.keys()}
+		if fields.has("asset"): fields.asset={"enum":named if named and adding else d.assets.keys()}
 		alternatives.append({"type":"object","properties":fields,"required":fields.keys(),"additionalProperties":false})
-	return {"type":"object","properties":{"ops":{"type":"array","minItems":1,"maxItems":1 if single else 24,"items":{"oneOf":alternatives}}},"required":["ops"],"additionalProperties":false}
+	return {"type":"object","properties":{"ops":{"type":"array","minItems":1,"maxItems":count_limit,"items":{"oneOf":alternatives}}},"required":["ops"],"additionalProperties":false}
 
 func context(d,index,selection):
 	var area=d.levels[index]

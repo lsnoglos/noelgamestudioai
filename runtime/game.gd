@@ -74,6 +74,7 @@ func command(job):
 			load_area(start_area)
 			set_mode("play")
 			emit_rule("inicio")
+			print("Noel play | ",world.area.name," | ",difficulty.name)
 			message(world.area.name+"   ·   "+data.goal)
 		"pause":
 			if mode=="paused": set_mode("play")

@@ -1,5 +1,6 @@
 extends Control
 ## All coordinates are local to the game viewport. Each finger owns one action.
+const LAYOUT={"fire":[.88,.72],"jump":[.76,.84],"sprint":[.89,.48],"pause":[.94,.09],"inventory":[.79,.1]}
 var config:Dictionary
 var keys:Dictionary
 var held={}
@@ -16,8 +17,8 @@ func _ready():
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 func action_at(k):
-	var layout={"fire":Vector2(.88,.72),"jump":Vector2(.76,.84),"sprint":Vector2(.89,.48),"pause":Vector2(.94,.09),"inventory":Vector2(.79,.1)}
-	var p=layout[k]
+	var coords=config.get("positions",{}).get(k,LAYOUT[k])
+	var p=Vector2(coords[0],coords[1])
 	if config.left: p.x=1-p.x
 	return p*size
 

@@ -19,6 +19,11 @@ func adopt(value:Dictionary,location=""):
 	revision+=1
 
 func open(filename:String) -> bool:
+	var source=FileAccess.open(filename,FileAccess.READ)
+	if not source or source.get_length()>67108864:
+		error="No se puede abrir o supera 64 MB"
+		return false
+	source.close()
 	var d=Model.read(filename)
 	error=Model.check(d)
 	if not error.is_empty(): return false

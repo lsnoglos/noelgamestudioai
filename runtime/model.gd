@@ -1,5 +1,6 @@
 extends RefCounted
 ## Only data. No paths to executables or scripts are part of this format.
+const Validate=preload("res://runtime/validate.gd")
 const VERSION = 1
 const ROLES = ["jugador","enemigo","árbol","adorno","sólido","edificio","puente","colección","salud","salida"]
 const TRIGGERS = ["recoger","eliminar","daño","inicio","entrada","salud","salida"]
@@ -68,6 +69,9 @@ static func check(d:Dictionary, playable=false) -> String:
 	for field in ["difficulties","history","memory","rules"]:
 		if not d.get(field) is Array: return "Falta "+field
 	if d.difficulties.is_empty(): return "Falta dificultad"
+	var invalid=Validate.check_project(d)
+	if invalid: return invalid
+	if not Validate.string_keys(d.keys,KEYS.keys(),64) or d.keys.size()!=KEYS.size(): return "Acciones de entrada inválidas"
 	for k in d.assets:
 		var a=d.assets[k]
 		if not a is Dictionary or not safe_file(a.get("file")) or not a.get("role") in ROLES or not a.get("label") is String: return "Recurso inválido"
@@ -81,10 +85,13 @@ static func check(d:Dictionary, playable=false) -> String:
 		for k in ["width","depth","river_z","river_width","road_x","road_width","sun"]:
 			if not number(a.get(k)): return "Dimensión inválida"
 		if min(a.width,a.depth)<10 or max(a.width,a.depth)>2000: return "Mapa de 10 a 2000 metros"
+		invalid=Validate.check_area(a)
+		if invalid: return invalid
 		var players=0
 		for o in a.objects:
 			if not o is Dictionary or not o.get("id") is String or ids.has(o.id) or not d.assets.has(o.get("asset")) or not o.get("role") in ROLES: return "Referencia inválida o ID repetido"
 			if not o.get("label") is String or not o.get("components") is Dictionary: return "Objeto incompleto"
+			if not Validate.check_object(o): return "Componente incompleto"
 			ids[o.id]=true
 			for key in ["x","y","z","angle","scale"]:
 				if not number(o.get(key)): return "Coordenada inválida"
