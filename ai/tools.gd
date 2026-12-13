@@ -1,0 +1,133 @@
+extends RefCounted
+const Model=preload("res://runtime/model.gd")
+var tools={}
+var error=""
+
+func _init():
+	var num={"type":"number"}
+	var txt={"type":"string","maxLength":180}
+	register("objects.create","Añade un recurso del catálogo en metros",{"asset":txt,"x":num,"z":num},create)
+	register("objects.move","Mueve el ID indicado",{"id":txt,"x":num,"z":num},move)
+	register("objects.rotate","Giro en grados",{"id":txt,"angle":num},edit)
+	register("objects.resize","Escala uniforme de 0.05 a 50",{"id":txt,"scale":num},edit)
+	register("objects.delete","Elimina la instancia",{"id":txt},remove,true)
+	register("world.resize","Tamaño del área entre 10 y 2000 metros",{"width":num,"depth":num},resize,true)
+	register("world.create_road","Camino longitudinal",{"x":num,"width":num},road)
+	register("world.create_river","Río transversal",{"z":num,"width":num},river)
+	register("game.objective","Objetivo del juego",{"text":txt},objective)
+	register("game.story","Historia",{"text":txt},story)
+	register("game.rule","Añade una regla",{"event":{"enum":Model.TRIGGERS},"action":{"enum":["puntos","vidas","curar"]},"value":num},rule)
+	register("objects.configure","Ajusta un parámetro existente",{"id":txt,"key":txt,"value":num},component)
+
+func register(id,description,params,fn,destructive=false):
+	tools[id]={"description":description,"params":params,"run":fn,"destructive":destructive,"permission":"confirm","result":"proyecto validado","error":"límites, tipos o dependencia no válidos"}
+
+func schema(d:Dictionary,prompt=""):
+	var alternatives=[]
+	var requested=tools.keys().filter(func(k): return prompt.contains(k))
+	var single=prompt.to_lower().contains("una operación") or prompt.to_lower().contains("un solo")
+	for key in tools:
+		if requested.size() and not key in requested: continue
+		var props=tools[key].params.duplicate(true)
+		var fields={"tool":{"const":key}}
+		fields.merge(props)
+		if fields.has("asset"): fields.asset={"enum":d.assets.keys()}
+		alternatives.append({"type":"object","properties":fields,"required":fields.keys(),"additionalProperties":false})
+	return {"type":"object","properties":{"ops":{"type":"array","minItems":1,"maxItems":1 if single else 24,"items":{"oneOf":alternatives}}},"required":["ops"],"additionalProperties":false}
+
+func context(d,index,selection):
+	var area=d.levels[index]
+	var active=[]
+	for obj in area.objects:
+		if obj.id==selection or (active.size()<8 and obj.role not in ["árbol","adorno","sólido"]):
+			active.append([obj.id,obj.asset,obj.x,obj.z,obj.components])
+	var inventory={}
+	for key in d.assets: inventory[key]=d.assets[key].role
+	var catalog={}
+	for key in tools: catalog[key]=tools[key].params.keys()
+	return {"area":[area.name,area.width,area.depth],"selected":selection,"objects":active,"assets":inventory,"goal":d.goal,"story":d.story.left(350),"recent":d.memory.slice(-3),"tools":catalog}
+
+func reject(msg):
+	error=msg
+	return {}
+
+func plan(d,index,proposal):
+	error=""
+	if not proposal is Dictionary or not proposal.get("ops") is Array or proposal.ops.size() not in range(1,25): return reject("Se esperan entre 1 y 24 operaciones")
+	var next=d.duplicate(true)
+	var area=next.levels[index]
+	var seen={}
+	for op in proposal.ops:
+		var key_op=JSON.stringify(op)
+		if seen.has(key_op): return reject("El plan repite una misma operación")
+		seen[key_op]=true
+		if not op is Dictionary or not tools.has(op.get("tool")): return reject("Herramienta desconocida")
+		var t=tools[op.tool]
+		if op.size()!=t.params.size()+1: return reject("Parámetros inesperados")
+		for key in t.params:
+			var spec=t.params[key]
+			var v=op.get(key)
+			if spec.has("enum"):
+				if v not in spec["enum"]: return reject("Opción inválida")
+			elif spec.type=="number":
+				if not Model.number(v): return reject("Número inválido")
+			elif not v is String or v.is_empty() or v.length()>180: return reject("Texto inválido")
+		var obj=Model.locate(area,op.get("id",""))
+		if op.has("id") and (obj.is_empty() or obj.locked): return reject("Objeto bloqueado o inexistente")
+		if not t.run.call(next,area,op,obj): return reject("Revisa los datos de "+op.tool)
+		error=Model.check(next)
+		if error: return {}
+	return next
+
+func create(d,a,p,_o):
+	if not d.assets.has(p.asset): return false
+	a.objects.append(Model.instance(p.asset,d.assets[p.asset],p.x,p.z))
+	return true
+
+func move(_d,_a,p,o):
+	o.x=p.x
+	o.z=p.z
+	return true
+
+func edit(_d,_a,p,o):
+	if p.has("scale"): o.scale=p.scale
+	else: o.angle=p.angle
+	return true
+
+func remove(_d,a,_p,o):
+	a.objects.erase(o)
+	return true
+
+func resize(_d,a,p,_o):
+	a.width=p.width
+	a.depth=p.depth
+	return true
+
+func road(_d,a,p,_o):
+	a.road=true
+	a.road_x=p.x
+	a.road_width=p.width
+	return p.width>=1 and p.width<=40 and abs(p.x)+p.width*.5<=a.width*.5
+
+func river(_d,a,p,_o):
+	a.river=true
+	a.river_z=p.z
+	a.river_width=p.width
+	return p.width>=1 and p.width<=60 and abs(p.z)+p.width*.5<=a.depth*.5
+
+func objective(d,_a,p,_o):
+	d.goal=p.text
+	return true
+
+func story(d,_a,p,_o):
+	d.story=p.text
+	return true
+
+func rule(d,_a,p,_o):
+	d.rules.append(Model.rule(p.event,p.action,p.value))
+	return abs(p.value)<=10000
+
+func component(_d,_a,p,o):
+	if not o.components.has(p.key) or p.value<0 or p.value>1000: return false
+	o.components[p.key]=p.value
+	return true
