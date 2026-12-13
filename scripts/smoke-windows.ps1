@@ -31,16 +31,17 @@ foreach ($name in 'windows_release_x86_64.exe','windows_release_x86_64_console.e
 $z.Dispose()
 Invoke-SmokeTest $godot '--headless --script tests/acceptance.gd' 'acceptance'
 Invoke-SmokeTest $godot '--headless --fixed-fps 60 --script tests/studio2.gd' 'studio2'
+Invoke-SmokeTest $godot '--headless --fixed-fps 60 --script tests/inspect.gd' 'character3'
 Invoke-SmokeTest $godot '--headless --fixed-fps 60 --script tests/route2.gd' 'route2'
 Invoke-SmokeTest $godot ('--headless --script scripts/pack.gd -- "'+$build+'/Noel.pck"') 'pack'
 Copy-Item "$templates/windows_release_x86_64.exe" "$build/Noel.exe"
 Invoke-SmokeTest "$build/Noel.exe" '--headless --quit-after 10' 'portable'
-Invoke-SmokeTest $godot ('--headless --script scripts/export.gd -- Windows "'+$build+'"') 'export'
+Invoke-SmokeTest $godot ('--headless --script scripts/projects.gd -- "'+$build+'"') 'nls'
+Invoke-SmokeTest $godot ('--headless --script scripts/export.gd -- Windows "'+$build+'" "'+$build+'/Bosque.nls"') 'export'
 $game = Get-ChildItem -Path "$build/Windows-*/Bosque_abandonado.exe" | Select-Object -First 1
 if (!$game) { throw 'Game EXE missing' }
 Invoke-SmokeTest $game.FullName '--headless --quit-after 30' 'game'
 if (!(Select-String -Path "$build/game.out" -Pattern 'Noel runtime.*469')) { throw 'First area missing' }
-Invoke-SmokeTest $godot ('--headless --script scripts/projects.gd -- "'+$build+'"') 'nls'
 Invoke-SmokeTest $godot ('--headless --script tests/deliver.gd -- "'+$build+'" Windows') 'export2'
 $platformer = Get-ChildItem -Path "$build/Windows-*/Noel_Adventure.exe" | Select-Object -First 1
 if (!$platformer) { throw 'Adventure EXE missing' }

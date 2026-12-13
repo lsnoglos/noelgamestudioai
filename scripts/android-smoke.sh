@@ -25,7 +25,8 @@ if [[ -z "${1:-}" ]]; then
     templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
     mkdir -p "$templates"
     unzip -qj "$sandbox/engine.tpz" templates/android_debug.apk templates/version.txt -d "$templates"
-    "$sandbox/Godot_v4.7.2-stable_linux.x86_64" --headless --script scripts/export.gd -- Android "$sandbox"
+    "$sandbox/Godot_v4.7.2-stable_linux.x86_64" --headless --script scripts/projects.gd -- "$sandbox"
+    "$sandbox/Godot_v4.7.2-stable_linux.x86_64" --headless --script scripts/export.gd -- Android "$sandbox" "$sandbox/Bosque.nls"
     apk=("$sandbox"/Android-*/*.apk)
     godot="$sandbox/Godot_v4.7.2-stable_linux.x86_64"
     package=org.noel.bosque
@@ -95,5 +96,5 @@ for _ in {1..40}; do
     sleep 2
 done
 tail -40 "$sandbox/emulator.log"
-grep -E 'godot|AndroidRuntime|FATAL|"$package"' "$sandbox/device.log" | tail -60
+grep -E "godot|AndroidRuntime|FATAL|$package" "$sandbox/device.log" | tail -60
 exit 1
