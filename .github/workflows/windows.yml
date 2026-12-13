@@ -1,0 +1,23 @@
+name: Windows smoke test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows.yml'
+      - 'runtime/**'
+      - 'exporters/**'
+      - 'scripts/smoke-windows.ps1'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run editor and exported game on Windows
+        shell: pwsh
+        run: ./scripts/smoke-windows.ps1
