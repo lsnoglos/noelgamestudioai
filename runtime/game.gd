@@ -60,7 +60,7 @@ func setup(project:Dictionary,folder:String,level=0,touch=false):
 func set_mode(value):
 	mode=value
 	hud.screen(mode,score)
-	if world: world.process_mode=PROCESS_MODE_INHERIT if mode=="play" else PROCESS_MODE_DISABLED
+	if world: world.process_mode=PROCESS_MODE_INHERIT if mode in ["play","menu"] else PROCESS_MODE_DISABLED
 	if mode in ["win","lose"]: audio.play("victoria" if mode=="win" else "derrota")
 
 func command(job):

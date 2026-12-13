@@ -16,7 +16,7 @@ func build(d:Dictionary,index:int,root:String,playing:bool):
 	Terrain.build(terrain,area)
 	light=DirectionalLight3D.new()
 	light.rotation_degrees=Vector3(-52,-38,0)
-	light.light_energy=area.sun
+	light.light_energy=area.sun*.35
 	light.light_color=Color("fff0d4")
 	light.shadow_enabled=d.graphics.shadows
 	light.directional_shadow_max_distance=60
@@ -69,6 +69,7 @@ func spawn(d,obj,root,playing):
 	add_child(body)
 	model.name="Art"
 	body.add_child(model)
+	if actor and entry.get("author")=="Kay Lousberg": model.rotation.y=PI
 	if obj.tint:
 		for mi in model.find_children("*","MeshInstance3D",true,false):
 			mi.material_override=Terrain.material(Color(obj.tint))

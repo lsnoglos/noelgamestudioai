@@ -1,0 +1,274 @@
+extends Node
+const Model=preload("res://runtime/model.gd")
+const Library=preload("res://runtime/library.gd")
+const Sound=preload("res://runtime/audio.gd")
+const Inference=preload("res://ai/inference.gd")
+const Build=preload("res://exporters/build.gd")
+var app
+var ai=Inference.new()
+var models=Model.read("res://ai/models.json")
+var remote=Model.read("res://providers/kaykit.json")
+var selected_model=models.keys()[0]
+var request:HTTPRequest
+var target=""
+var info=""
+var agent_log=""
+var prompt=""
+var proposal={}
+var revision=-1
+var level=-1
+var worker:Thread
+var build
+var job=""
+var pid=-1
+var lab_output=""
+var audio
+var config=ConfigFile.new()
+var base=OS.get_executable_path().get_base_dir().path_join("tools")
+var model_dir=ProjectSettings.globalize_path("user://models")
+var model_path=""
+var python=""
+var lab_script=""
+var progress
+var download_info={}
+var download_done:Callable
+var provider_enabled=true
+var output=""
+var package="org.noel.bosque"
+var version="1.0"
+var platform="Windows"
+var lab_resolution=96
+var lab_source=""
+
+func _ready():
+	config.load("user://settings.cfg")
+	model_dir=config.get_value("ai","directory",model_dir)
+	model_path=config.get_value("ai","model","")
+	selected_model=config.get_value("ai","choice",selected_model)
+	if not models.has(selected_model): selected_model=models.keys()[0]
+	provider_enabled=config.get_value("resources","online",true)
+	ai.config.merge(config.get_value("ai","options",{}),true)
+	ai.executable=base.path_join("llama/llama-server.exe")
+	python=base.path_join("lab/venv/Scripts/python.exe")
+	lab_script=base.path_join("lab/noel_worker.py")
+	add_child(ai)
+	ai.status.connect(func(msg): agent_log=msg)
+	ai.delta.connect(func(txt): agent_log=txt)
+	ai.proposal.connect(review)
+	request=HTTPRequest.new()
+	add_child(request)
+	request.request_completed.connect(download_complete)
+	request.use_threads=true
+	request.max_redirects=8
+	request.timeout=1800
+	for pair in ["models","kaykit"]:
+		var path="user://"+pair+".json"
+		if FileAccess.file_exists(path):
+			var custom=Model.read(path)
+			for key in custom:
+				var e=custom[key]
+				if not e is Dictionary or not e.get("url","").begins_with("https://") or not e.get("file","").is_valid_filename() or e.get("sha256","").length()!=64: continue
+				if pair=="models" and e.file.ends_with(".gguf") and e.has_all(["bytes","arch","license","label"]): models[key]=e
+				if pair=="kaykit" and e.file.ends_with(".glb") and e.has_all(["label","author","tags","license","role"]): remote[key]=e
+
+func settings():
+	config.set_value("ai","directory",model_dir)
+	config.set_value("ai","model",model_path)
+	config.set_value("ai","choice",selected_model)
+	config.set_value("ai","options",ai.config)
+	config.set_value("resources","online",provider_enabled)
+	config.save("user://settings.cfg")
+
+func report(msg):
+	info=msg
+	app.message(msg)
+
+func import_glb(path:String,meta={}):
+	if app.game: return
+	var bank=Library.new()
+	var obj=bank.decode(path)
+	if not obj: return report(bank.error)
+	obj.free()
+	var name=app.db.ingest(path,"glb")
+	if not name: return report("Error al copiar el modelo")
+	var d=app.db.data.duplicate(true)
+	var key="glb_"+name.left(12)
+	for k in d.assets:
+		if d.assets[k].get("sha256")==name.get_basename():
+			report("Ya está en la biblioteca · "+d.assets[k].label)
+			return
+	var entry={"file":name,"original":path.get_file(),"label":path.get_file().get_basename(),"role":"adorno","local":true,"author":"","source":"local","license":"Sin confirmar","sha256":name.get_basename(),"date":Time.get_date_string_from_system()}
+	entry.merge(bank.metadata,true)
+	for k in ["label","role","license","author","source","tags"]:
+		if meta.has(k): entry[k]=meta[k]
+	d.assets[key]=entry
+	app.commit(d,"Importación GLB · "+entry.label,false)
+	app.filter.text=""
+	app.fill_palette()
+	report("%s · %d caras · %d animaciones"%[entry.label,entry.faces,entry.animations.size()])
+	app.navigate("Recursos 3D")
+
+func import_sound(path,key):
+	var ext=path.get_extension().to_lower()
+	if ext not in ["mp3","ogg","wav"] or not Sound.load_file(path): return report("No se pudo decodificar el audio")
+	var f=app.db.ingest(path,ext)
+	if not f: return report("Error al copiar el sonido")
+	var d=app.db.data.duplicate(true)
+	d.audio[key]={"file":f,"local":true,"label":path.get_file(),"license":"Sin confirmar","sha256":f.get_basename()}
+	app.commit(d,"Sonido asignado · "+key,false)
+
+func listen(k):
+	if is_instance_valid(audio):
+		audio.queue_free()
+		audio=null
+		if k=="": return
+	if k=="" : return
+	audio=Sound.new()
+	audio.project=app.db.data
+	audio.folder=app.db.root
+	add_child(audio)
+	audio.play(k)
+
+func choose_model(path):
+	if Inference.architecture(path) not in ["qwen2","qwen3","llama","gemma2","mistral3"]: return report("Formato GGUF no compatible")
+	model_path=path
+	settings()
+	report("Modelo local · "+path.get_file())
+	app.panel.draw()
+
+func choose_catalog(k):
+	selected_model=k
+	model_path=""
+	var path=model_dir.path_join(models[k].file)
+	if FileAccess.file_exists(path): choose_model(path)
+	else:
+		settings()
+		app.panel.draw()
+
+func download(entry,folder,done):
+	if target: return report("Hay una descarga en curso")
+	if not entry.url.begins_with("https://") or not entry.file.is_valid_filename() or entry.sha256.length()!=64: return report("Origen o hash inválido")
+	DirAccess.make_dir_recursive_absolute(folder)
+	target=folder.path_join(entry.file)
+	download_info=entry
+	download_done=done
+	if FileAccess.file_exists(target) and FileAccess.get_sha256(target)==entry.sha256:
+		target=""
+		done.call(folder.path_join(entry.file))
+		return
+	request.download_file=target+".part"
+	request.body_size_limit=int(entry.get("bytes",134217728))
+	if request.request(entry.url)!=OK:
+		target=""
+		return report("No se pudo iniciar la descarga")
+	report("Descargando "+entry.label)
+
+func download_complete(result,code,_headers,_body):
+	var dest=target
+	target=""
+	if not dest: return
+	if result!=HTTPRequest.RESULT_SUCCESS or code!=200: return report("Descarga fallida · HTTP %d · error %d"%[code,result])
+	if FileAccess.get_sha256(dest+".part")!=download_info.sha256:
+		DirAccess.remove_absolute(dest+".part")
+		return report("El SHA-256 no coincide")
+	if DirAccess.rename_absolute(dest+".part",dest)!=OK: return report("Error al guardar")
+	download_done.call(dest)
+
+func ask(text):
+	if pid>0 or app.game: return report("Termina la otra operación antes de generar")
+	if not text.strip_edges(): return
+	revision=app.db.revision
+	level=app.idx
+	prompt=text
+	proposal={}
+	ai.model=model_path
+	ai.ask(prompt,app.tools,app.db.data,app.idx,app.selected)
+
+func review(value):
+	if revision!=app.db.revision or level!=app.idx:
+		agent_log="El proyecto cambió. Genera una propuesta nueva."
+		return
+	var next=app.tools.plan(app.db.data,level,value)
+	if not next:
+		agent_log="Rechazado · "+app.tools.error
+		return
+	proposal=value
+	agent_log="Revisar antes de aplicar\n"+JSON.stringify(value.ops,"  ")
+	if app.page=="Asistente IA": app.panel.draw()
+
+func accept():
+	if not proposal or app.game or app.idx!=level or app.db.revision!=revision: return report("Propuesta caducada")
+	var d=app.tools.plan(app.db.data,level,proposal)
+	if not d: return report(app.tools.error)
+	d.memory.append({"request":prompt.left(400),"actions":proposal.ops.map(func(o): return o.tool)})
+	if d.memory.size()>40: d.memory.pop_front()
+	proposal={}
+	agent_log="Aplicado. Puedes deshacer el cambio."
+	app.commit(d,"Plan local · "+prompt.left(70))
+
+func reconstruct(path):
+	if app.game or pid>0 or ai.pid>0: return report("Libera el motor activo")
+	if not FileAccess.file_exists(python) or not FileAccess.file_exists(lab_script): return report("Instala el laboratorio local en Configuración")
+	lab_output=ProjectSettings.globalize_path("user://reconstruccion-"+Model.uid()+".glb")
+	lab_source=path.get_file()
+	pid=OS.create_process(python,[lab_script,path,lab_output,str(lab_resolution)])
+	job="TripoSR"
+	report("Reconstruyendo "+lab_source if pid>0 else "Error de arranque")
+
+func install(k):
+	if pid>0 or ai.pid>0: return report("Termina el proceso anterior")
+	var setup=base.path_join("install.py")
+	if not FileAccess.file_exists(setup): return report("Usa el paquete Windows para instalar componentes")
+	var uv=base.path_join("uv.exe")
+	pid=OS.create_process(uv,["run","--no-config","--no-project","--managed-python","--python","3.12.10",setup,k])
+	job=k
+	report("Instalando "+k if pid>0 else "No se pudo iniciar el instalador")
+
+func export_game(folder):
+	if worker or app.game: return report("Hay una operación activa")
+	output=""
+	build=Build.new()
+	worker=Thread.new()
+	var fn=build.build.bind(app.db.data.duplicate(true),app.db.root,platform,folder,package,version)
+	worker.start(fn)
+	report("Preparando "+platform)
+
+func cancel():
+	if worker: build.cancel()
+	if target:
+		request.cancel_request()
+		target=""
+	if ai.pid>0: ai.stop()
+	if pid>0:
+		OS.kill(pid)
+		pid=-1
+	proposal={}
+	agent_log=""
+	report("Operación cancelada")
+
+func _process(_dt):
+	if worker and not worker.is_alive():
+		var ok=worker.wait_to_finish()
+		worker=null
+		if ok: output=build.result
+		report("Generado · "+output if ok else build.error+"\n"+"\n".join(build.log).right(600))
+		if app.page=="Exportar": app.panel.draw()
+	if pid>0 and not OS.is_process_running(pid):
+		var code=OS.get_process_exit_code(pid)
+		pid=-1
+		if job=="TripoSR":
+			if code==0 and FileAccess.file_exists(lab_output): import_glb(lab_output,{"label":"3D · "+lab_source,"source":"TripoSR"})
+			else:
+				var err=lab_output.get_basename()+".error"
+				report("Fallo de reconstrucción · "+(FileAccess.get_file_as_string(err).right(240) if FileAccess.file_exists(err) else str(code)))
+		else: report("Instalación terminada" if code==0 else "Falló "+job+" · revisa tools/install.log")
+	if is_instance_valid(progress):
+		var text=info
+		if target: text="Descargando · %.1f MB"%(request.get_downloaded_bytes()/1048576.0)
+		if app.page=="Asistente IA" and agent_log: text=agent_log
+		if worker: text="Compilando "+platform+"…"
+		progress.text=text.right(900)
+
+func _exit_tree():
+	cancel()
+	if worker: worker.wait_to_finish()

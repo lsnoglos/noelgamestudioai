@@ -14,7 +14,9 @@ const KEYS = {"forward":"W","back":"S","left":"A","right":"D","jump":"Space","sp
 
 static func read(path:String) -> Dictionary:
 	if not FileAccess.file_exists(path): return {}
-	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var json=JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path))!=OK: return {}
+	var data=json.data
 	return data if data is Dictionary else {}
 
 static func uid() -> String:

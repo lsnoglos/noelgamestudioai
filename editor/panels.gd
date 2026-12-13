@@ -1,0 +1,394 @@
+extends RefCounted
+const UI=preload("res://editor/ui.gd")
+const Model=preload("res://runtime/model.gd")
+const Library=preload("res://runtime/library.gd")
+const Build=preload("res://exporters/build.gd")
+var app
+var body
+var stats
+var difficulty=1
+var audio_key="ambiente"
+var asset_key=""
+var provider_search=""
+var s
+var d
+var a
+var o
+var bindings={"speed":"Velocidad","hp":"Salud","range":"Detección","patrol":"Patrulla","interval":"Intervalo","reach":"Alcance","damage":"Daño","run":"Carrera","jump":"Salto","power":"Potencia","required":"Sellos requeridos","lives":"Vidas","health":"Salud inicial","points":"Puntos ×","cooldown":"Espera ×"}
+
+func text(t): return UI.label(body,t,14,UI.DIM,true)
+func section(t): return UI.section(body,t)
+func button(t,fn,main=false): return UI.action(body,t,fn,main)
+
+func update(scope,key,value):
+	var copy=d.duplicate(true)
+	var area=copy.levels[app.idx]
+	var obj=Model.locate(area,app.selected)
+	var field
+	match scope:
+		"area": field=area
+		"object": field=obj
+		"components": field=obj.components
+		"animations": field=obj.animations
+		"project": field=copy
+		"asset": field=copy.assets[asset_key]
+		"difficulty": field=copy.difficulties[difficulty]
+		"sound": field=copy.audio[audio_key]
+		_: field=copy[scope]
+	field[key]=value
+	app.commit(copy,"Actualizado · "+key,scope in ["object","area","graphics","animations"])
+
+func number(title,scope,key,v,lo,hi,step=.1):
+	return UI.number(body,title,v,lo,hi,step,func(x): update(scope,key,x))
+
+func line(title,scope,key,v):
+	text(title)
+	return UI.field(body,v,func(x): update(scope,key,x))
+
+func color_field(title,scope,key,v):
+	var row=UI.row(body)
+	UI.stretch(UI.label(row,title))
+	var b=ColorPickerButton.new()
+	b.custom_minimum_size=Vector2(60,30)
+	b.color=Color.from_string(v,Color.WHITE)
+	b.edit_alpha=false
+	b.popup_closed.connect(func(): update(scope,key,"#"+b.color.to_html(false)))
+	row.add_child(b)
+
+func draw():
+	s=app.services
+	d=app.db.data
+	a=app.area()
+	o=app.obj()
+	UI.clear(body)
+	UI.label(body,app.page,21)
+	if app.game and app.page!="Pruebas":
+		text("Partida en curso")
+		button("Detener para editar",app.stop)
+		return
+	match app.page:
+		"Proyectos":
+			line("Nombre","project","name",d.name)
+			line("Descripción","project","description",d.description)
+			line("Género","project","genre",d.genre)
+			line("Estilo","project","style",d.style)
+			button("Duplicar como…",app.save_as)
+			button("Abrir Bosque abandonado",app.open_project.bind("res://examples/Bosque.noel"))
+			if app.db.path:
+				text(app.db.path)
+				if FileAccess.file_exists(app.db.path+".bak"): button("Abrir respaldo anterior",app.open_project.bind(app.db.path+".bak",true))
+			section("Cambios recientes")
+			for h in d.history.slice(-6): text(h.change)
+		"Mundos": world_options()
+		"Propiedades","Personajes","Animaciones": objects()
+		"Historia","Misiones":
+			line("Historia","project","story",d.story)
+			line("Objetivo visible","project","goal",d.goal)
+			section("Progresión")
+			for i in d.levels.size():
+				button("%02d    %s"%[i+1,d.levels[i].name],app.switch_level.bind(i))
+				for p in d.levels[i].objects:
+					if p.role=="salida": text("Portal · %d sellos → %s"%[p.components.required,d.levels[i+1].name if i+1<d.levels.size() else "Victoria"])
+			button("+ Nueva área",new_area)
+		"Eventos": rules()
+		"Menús":
+			for k in ["play","win","lose"]: line({"play":"Botón de inicio","win":"Victoria","lose":"Derrota"}[k],"menu",k,d.menu[k])
+			color_field("Acento","menu","accent",d.menu.accent)
+			section("Dificultad")
+			var labels=d.difficulties.map(func(diff):return diff.name)
+			difficulty=mini(difficulty,labels.size()-1)
+			UI.choice(body,labels,labels[difficulty],func(v):
+				difficulty=labels.find(v)
+				draw())
+			for k in d.difficulties[difficulty]:
+				if k!="name": number(bindings.get(k,k),"difficulty",k,d.difficulties[difficulty][k],.1 if k not in ["lives","health"] else 1,999,1 if k in ["lives","health"] else .1)
+			button("+ Duplicar dificultad",func():
+				var copy=d.duplicate(true)
+				var diff=copy.difficulties[difficulty].duplicate()
+				diff.name="Nivel "+str(copy.difficulties.size()+1)
+				copy.difficulties.append(diff)
+				app.commit(copy,"Dificultad añadida",false))
+		"Controles":
+			section("Teclado")
+			for k in d.keys:
+				var row=UI.row(body)
+				UI.stretch(UI.label(row,k))
+				var keys=["W","A","S","D","I","F","E","X","C","Z","Q","P","R","Space","Shift","Escape","Up","Down","Left","Right","Enter","Ctrl"]
+				UI.choice(row,keys,d.keys[k],func(v): update("keys",k,v))
+			section("Táctil")
+			number("Tamaño","touch","size",d.touch["size"],.6,1.7)
+			number("Opacidad","touch","opacity",d.touch.opacity,.2,1)
+			number("Zona muerta","touch","deadzone",d.touch.deadzone,.01,.55,.01)
+			number("Sensibilidad","touch","sensitivity",d.touch.sensitivity,.001,.012,.001)
+			UI.check(body,"Para zurdos",d.touch.left,func(v):update("touch","left",v))
+		"Audio": audio_page()
+		"Recursos 3D": resources()
+		"Laboratorio 3D":
+			text("TripoSR · una imagen centrada, preferiblemente con fondo transparente. Las zonas ocultas son estimaciones.")
+			UI.number(body,"Resolución",s.lab_resolution,48,256,16,func(v):s.lab_resolution=int(v))
+			button("Reconstruir imagen",func(): app.choose(FileDialog.FILE_MODE_OPEN_FILE,["*.png,*.jpg,*.jpeg,*.webp ; Fotografía"],s.reconstruct),true)
+			if FileAccess.file_exists(s.lab_output): button("Guardar GLB…",func():app.choose(FileDialog.FILE_MODE_SAVE_FILE,["*.glb ; Modelo"],func(path):DirAccess.copy_absolute(s.lab_output,path)))
+			button("Cancelar",s.cancel)
+			button("Ver dependencias",app.navigate.bind("Configuración"))
+			feedback()
+		"Asistente IA": agent()
+		"Pruebas":
+			if not app.game:
+				UI.check(body,"Mostrar controles táctiles",app.play_android,func(v):app.play_android=v)
+				button("Desde el área actual",app.play,true)
+				button("Desde el inicio",func():
+					app.switch_level(0)
+					app.play())
+				var problem=Model.check(d,true)
+				text(problem if problem else "Estructura válida")
+			else:
+				button("Reiniciar",app.game.command.bind("restart"))
+				button("Menú principal",app.game.command.bind("menu"))
+			section("Estado y eventos")
+			stats=text("")
+			section("Consola")
+			text(app.console.right(650))
+		"Exportar": export_page()
+		"Configuración": settings_page()
+
+func world_options():
+	line("Área","area","name",a.name)
+	number("Ancho (m)","area","width",a.width,10,2000,1)
+	number("Fondo (m)","area","depth",a.depth,10,2000,1)
+	color_field("Terreno","area","ground",a.ground)
+	number("Luz solar","area","sun",a.sun,.1,3)
+	for item in [["road","Camino"],["river","Río"]]:
+		var key=item[0]
+		UI.check(body,item[1],a[key],func(v): update("area",key,v))
+		if a[key]:
+			var axis="road_x" if key=="road" else "river_z"
+			var limit=(a.width if key=="road" else a.depth)*.5
+			number("Centro (m)","area",axis,a[axis],-limit,limit)
+			number("Ancho (m)","area",key+"_width",a[key+"_width"],1,40)
+	section("Mapa")
+	UI.check(body,"Rejilla",app.stage.grid,func(v):
+		app.stage.grid=v
+		app.stage.redraw())
+	UI.check(body,"Etiquetas",app.stage.names,func(v):
+		app.stage.names=v
+		app.stage.redraw())
+	UI.check(body,"Ajustar a 0,5 m",app.stage.snap,func(v):app.stage.snap=v)
+	button("+ Nueva área",new_area)
+
+func new_area():
+	var copy=d.duplicate(true)
+	copy.levels.append(Model.level("Área "+str(copy.levels.size()+1)))
+	app.commit(copy,"Área creada")
+	app.switch_level(copy.levels.size()-1)
+
+func objects():
+	var char_only=app.page!="Propiedades"
+	var visible=a.objects.filter(func(item):return not char_only or item.role in ["jugador","enemigo"])
+	var labels=visible.map(func(item):return item.label+" · "+item.id.left(6))
+	if visible:
+		var picker=UI.choice(body,labels,o.label+" · "+o.id.left(6) if o else "",func(t):
+			app.select(visible[labels.find(t)].id)
+			app.center_on())
+		if not o: picker.text="Buscar instancia…"
+	if not o:
+		text("Selecciona una instancia o arrastra un recurso al escenario.")
+		section("Área actual")
+		UI.label(body,a.name,19)
+		text("%d × %d m  ·  %d instancias"%[a.width,a.depth,a.objects.size()])
+		for item in a.objects:
+			if item.role in ["jugador","salida","edificio","enemigo","puente"]:
+				button(item.label+"    ›",func():
+					app.select(item.id)
+					app.center_on())
+		section("Navegación")
+		text("Órbita con botón derecho. Rueda para acercar. Botón central para desplazar. Arrastra para mover.")
+		return
+	text(o.id)
+	line("Nombre","object","label",o.label)
+	section("Modelo")
+	var keys=d.assets.keys()
+	var names=keys.map(func(k):return d.assets[k].label+" · "+k.left(6))
+	UI.choice(body,names,names[keys.find(o.asset)],func(v):update("object","asset",keys[names.find(v)]))
+	UI.choice(body,Model.ROLES,o.role,func(v):
+		var copy=d.duplicate(true)
+		Model.set_role(Model.locate(copy.levels[app.idx],o.id),v)
+		app.commit(copy,"Componente asignado"))
+	UI.check(body,"Bloquear",o.locked,func(v):update("object","locked",v))
+	UI.check(body,"Ocultar",o.hidden,func(v):update("object","hidden",v))
+	if o.locked: return
+	if app.page=="Animaciones":
+		var player=Library.animator(app.stage.world.nodes[o.id]) if app.stage.world.nodes.has(o.id) else null
+		if not player or not o.has("animations"): text("Sin clips o sin rol de personaje"); return
+		var clips=Array(player.get_animation_list())
+		for k in o.animations:
+			text(k)
+			UI.choice(body,clips,o.animations[k],func(v):
+				update("animations",k,v)
+				Library.animate(app.stage.world.nodes[o.id],app.obj(),k))
+		return
+	section("Transformación")
+	number("X (m)","object","x",o.x,-a.width*.5,a.width*.5)
+	number("Y (m)","object","y",o.y,-120,120)
+	number("Z (m)","object","z",o.z,-a.depth*.5,a.depth*.5)
+	number("Giro (°)","object","angle",o.angle,-360,360,1)
+	number("Escala","object","scale",o.scale,.05,50,.05)
+	color_field("Material","object","tint",o.tint)
+	if o.tint: button("Restaurar material",update.bind("object","tint",""))
+	section("Comportamiento")
+	for key in o.components: number(bindings.get(key,key),"components",key,o.components[key],0,1000,1 if key=="required" else .1)
+
+func rules():
+	text("Evento → mínimo de sellos → acción")
+	for i in d.rules.size():
+		var r=d.rules[i]
+		section("Regla %02d"%(i+1))
+		UI.choice(body,Model.TRIGGERS,r.event,func(v):change_rule(i,"event",v))
+		UI.number(body,"Sellos ≥",r.min_items,0,99,1,func(v):change_rule(i,"min_items",v))
+		UI.choice(body,Model.ACTIONS,r.action,func(v):change_rule(i,"action",v))
+		if r.action=="mensaje": UI.field(body,r.message,func(v):change_rule(i,"message",v))
+		elif r.action=="sonido": UI.choice(body,Model.SOUNDS,r.sound,func(v):change_rule(i,"sound",v))
+		else: UI.number(body,"Valor",r.value,0,10000,1,func(v):change_rule(i,"value",v))
+		button("Quitar regla",func():change_rule(i,"",0))
+	button("+ Nueva regla",func():
+		var copy=d.duplicate(true)
+		copy.rules.append(Model.rule("recoger","puntos",5))
+		app.commit(copy,"Regla añadida",false))
+
+func change_rule(i,k,v):
+	var copy=d.duplicate(true)
+	if k: copy.rules[i][k]=v
+	else: copy.rules.remove_at(i)
+	app.commit(copy,"Eventos actualizados",false)
+
+func audio_page():
+	number("Volumen","project","volume",d.volume,0,1,.05)
+	number("Tempo (BPM)","project","tempo",d.tempo,40,200,1)
+	UI.choice(body,Model.SOUNDS,audio_key,func(v):
+		audio_key=v
+		draw())
+	if d.audio.has(audio_key):
+		var e=d.audio[audio_key]
+		text(e.label)
+		line("Licencia o permiso","sound","license",e.license)
+		button("Restaurar sonido original",func():
+			var copy=d.duplicate(true)
+			copy.audio.erase(audio_key)
+			app.commit(copy,"Sonido restaurado",false))
+	else: text("Síntesis local")
+	button("Escuchar",s.listen.bind(audio_key),true)
+	button("Detener audio",s.listen.bind(""))
+	button("Asignar WAV, OGG o MP3",func():
+		app.choose(FileDialog.FILE_MODE_OPEN_FILE,["*.wav,*.ogg,*.mp3 ; Audio"],func(p):s.import_sound(p,audio_key)))
+	feedback()
+
+func resources():
+	button("+ Importar GLB",app.import_dialog,true)
+	var keys=d.assets.keys()
+	if not asset_key in keys: asset_key=keys.back()
+	UI.choice(body,keys,asset_key,func(k):
+		asset_key=k
+		draw())
+	var e=d.assets[asset_key]
+	text(e.label+" · "+e.get("license","")+" · "+e.get("author",""))
+	if e.get("local"):
+		text("%d caras · %d clips · %s"%[e.faces,e.animations.size(),"Con esqueleto" if e.bones else "Sin esqueleto"])
+		line("Nombre","asset","label",e.label)
+		line("Autor","asset","author",e.author)
+		line("Licencia o permiso","asset","license",e.license)
+	section("KayKit · CC0")
+	UI.check(body,"Catálogo en línea",s.provider_enabled,func(v):
+		s.provider_enabled=v
+		s.settings()
+		draw())
+	if s.provider_enabled:
+		var find=LineEdit.new()
+		find.placeholder_text="Buscar héroe, skeleton…"
+		find.text=provider_search
+		body.add_child(find)
+		var results=UI.column(body)
+		var show_items=func(query):
+			provider_search=query
+			UI.clear(results)
+			for k in s.remote:
+				var asset=s.remote[k]
+				if query and not query.to_lower() in (asset.label+" "+asset.tags).to_lower(): continue
+				if d.assets.values().any(func(item): return item.get("sha256")==asset.sha256): continue
+				UI.action(results,"↓  "+asset.label,func(): s.download(asset,ProjectSettings.globalize_path("user://downloads"),func(p):s.import_glb(p,asset)))
+		find.text_changed.connect(show_items)
+		show_items.call(provider_search)
+	feedback()
+
+func feedback(): s.progress=text(s.info)
+
+func agent():
+	var opts=s.models.keys()
+	var names=opts.map(func(k):return s.models[k].label)
+	UI.choice(body,names,s.models[s.selected_model].label,func(v): s.choose_catalog(opts[names.find(v)]))
+	var model=s.models[s.selected_model]
+	text("%s · %.2f GB · Q4_K_M"%[model.license,model.bytes/1e9])
+	if s.model_path: text(s.model_path.get_file())
+	button("Descargar modelo",func():s.download(model,s.model_dir,s.choose_model))
+	button("Usar GGUF local",func():app.choose(FileDialog.FILE_MODE_OPEN_FILE,["*.gguf ; Modelo local"],s.choose_model))
+	section("Instrucción")
+	var prompt=TextEdit.new()
+	prompt.placeholder_text="Añade un cedro en x=7 y z=9"
+	prompt.text=s.prompt
+	prompt.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
+	prompt.custom_minimum_size.y=87
+	body.add_child(prompt)
+	button("Generar plan",func():s.ask(prompt.text),true)
+	button("Cancelar / liberar modelo",s.cancel)
+	if s.proposal:
+		button("Confirmar cambios",func():app.confirm("¿Aplicar las %d operaciones del plan?"%s.proposal.ops.size(),s.accept),true)
+	feedback()
+	section("Historial")
+	for m in d.memory.slice(-3): text(m.request)
+
+func export_page():
+	UI.choice(body,Build.PLATFORMS.keys().filter(func(k):return k!="Linux" or OS.has_feature("editor")),s.platform,func(v):
+		s.platform=v
+		draw())
+	line("Nombre","project","name",d.name)
+	text("Versión")
+	UI.field(body,s.version,func(v):s.version=v)
+	if s.platform=="Android":
+		text("APK de prueba · identificador")
+		UI.field(body,s.package,func(v):s.package=v)
+		text("Firma de depuración local. Instala las herramientas en Configuración.")
+	if s.platform=="Web": text("HTML y WebAssembly · requiere alojamiento HTTP y WebGL 2")
+	number("Ancho","graphics","width",d.graphics.width,800,3840,1)
+	number("Alto","graphics","height",d.graphics.height,480,2160,1)
+	number("FPS","graphics","fps",d.graphics.fps,20,240,1)
+	number("Distancia","graphics","distance",d.graphics.distance,25,500,1)
+	UI.check(body,"Sombras",d.graphics.shadows,func(v): update("graphics","shadows",v))
+	button("Elegir carpeta y compilar",func():app.choose(FileDialog.FILE_MODE_OPEN_DIR,[],s.export_game),true)
+	button("Cancelar",s.cancel)
+	if s.output: button("Abrir resultado",func():OS.shell_show_in_file_manager(s.output))
+	feedback()
+
+func settings_page():
+	text(OS.get_processor_name())
+	text(RenderingServer.get_video_adapter_name()+" · "+RenderingServer.get_current_rendering_method())
+	var mem=OS.get_memory_info()
+	var dir=DirAccess.open("user://")
+	text("RAM disponible %.1f GB\nDisco libre %.1f GB"%[mem.get("available",0)/1e9,dir.get_space_left()/1e9])
+	section("Procesamiento")
+	for key in ["threads","gpu","context","tokens","temperature"]:
+		var ranges={"threads":["Hilos",1,64,1],"gpu":["Capas GPU",0,100,1],"context":["Contexto",1024,32768,512],"tokens":["Tokens",64,4096,32],"temperature":["Temperatura",0,1.8,.05]}[key]
+		UI.number(body,ranges[0],s.ai.config[key],ranges[1],ranges[2],ranges[3],func(v):
+			s.ai.config[key]=v
+			s.settings())
+	UI.check(body,"Razonamiento",s.ai.config.thinking,func(v):
+		s.ai.config.thinking=v
+		s.settings())
+	button("Carpeta de modelos",func(): app.choose(FileDialog.FILE_MODE_OPEN_DIR,[],func(path):
+		s.model_dir=path
+		s.settings()))
+	section("Dependencias")
+	var build=Build.new()
+	for pair in [["llama.cpp",s.ai.executable],["TripoSR",s.lab_script],["Java",build.java.path_join("bin/java.exe")],["Android",build.sdk.path_join("build-tools/36.0.0/lib/apksigner.jar")]]:
+		text(pair[0]+" · "+("disponible" if FileAccess.file_exists(pair[1]) else "sin instalar"))
+	button("Licencia del SDK Android",func():OS.shell_open("https://developer.android.com/studio/terms"))
+	button("Instalar Java y Android",func():app.confirm("Al continuar aceptas la licencia del SDK Android enlazada en Configuración y la instalación local de Temurin 17. ¿Continuar?",s.install.bind("Android")))
+	button("Instalar TripoSR",func():app.confirm("Descargar TripoSR, Python, PyTorch y pesos en este equipo. Requiere varios GB. ¿Continuar?",s.install.bind("TripoSR")))
+	feedback()

@@ -40,6 +40,12 @@ func decode(path:String) -> Node3D:
 		bounds=b if not bounds.has_volume() else bounds.merge(b)
 		for i in part.mesh.get_surface_count():
 			var raw=part.mesh.surface_get_arrays(i)
+			if raw[Mesh.ARRAY_COLOR]!=null and header.get("materials",[]).is_empty():
+				var mat=StandardMaterial3D.new()
+				mat.vertex_color_use_as_albedo=true
+				mat.vertex_color_is_srgb=true
+				mat.roughness=.86
+				part.mesh.surface_set_material(i,mat)
 			var idx=raw[Mesh.ARRAY_INDEX]
 			polys+=int((idx.size() if idx!=null else raw[Mesh.ARRAY_VERTEX].size())/3.0)
 	if not polys:
@@ -75,3 +81,4 @@ static func animate(actor:Node,obj:Dictionary,state:String,loop=true):
 	if anim.current_animation==key and anim.is_playing(): return
 	anim.get_animation(key).loop_mode=Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 	anim.play(key,.12)
+	anim.advance(0)

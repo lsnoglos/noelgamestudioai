@@ -72,6 +72,8 @@ func _ready():
 	body=VBoxContainer.new()
 	body.add_theme_constant_override("separation",10)
 	card.add_child(body)
+	resized.connect(center_card)
+	card.resized.connect(center_card)
 
 func screen(mode,score):
 	for c in body.get_children():
@@ -85,7 +87,7 @@ func screen(mode,score):
 	card.visible=shade.visible
 	if not card.visible: return
 	var title={"menu":ui.name,"paused":"Pausa","win":ui.menu.win,"lose":ui.menu.lose}[mode]
-	label(body,"AVENTURA     /     "+ui.genre.to_upper(),12).modulate=Color(ui.menu.accent)
+	label(body,ui.genre.to_upper(),12).modulate=Color(ui.menu.accent)
 	label(body,title,32)
 	var line=label(body,ui.goal if mode=="menu" else "Puntuación    "+str(score),17)
 	line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -101,3 +103,9 @@ func screen(mode,score):
 		button("Reiniciar","restart")
 	if mode!="menu": button("Menú principal","menu")
 	card.reset_size()
+	center_card.call_deferred()
+
+func center_card():
+	if not is_instance_valid(card): return
+	var target=Vector2(ui.menu.x,ui.menu.y)*size-card.size*.5
+	card.position=target.clamp(Vector2.ZERO,(size-card.size).max(Vector2.ZERO))
