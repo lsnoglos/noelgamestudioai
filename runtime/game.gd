@@ -1,0 +1,318 @@
+extends Node
+const World=preload("res://runtime/world.gd")
+const Library=preload("res://runtime/library.gd")
+const Sound=preload("res://runtime/audio.gd")
+const HUD=preload("res://runtime/hud.gd")
+var data:Dictionary
+var root=""
+var mode="boot"
+var world
+var hud
+var audio
+var camera:Camera3D
+var hero:CharacterBody3D
+var player:Dictionary
+var spawn:Vector3
+var enemies=[]
+var items=[]
+var collected=[]
+var trace=[]
+var difficulty:Dictionary
+var index=0
+var start_area=0
+var score=0
+var lives=0
+var health=0.0
+var elapsed=0.0
+var wait_time=0.0
+var immune=0.0
+var yaw=0.0
+var pitch=.31
+var footstep=0.0
+var jumping=false
+var display_time=0.0
+var touch_preview=false
+var bank=Library.new()
+
+func setup(project:Dictionary,folder:String,level=0,touch=false):
+	data=project.duplicate(true)
+	root=folder
+	start_area=level
+	touch_preview=touch
+	audio=Sound.new()
+	audio.project=data
+	audio.folder=folder
+	add_child(audio)
+	hud=HUD.new()
+	hud.ui=data
+	add_child(hud)
+	hud.pad.touch=touch or OS.has_feature("mobile")
+	hud.action.connect(command)
+	camera=Camera3D.new()
+	camera.fov=62
+	camera.far=300
+	add_child(camera)
+	camera.current=true
+	load_area(level)
+	set_mode("menu")
+	audio.play("ambiente")
+
+func set_mode(value):
+	mode=value
+	hud.screen(mode,score)
+	if world: world.process_mode=PROCESS_MODE_INHERIT if mode=="play" else PROCESS_MODE_DISABLED
+	if mode in ["win","lose"]: audio.play("victoria" if mode=="win" else "derrota")
+
+func command(job):
+	match job:
+		"start","restart":
+			difficulty=data.difficulties[clampi(hud.choice,0,data.difficulties.size()-1)]
+			score=0
+			lives=int(difficulty.lives)
+			health=difficulty.health
+			trace.clear()
+			load_area(start_area)
+			set_mode("play")
+			emit_rule("inicio")
+			message(world.area.name+"   ·   "+data.goal)
+		"pause":
+			if mode=="paused": set_mode("play")
+			elif mode=="play": set_mode("paused")
+		"resume": set_mode("play")
+		"menu":
+			load_area(start_area)
+			set_mode("menu")
+		"inventory": message("Inventario   ·   "+(", ".join(collected) if collected else "vacío"))
+		"jump": jumping=true
+
+func load_area(number):
+	if world:
+		remove_child(world)
+		world.queue_free()
+	index=number
+	world=World.new()
+	world.bank=bank
+	add_child(world)
+	world.build(data,index,root,true)
+	enemies.clear()
+	items.clear()
+	collected.clear()
+	yaw=0
+	pitch=.31
+	wait_time=0
+	immune=0
+	jumping=false
+	for obj in world.area.objects:
+		if not world.nodes.has(obj.id): continue
+		var body=world.nodes[obj.id]
+		match obj.role:
+			"jugador":
+				player=obj
+				hero=body
+				spawn=body.position
+				yaw=deg_to_rad(obj.angle)
+			"enemigo":
+				enemies.append({"body":body,"obj":obj,"hp":obj.components.hp*difficulty.get("hp",1.0),"state":"reposo","start":body.position,"next":0.0,"hit":0.0})
+			"colección","salud","salida": items.append({"body":body,"obj":obj})
+	if hero: follow()
+	emit_rule("entrada")
+
+func _input(e):
+	if not hud: return
+	if mode=="play" or (mode=="paused" and e is InputEventKey): hud.pad.feed(e)
+
+func message(s):
+	hud.hint.text=s
+	hud.hint.visible=true
+	display_time=2.4
+
+func emit_rule(kind):
+	trace.append(kind)
+	if trace.size()>32: trace.pop_front()
+	for r in data.rules:
+		if r.event!=kind or collected.size()<r.min_items: continue
+		match r.action:
+			"puntos": score+=roundi(r.value*difficulty.get("points",1.0))
+			"curar": health=minf(difficulty.get("health",100),health+r.value)
+			"vidas": lives+=int(r.value)
+			"mensaje": message(r.message)
+			"sonido": audio.play(r.sound)
+
+func damage(amount):
+	if immune>0 or mode!="play": return
+	health=maxf(0,health-amount)
+	immune=.55
+	audio.play("daño")
+	emit_rule("daño")
+	if health<=0:
+		lives-=1
+		if lives<=0:
+			set_mode("lose")
+		else:
+			hero.position=spawn
+			hero.velocity=Vector3.ZERO
+			health=difficulty.health
+			immune=2
+			message("Reaparición   ·   "+str(lives)+" vidas")
+
+func ray(a,b,except):
+	var q=PhysicsRayQueryParameters3D.create(a,b)
+	q.exclude=[except.get_rid()]
+	return world.get_world_3d().direct_space_state.intersect_ray(q)
+
+func fire():
+	if wait_time>0 or mode!="play": return
+	wait_time=player.components.interval
+	var from=hero.position+Vector3.UP*1.15
+	var facing=Vector3.FORWARD.rotated(Vector3.UP,yaw)
+	var to=from+facing*28
+	var best=28.0
+	var target=null
+	for foe in enemies:
+		if foe.hp<=0: continue
+		var end=foe.body.position+Vector3.UP*1.05
+		var dist=from.distance_to(end)
+		if dist>best or facing.dot(from.direction_to(end))<(.54 if dist<3 else .925): continue
+		var hit=ray(from,end,hero)
+		if hit.get("collider")!=foe.body: continue
+		best=dist
+		to=end
+		target=foe
+	if target:
+		target.hp-=player.components.power
+		target.hit=.2
+		audio.play("impacto",target.body.global_position)
+		if target.hp<=0:
+			target.state="muerte"
+			target.body.collision_layer=0
+			target.body.collision_mask=0
+			Library.animate(target.body,target.obj,"death",false)
+			emit_rule("eliminar")
+		else: Library.animate(target.body,target.obj,"hit",false)
+	else:
+		to=ray(from,to,hero).get("position",to)
+	var fx=MeshInstance3D.new()
+	var mesh=ImmediateMesh.new()
+	var mat=StandardMaterial3D.new()
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color=Color("7cffff")
+	mesh.surface_begin(Mesh.PRIMITIVE_LINES,mat)
+	mesh.surface_add_vertex(from)
+	mesh.surface_add_vertex(to)
+	mesh.surface_end()
+	fx.mesh=mesh
+	world.add_child(fx)
+	fx.get_tree().create_timer(.11).timeout.connect(fx.queue_free)
+	hero.rotation.y=yaw
+	Library.animate(hero,player,"cast",false)
+	audio.play("pulso")
+
+func walk(body,v,dt):
+	body.velocity.x=v.x
+	body.velocity.z=v.z
+	body.velocity.y-=19*dt
+	body.move_and_slide()
+	if v.length_squared()>.01: body.rotation.y=atan2(-v.x,-v.z)
+	var a=world.area
+	body.position.x=clampf(body.position.x,1-a.width*.5,a.width*.5-1)
+	body.position.z=clampf(body.position.z,1-a.depth*.5,a.depth*.5-1)
+
+func chase(foe,dt):
+	if foe.hp<=0: return
+	var body=foe.body
+	var cfg=foe.obj.components
+	var distance=body.position.distance_to(hero.position)
+	foe.next-=dt
+	foe.hit-=dt
+	var velocity=Vector3.ZERO
+	var can_see=false
+	if distance<=cfg.range:
+		var hit=ray(body.position+Vector3.UP,hero.position+Vector3.UP,body)
+		can_see=hit.get("collider")==hero
+	if foe.hit>0:
+		foe.state="herido"
+	elif can_see and distance<cfg.reach:
+		foe.state="ataque"
+		if foe.next<=0:
+			foe.next=cfg.interval*difficulty.cooldown
+			Library.animate(body,foe.obj,"attack",false)
+			damage(cfg.damage*difficulty.damage)
+	else:
+		var dest=hero.position if can_see else foe.start+Vector3.RIGHT*sin(elapsed*.65)*cfg.patrol
+		foe.state="persecución" if can_see else "patrulla"
+		if body.position.distance_to(dest)>.26:
+			velocity=body.position.direction_to(dest)*cfg.speed*difficulty.speed*(1 if can_see else .5)
+		Library.animate(body,foe.obj,"run" if can_see else ("walk" if velocity.length()>.1 else "idle"))
+	walk(body,velocity,dt)
+
+func interact():
+	for i in items.duplicate():
+		var obj=i.obj
+		if obj.role=="colección": i.body.rotation.y=elapsed*2
+		if hero.position.distance_to(i.body.position)>1.65: continue
+		match obj.role:
+			"colección":
+				collected.append(obj.label)
+				emit_rule("recoger")
+				message("Recogiste "+obj.label)
+			"salud":
+				if health>=difficulty.health: continue
+				emit_rule("salud")
+			"salida":
+				if collected.size()<obj.components.required:
+					message("Faltan %d sellos"%int(obj.components.required-collected.size()))
+					continue
+				emit_rule("salida")
+				if index+1<data.levels.size():
+					load_area(index+1)
+					message(world.area.name)
+				else: set_mode("win")
+				return
+		audio.play("premio")
+		items.erase(i)
+		i.body.queue_free()
+
+func follow():
+	var center=hero.position+Vector3.UP*1.45
+	var dest=center+Vector3(0,sin(pitch),cos(pitch)).rotated(Vector3.UP,yaw)*5.4
+	var hit=ray(center,dest,hero)
+	if hit: dest=hit.position.lerp(center,.13)
+	if center.distance_to(dest)<.15: return
+	camera.position=dest
+	camera.look_at(center)
+
+func _physics_process(dt):
+	if mode!="play" or not hero: return
+	elapsed+=dt
+	wait_time-=dt
+	immune-=dt
+	display_time-=dt
+	if display_time<=0: hud.hint.visible=false
+	var pad=hud.pad
+	var move=pad.axis()
+	yaw-=pad.look.x*data.touch.sensitivity
+	pitch=clampf(pitch+pad.look.y*data.touch.sensitivity,-.1,1.22)
+	pad.look=Vector2.ZERO
+	var cfg=player.components
+	if jumping and hero.is_on_floor():
+		hero.velocity.y=cfg.jump
+		audio.play("salto")
+	jumping=false
+	var sprint=pad.held.get("sprint",false)
+	var step=Vector3(move.x,0,move.y).rotated(Vector3.UP,yaw)*(cfg.run if sprint else cfg.speed)
+	walk(hero,step,dt)
+	if hero.position.y<-.48: damage(15)
+	if pad.held.get("fire",false): fire()
+	if wait_time<.12:
+		var state="run" if sprint else "walk"
+		Library.animate(hero,player,"jump" if not hero.is_on_floor() else (state if move.length()>.05 else "idle"))
+	footstep-=dt
+	if move.length()>.05 and hero.is_on_floor() and footstep<=0:
+		footstep=.28 if sprint else .44
+		audio.play("paso")
+	for foe in enemies:
+		chase(foe,dt)
+		if mode!="play": return
+	interact()
+	follow()
+	hud.status.text="  Salud %d     Vidas %d     Sellos %d     Puntos %d    "%[health,lives,collected.size(),score]

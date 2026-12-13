@@ -7,7 +7,8 @@ var error=""
 
 static func resolve(entry:Dictionary,root:String) -> String:
 	if not Model.safe_file(entry.file): return ""
-	return root.path_join("resources/"+entry.file) if entry.get("local",false) else "res://assets/"+entry.file
+	var path=root.path_join("resources/"+entry.file) if entry.get("local",false) else "res://assets/"+entry.file
+	return path+".bytes" if FileAccess.file_exists(path+".bytes") else path
 
 func decode(path:String) -> Node3D:
 	error="GLB inválido o con referencias externas"

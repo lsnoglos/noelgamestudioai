@@ -1,0 +1,61 @@
+extends Node
+const Library=preload("res://runtime/library.gd")
+const THEMES={"ambiente":[50,57,62,65,64,57,53,60,48,55,60,64,62,55,52,57],"salto":[62,69],"paso":[33],"pulso":[79,71,64],"impacto":[46,32],"premio":[76,83,88],"daño":[41,34],"victoria":[62,66,69,74,81],"derrota":[57,53,50,38]}
+static var samples={}
+var project={}
+var folder=""
+var bg:AudioStreamPlayer
+
+static func synth(key:String,tempo:int) -> AudioStreamWAV:
+	var id=key+str(tempo)
+	if samples.has(id): return samples[id]
+	var track=key=="ambiente"
+	var rate=16000
+	var count=int(rate*(60.0/maxi(30,tempo) if track else (.06 if key in ["paso","pulso"] else .13)))
+	var pcm=PackedByteArray()
+	var notes=THEMES[key]
+	pcm.resize(count*notes.size()*2)
+	for j in notes.size():
+		var hz=440.0*pow(2.0,(notes[j]-69)/12.0)
+		for i in count:
+			var t=float(i)/rate
+			var phase=t*TAU*hz
+			var q=float(i)/count
+			var sample=(sin(phase)+.26*sin(2*phase)+.15*sin(3.01*phase))*minf(q*24,1)*pow(1-q,2)
+			if track: sample+=.52*sin(phase*.5)*sin(PI*q)+.16*sin(phase*1.5)*sin(PI*q)
+			pcm.encode_s16(2*(j*count+i),int(sample*12100))
+	var wav=AudioStreamWAV.new()
+	wav.format=AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate=rate
+	wav.data=pcm
+	samples[id]=wav
+	return wav
+
+static func load_file(path:String):
+	match path.trim_suffix(".bytes").get_extension().to_lower():
+		"wav": return AudioStreamWAV.load_from_file(path)
+		"ogg": return AudioStreamOggVorbis.load_from_file(path)
+		"mp3": return AudioStreamMP3.load_from_file(path)
+	return null
+
+func sound(key):
+	if project.audio.has(key):
+		var path=Library.resolve(project.audio[key],folder)
+		if not samples.has(path): samples[path]=load_file(path)
+		if samples[path]: return samples[path]
+	return synth(key,int(project.tempo))
+
+func play(key:String,pos=null):
+	var player=AudioStreamPlayer3D.new() if pos!=null else AudioStreamPlayer.new()
+	add_child(player)
+	if pos!=null:
+		player.global_position=pos
+		player.unit_size=9
+	player.stream=sound(key)
+	player.volume_db=linear_to_db(project.volume*(.37 if key=="ambiente" else .93))
+	if key=="ambiente":
+		bg=player
+		player.finished.connect(player.play)
+	else: player.finished.connect(player.queue_free)
+	player.play()
+	return player
