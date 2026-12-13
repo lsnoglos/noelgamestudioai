@@ -8,6 +8,9 @@ on:
       - 'scripts/android-smoke.sh'
 permissions:
   contents: read
+concurrency:
+  group: android-smoke-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   emulator:
     runs-on: ubuntu-24.04
