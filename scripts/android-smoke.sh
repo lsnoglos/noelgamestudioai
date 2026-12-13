@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# For an ephemeral GitHub-hosted Linux runner with Android SDK licenses provisioned.
+set -euo pipefail
+sandbox=$(mktemp -d)
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+export ANDROID_AVD_HOME="$sandbox/devices"
+mkdir -p "$ANDROID_AVD_HOME"
+image='system-images;android-33;google_apis;x86_64'
+sdkmanager 'build-tools;36.0.0' 'emulator' 'platform-tools' "$image" </dev/null
+avdmanager create avd --name NoelTest --package "$image" --device pixel_4 <<<no
+# Limit access to the current ephemeral runner account, if KVM is available.
+if [[ -c /dev/kvm && ! -w /dev/kvm ]]; then
+    sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+fi
+emulator -avd NoelTest -no-audio -no-window -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics >"$sandbox/emulator.log" 2>&1 &
+emu=$!
+trap 'kill "$emu" 2>/dev/null || true' EXIT
+base=https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable
+curl --fail --location --retry 2 --silent --show-error "${base}_linux.x86_64.zip" -o "$sandbox/godot.zip"
+echo "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  $sandbox/godot.zip" | sha512sum -c
+unzip -q "$sandbox/godot.zip" -d "$sandbox"
+curl --fail --location --retry 2 --silent --show-error "${base}_export_templates.tpz" -o "$sandbox/engine.tpz"
+echo "ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079  $sandbox/engine.tpz" | sha512sum -c
+templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+mkdir -p "$templates"
+unzip -qj "$sandbox/engine.tpz" templates/android_debug.apk templates/version.txt -d "$templates"
+"$sandbox/Godot_v4.7.2-stable_linux.x86_64" --headless --script scripts/export.gd -- Android "$sandbox"
+for _ in {1..120}; do
+    if ! kill -0 "$emu"; then tail -50 "$sandbox/emulator.log"; exit 1; fi
+    if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; then break; fi
+    sleep 3
+done
+adb install "$sandbox"/Android-*/*.apk
+adb logcat -c
+adb shell monkey -p org.noel.bosque -c android.intent.category.LAUNCHER 1
+for _ in {1..40}; do
+    adb logcat -d >"$sandbox/device.log"
+    if grep -F 'Noel runtime | Bosque abandonado | 469' "$sandbox/device.log"; then
+        sleep 4
+        adb shell pidof org.noel.bosque
+        exit 0
+    fi
+    sleep 2
+done
+tail -40 "$sandbox/emulator.log"
+grep -E 'godot|AndroidRuntime|FATAL|org.noel.bosque' "$sandbox/device.log" | tail -60
+exit 1
