@@ -283,7 +283,7 @@ func audio_page():
 	feedback()
 
 func resources():
-	button("+ Importar GLB",app.import_dialog,true)
+	button("+ Importar GLB o glTF",app.import_dialog,true)
 	var keys=d.assets.keys()
 	if not asset_key in keys: asset_key=keys.back()
 	UI.choice(body,keys,asset_key,func(k):
@@ -328,7 +328,9 @@ func agent():
 	var model=s.models[s.selected_model]
 	text("%s · %.2f GB · Q4_K_M"%[model.license,model.bytes/1e9])
 	if s.model_path: text(s.model_path.get_file())
-	button("Descargar modelo",func():s.download(model,s.model_dir,s.choose_model))
+	if FileAccess.file_exists(s.model_dir.path_join(model.file)):
+		button("Eliminar del disco…",func():app.confirm("¿Mover "+model.label+" a la papelera?",s.remove_model))
+	else: button("Descargar / reanudar",func():s.download(model,s.model_dir,s.choose_model))
 	button("Usar GGUF local",func():app.choose(FileDialog.FILE_MODE_OPEN_FILE,["*.gguf ; Modelo local"],s.choose_model))
 	section("Instrucción")
 	var prompt=TextEdit.new()
@@ -387,6 +389,14 @@ func settings_page():
 	button("Carpeta de modelos",func(): app.choose(FileDialog.FILE_MODE_OPEN_DIR,[],func(path):
 		s.model_dir=path
 		s.settings()))
+	section("Añadir modelo por URL")
+	var url=LineEdit.new()
+	url.placeholder_text="https://…/modelo.gguf"
+	body.add_child(url)
+	var digest=LineEdit.new()
+	digest.placeholder_text="SHA-256 publicado"
+	body.add_child(digest)
+	button("Descargar GGUF",func():s.add_url(url.text.strip_edges(),digest.text.strip_edges()))
 	section("Dependencias")
 	var build=Build.new()
 	for pair in [["llama.cpp",s.ai.executable],["TripoSR",s.lab_script],["Java",build.java.path_join("bin/java.exe")],["Android",build.sdk.path_join("build-tools/36.0.0/lib/apksigner.jar")]]:

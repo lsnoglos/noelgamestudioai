@@ -60,6 +60,7 @@ def main():
     tools=dest/"tools"
     tools.mkdir(parents=True)
     subprocess.run([args.godot,"--headless","--script","scripts/pack.gd","--",dest/"NoelGameStudioAI.pck"],cwd=ROOT,check=True)
+    (tools/"_sc_").touch()
     with zipfile.ZipFile(cache/WIN) as z:
         copy(z,"Godot_v4.7.2-stable_win64.exe",tools/"Godot.exe")
     with zipfile.ZipFile(cache/TPL) as z:

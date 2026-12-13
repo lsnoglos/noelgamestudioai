@@ -146,6 +146,34 @@ func cancel():
 	cancelled=true
 	if process>0 and OS.is_process_running(process): OS.kill(process)
 
+func android_setup():
+	var ext=".exe" if OS.get_name()=="Windows" else ""
+	if not FileAccess.file_exists(java.path_join("bin/keytool"+ext)) or not FileAccess.file_exists(sdk.path_join("platform-tools/adb"+ext)) or not FileAccess.file_exists(sdk.path_join("build-tools/36.0.0/lib/apksigner.jar")):
+		return fail("Instala Java, Platform Tools y Build Tools 36 en Configuración")
+	var folder=engine.get_base_dir()
+	# Never write into a developer's personal Godot configuration.
+	if FileAccess.file_exists(folder.path_join("_sc_")) and folder.get_file()=="tools":
+		var dir=folder.path_join("editor_data")
+		if DirAccess.make_dir_recursive_absolute(dir)!=OK: return fail("La carpeta de herramientas no es escribible")
+		var path=dir.path_join("editor_settings-4.7.tres")
+		var text="[gd_resource type=\"EditorSettings\" format=3]\n\n[resource]\n"
+		if FileAccess.file_exists(path): text=FileAccess.get_file_as_string(path)
+		var fields={"export/android/java_sdk_path":java.simplify_path(),"export/android/android_sdk_path":sdk.simplify_path()}
+		var lines=text.split("\n")
+		for k in fields:
+			var value=k+" = "+JSON.stringify(fields[k])
+			var found=false
+			for i in lines.size():
+				if lines[i].begins_with(k+" ="):
+					lines[i]=value
+					found=true
+			if not found: lines.append(value)
+		var settings=FileAccess.open(path,FileAccess.WRITE)
+		if not settings: return fail("No se puede configurar el SDK privado")
+		settings.store_string("\n".join(lines))
+		settings.close()
+	return true
+
 func sign_apk(apk):
 	var ext=".exe" if OS.get_name()=="Windows" else ""
 	var keytool=java.path_join("bin/keytool"+ext)
@@ -163,6 +191,7 @@ func sign_apk(apk):
 func build(d,folder,target,output,package="org.noel.bosque",version="1.0"):
 	log.append("Validando y copiando los recursos usados")
 	if not stage(d,folder,target,package,version): return false
+	if target=="Android" and not android_setup(): return false
 	if not FileAccess.file_exists(engine): return fail("Falta el motor de exportación")
 	var name=d.name.validate_filename().replace(" ","_")
 	if target=="Web": name="index"

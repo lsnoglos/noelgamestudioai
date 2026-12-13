@@ -13,6 +13,8 @@ TOOLS = Path(__file__).resolve().parent
 UV = TOOLS / "uv.exe"
 JDK = ("https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.zip",
        "eafba0944f777abdc74d5aad16049c9b5a1275b6ce99e2939ba9f7f3e6f08c87")
+PLATFORM = ("https://dl.google.com/android/repository/platform-tools_r37.0.4-win.zip",
+            "03970b47fa3fa4115287c1ed1a47226bbee4d7af467abf42b31ddcdbac02722a")
 BUILD = ("https://dl.google.com/android/repository/build-tools_r36_windows.zip",
          "aa1095cb14d83e483818a748a2c06faaeb8e601561b06a356a119a1b2ca280d3")
 
@@ -51,6 +53,7 @@ if __name__=="__main__":
         try:
             if sys.argv[1]=="Android":
                 install_zip(JDK,TOOLS/"java","bin/keytool.exe")
+                install_zip(PLATFORM,TOOLS/"android/platform-tools","adb.exe")
                 install_zip(BUILD,TOOLS/"android/build-tools/36.0.0","lib/apksigner.jar")
             elif sys.argv[1]=="TripoSR":
                 lab(log)

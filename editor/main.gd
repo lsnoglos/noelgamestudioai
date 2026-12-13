@@ -372,9 +372,9 @@ func choose_project():
 	choose(FileDialog.FILE_MODE_OPEN_FILE,["*.noel,*.bak,*.auto ; Proyectos y copias"],open_project)
 
 func open_external(path):
-	if path.get_extension().to_lower()=="glb": services.import_glb(path)
+	if path.get_extension().to_lower() in ["glb","gltf"]: services.import_glb(path)
 	elif path.get_extension().to_lower()=="noel": open_project(path)
-	else: message("Arrastra un GLB o un proyecto .noel")
+	else: message("Arrastra un GLB, glTF o un proyecto .noel")
 
 func open_project(path,recover=false):
 	guard(func():
@@ -416,7 +416,7 @@ func clear_recovery():
 	if FileAccess.file_exists("user://recovery/last.txt"): DirAccess.remove_absolute(ProjectSettings.globalize_path("user://recovery/last.txt"))
 
 func import_dialog():
-	choose(FileDialog.FILE_MODE_OPEN_FILE,["*.glb ; GLB con texturas incorporadas"],services.import_glb)
+	choose(FileDialog.FILE_MODE_OPEN_FILE,["*.glb,*.gltf ; GLB y glTF 2.0"],services.import_glb)
 
 func play():
 	if game: return

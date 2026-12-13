@@ -11,6 +11,8 @@ var models=Model.read("res://ai/models.json")
 var remote=Model.read("res://providers/kaykit.json")
 var selected_model=models.keys()[0]
 var request:HTTPRequest
+const Download=preload("res://ai/download.gd")
+var offset=0
 var target=""
 var info=""
 var agent_log=""
@@ -87,6 +89,13 @@ func report(msg):
 
 func import_glb(path:String,meta={}):
 	if app.game: return
+	if path.get_extension().to_lower()=="gltf":
+		var converter=preload("res://editor/gltf_import.gd").new()
+		var file=converter.convert(path)
+		if not file: return report(converter.error)
+		import_glb(file,{"label":path.get_file().get_basename(),"original":path.get_file()})
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+		return
 	var bank=Library.new()
 	var obj=bank.decode(path)
 	if not obj: return report(bank.error)
@@ -101,7 +110,7 @@ func import_glb(path:String,meta={}):
 			return
 	var entry={"file":name,"original":path.get_file(),"label":path.get_file().get_basename(),"role":"adorno","local":true,"author":"","source":"local","license":"Sin confirmar","sha256":name.get_basename(),"date":Time.get_date_string_from_system()}
 	entry.merge(bank.metadata,true)
-	for k in ["label","role","license","author","source","tags"]:
+	for k in ["label","role","license","author","source","tags","original"]:
 		if meta.has(k): entry[k]=meta[k]
 	d.assets[key]=entry
 	app.panel.asset_key=key
@@ -159,23 +168,47 @@ func download(entry,folder,done):
 		target=""
 		done.call(folder.path_join(entry.file))
 		return
-	request.download_file=target+".part"
-	request.body_size_limit=int(entry.get("bytes",134217728))
-	if request.request(entry.url)!=OK:
+	var headers=PackedStringArray(["Accept-Encoding: identity"])
+	offset=Download.length(target+".part")
+	var limit=int(entry.get("bytes",134217728))
+	if offset>=limit: offset=0
+	if offset>0: headers.append("Range: bytes="+str(offset)+"-")
+	request.download_file=target+(".chunk" if offset>0 else ".part")
+	request.body_size_limit=limit if limit<2147483647 else -1
+	if request.request(entry.url,headers)!=OK:
 		target=""
 		return report("No se pudo iniciar la descarga")
 	report("Descargando "+entry.label)
 
-func download_complete(result,code,_headers,_body):
+func download_complete(result,code,headers,_body):
 	var dest=target
 	target=""
 	if not dest: return
-	if result!=HTTPRequest.RESULT_SUCCESS or code!=200: return report("Descarga fallida · HTTP %d · error %d"%[code,result])
+	if result!=HTTPRequest.RESULT_SUCCESS or code not in [200,206]:
+		return report("Descarga interrumpida · HTTP %d · error %d. Pulsa descargar para reintentar."%[code,result])
+	if offset and not Download.combine(dest+".part",dest+".chunk",offset,code,headers): return report("No se pudo reanudar. Comprueba el origen y el espacio libre.")
 	if FileAccess.get_sha256(dest+".part")!=download_info.sha256:
 		DirAccess.remove_absolute(dest+".part")
 		return report("El SHA-256 no coincide")
 	if DirAccess.rename_absolute(dest+".part",dest)!=OK: return report("Error al guardar")
 	download_done.call(dest)
+
+func add_url(url,checksum):
+	var name=Download.validate_model(url,checksum)
+	if not name: return report("Se requiere URL pública HTTPS de un GGUF único y SHA-256")
+	var entry={"label":name.get_basename(),"file":name,"url":url,"sha256":checksum.to_lower(),"bytes":17179869184}
+	download(entry,model_dir,choose_model)
+
+func remove_model():
+	var dest=model_dir.path_join(models[selected_model].file)
+	if ai.pid>0 or target: return report("Libera el modelo antes de eliminarlo")
+	if not FileAccess.file_exists(dest): return report("Modelo sin descargar")
+	if FileAccess.get_sha256(dest)!=models[selected_model].sha256: return report("Archivo distinto al del catálogo. Se conserva.")
+	if OS.move_to_trash(dest)!=OK: return report("No se pudo enviar a la papelera")
+	if model_path==dest: model_path=""
+	settings()
+	app.panel.draw()
+	report("Modelo enviado a la papelera")
 
 func ask(text):
 	if pid>0 or app.game: return report("Termina la otra operación antes de generar")
@@ -271,7 +304,7 @@ func _process(_dt):
 		else: report("Instalación terminada" if code==0 else "Falló "+job+" · revisa tools/install.log")
 	if is_instance_valid(progress):
 		var text=info
-		if target: text="Descargando · %.1f MB"%(request.get_downloaded_bytes()/1048576.0)
+		if target: text="Descargando · %.1f MB"%((offset+request.get_downloaded_bytes())/1048576.0)
 		if app.page=="Asistente IA" and agent_log: text=agent_log
 		if worker: text="Compilando "+platform+"…"
 		progress.text=text.right(900)
