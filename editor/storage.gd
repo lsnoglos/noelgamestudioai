@@ -1,5 +1,6 @@
 extends RefCounted
 const Model=preload("res://runtime/model.gd")
+const NLS=preload("res://editor/nls.gd")
 var data:Dictionary
 var path=""
 var root=""
@@ -11,6 +12,9 @@ var revision=0
 
 func adopt(value:Dictionary,location=""):
 	data=value
+	if not data.has("created"): data.created=Time.get_datetime_string_from_system(true)
+	if not data.has("mode"): data.mode="3D"
+	if not data.has("author"): data.author=""
 	root=location.get_base_dir() if location else ""
 	path=location
 	undo_stack.clear()
@@ -20,7 +24,17 @@ func adopt(value:Dictionary,location=""):
 
 func open(filename:String) -> bool:
 	var source=FileAccess.open(filename,FileAccess.READ)
-	if not source or source.get_length()>67108864:
+	if source and source.get_length()>4 and source.get_32()==0x04034b50:
+		source.close()
+		var nls=NLS.new()
+		var doc=nls.get_project(filename)
+		error=nls.error
+		if not doc: return false
+		adopt(doc,filename)
+		root=nls.root
+		if filename.ends_with(".nls"): NLS.remember(filename,nls.meta)
+		return true
+	if not source or source.get_length()>67108864 or filename.ends_with(".nls"):
 		error="No se puede abrir o supera 64 MB"
 		return false
 	source.close()
@@ -74,6 +88,22 @@ static func atomic(filename:String,value:Dictionary) -> bool:
 func save(filename:String,autosave=false) -> bool:
 	error=Model.check(data)
 	if error or filename.is_empty(): return false
+	if filename.ends_with(".nls"):
+		var p=ProjectSettings.globalize_path(filename)
+		DirAccess.make_dir_recursive_absolute(p.get_base_dir())
+		var temp=p+".tmp-"+Model.uid()
+		var nls=NLS.new()
+		if not nls.pack(temp,data,root):
+			error=nls.error
+			DirAccess.remove_absolute(temp)
+			return false
+		if (FileAccess.file_exists(p) and DirAccess.copy_absolute(p,p+".bak")!=OK) or DirAccess.rename_absolute(temp,p)!=OK:
+			error="Error al reemplazar NLS"
+			return false
+		path=p
+		dirty=false
+		NLS.remember(path,nls.meta)
+		return true
 	var dest=filename.get_base_dir()
 	if dest!=root:
 		for entry in data.assets.values()+data.audio.values():

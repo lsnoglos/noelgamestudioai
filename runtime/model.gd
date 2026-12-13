@@ -27,7 +27,7 @@ static func level(title:String) -> Dictionary:
 	return {"name":title,"width":200,"depth":200,"river":false,"river_z":0,"river_width":8,"road":false,"road_x":0,"road_width":5,"ground":"#719a59","sun":1.15,"objects":[]}
 
 static func create(title:String) -> Dictionary:
-	return {"format":VERSION,"id":uid(),"name":title,"description":"","genre":"Aventura","story":"","style":"Bosque estilizado","goal":"Alcanza el portal","platforms":["Windows","Android"],
+	return {"mode":"3D","author":"","created":Time.get_datetime_string_from_system(true),"format":VERSION,"id":uid(),"name":title,"description":"","genre":"Aventura","story":"","style":"Bosque estilizado","goal":"Alcanza el portal","platforms":["Windows","Android"],
 		"levels":[level("Área 1")],"assets":read("res://assets/kit.json"),"audio":{},"volume":0.6,"tempo":86,
 		"difficulties":DIFFICULTIES.duplicate(true),"keys":KEYS.duplicate(),"touch":{"sensitivity":0.004,"deadzone":0.12,"size":1.0,"opacity":0.78,"left":false},
 		"menu":{"play":"Nueva partida","win":"¡Victoria!","lose":"Fin de la partida","accent":"#65e7bd","x":0.5,"y":0.5},
@@ -59,7 +59,7 @@ static func locate(area:Dictionary,id:String) -> Dictionary:
 	return {}
 
 static func safe_file(name) -> bool:
-	return name is String and name==name.get_file() and name.is_valid_filename() and name.get_extension().to_lower() in ["glb","wav","ogg","mp3"]
+	return name is String and name==name.get_file() and name.is_valid_filename() and name.get_extension().to_lower() in ["glb","png","wav","ogg","mp3"]
 
 static func check(d:Dictionary, playable=false) -> String:
 	if d.get("format")!=VERSION or not d.get("name") is String or d.name.strip_edges().is_empty(): return "Nombre o formato inválido"
@@ -74,7 +74,7 @@ static func check(d:Dictionary, playable=false) -> String:
 	if not Validate.string_keys(d.keys,KEYS.keys(),64) or d.keys.size()!=KEYS.size(): return "Acciones de entrada inválidas"
 	for k in d.assets:
 		var a=d.assets[k]
-		if not a is Dictionary or not safe_file(a.get("file")) or not a.get("role") in ROLES or not a.get("label") is String: return "Recurso inválido"
+		if not a is Dictionary or not safe_file(a.get("file")) or (d.get("mode","3D")=="3D" and (not a.get("role") in ROLES or a.file.get_extension()!="glb")) or not a.get("label") is String: return "Recurso inválido"
 	for k in d.audio:
 		if not k in SOUNDS or not d.audio[k] is Dictionary or not safe_file(d.audio[k].get("file")): return "Audio inválido"
 	for r in d.rules:
