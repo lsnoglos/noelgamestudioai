@@ -170,6 +170,7 @@ func open(path,duplicate_project=false):
 		if current: current.message(db.error)
 		else: status.text=db.error
 		return
+	if path.ends_with(".nls"): print("NLS open | ",db.data.mode," | ",db.data.name)
 	if duplicate_project:
 		db.data.id=M.uid()
 		db.data.name+=" · copia"

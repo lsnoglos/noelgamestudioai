@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Reproducible prerequisites on an Ubuntu x86_64 developer host with Android SDK.
+set -euo pipefail
+: "${ANDROID_HOME:?Android SDK required}" "${JAVA_HOME:?JDK required}"
+cache=$(realpath -m "$1")
+out=$(realpath -m "$2")
+mkdir -p "$cache" "$out"
+package=Godot_v4.7.2-stable_linux.x86_64
+if ! test -f "$cache/$package.zip"; then
+    curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$package.zip" -o "$cache/$package.zip"
+fi
+echo "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  $cache/$package.zip" | sha512sum -c
+unzip -oq "$cache/$package.zip" -d "$cache"
+godot="$cache/$package"
+echo "ziglang==0.14.1 --hash=sha256:6eb9d4d759b292c83810dbee2e9e8e3fbfbf01d864e6e9811bae711fd74e1c2f" >"$cache/probe.lock"
+python3 -m pip install --target "$cache/zigpkg" --require-hashes --only-binary=:all: -r "$cache/probe.lock"
+"$cache/zigpkg/ziglang/zig" c++ -target x86_64-windows-gnu -O2 -s -fno-exceptions -fno-rtti engine/hardware.cpp -ldxgi -o "$cache/hardware.exe"
+python3 scripts/portable.py "$cache" "$out" --godot "$godot" --probe "$cache/hardware.exe"
+templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+mkdir -p "$templates"
+unzip -qoj "$cache/Godot_v4.7.2-stable_export_templates.tpz" templates/android_debug.apk templates/version.txt -d "$templates"
+for test in studio2 route2 gltf acceptance route; do
+    timeout 150 "$godot" --headless --fixed-fps 60 --script "tests/$test.gd" 2>&1 | tee "$cache/$test.log"
+    if grep -E 'ERROR:|^FAIL ' "$cache/$test.log"; then exit 1; fi
+done
+"$godot" --headless --script scripts/projects.gd -- "$out"
+"$godot" --headless --script tests/deliver.gd -- "$out" Android reexport
+python3 tests/apk.py "$out" "$ANDROID_HOME/build-tools/36.0.0"
+(cd "$out"; sha256sum NoelGameStudioAI-Win64.zip NoelAdventure-Android.apk NoelAdventure.nls Bosque.nls > SHA256SUMS.txt)
