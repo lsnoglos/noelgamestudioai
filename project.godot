@@ -1,7 +1,7 @@
 config_version=5
 [application]
 config/name="Noel Game Studio AI"
-run/main_scene="res://editor/main.tscn"
+run/main_scene="res://editor/home.tscn"
 config/features=PackedStringArray("4.7","GL Compatibility")
 [display]
 window/size/viewport_width=1320

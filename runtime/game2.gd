@@ -29,6 +29,8 @@ var jumps=0
 var cooldown=0.0
 var victory=-1.0
 var facing=1
+var touched=false
+var jumped=false
 var health:
 	get: return state.health
 var lives:
@@ -172,7 +174,7 @@ func load_area(index):
 
 func follow():
 	var size=get_viewport_rect().size.max(Vector2.ONE)
-	var zoom=minf(size.x/d.graphics.width,size.y/d.graphics.height)
+	var zoom=size.y/float(d.graphics.height)
 	camera.zoom=Vector2.ONE*zoom
 	view.size=size/zoom
 	view.position=(hero.position-view.size*Vector2(.39,.57)).clamp(Vector2.ZERO,(Vector2(area.width,area.height)-view.size).max(Vector2.ZERO)) if area.camera!="Fija" else Vector2.ZERO
@@ -195,6 +197,9 @@ func movement(dt):
 	var c=main.o.components
 	var pad=hud.pad
 	var input=pad.axis()
+	if not touched and pad.touch and absf(input.x)>.15:
+		touched=true
+		print("Noel input | touch move")
 	var speed=c.get("run",470) if pad.held.get("sprint",false) else c.get("speed",320)
 	if state.powers.has("velocidad"): speed*=state.powers.velocidad.boost
 	hero.velocity.x=move_toward(hero.velocity.x,input.x*speed,c.get("accel",2300)*dt)
@@ -212,6 +217,9 @@ func movement(dt):
 		grace=0
 		hero.velocity.y=-c.get("jump",750)
 		state.fx("salto")
+		if not jumped:
+			jumped=true
+			print("Noel input | jump")
 	if not pad.held.get("jump",false) and hero.velocity.y< -240: hero.velocity.y+=1800*dt
 	if state.powers.has("vuelo") and pad.held.get("jump",false): hero.velocity.y=-260
 	jump_request-=dt

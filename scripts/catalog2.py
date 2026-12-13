@@ -37,4 +37,9 @@ for k,t,f in [('grass','Césped','terrain_grass_block_top'),('dirt','Tierra','te
     add(k,t,'móvil' if k=='moving' else 'suelo',64,64,6 if k in ('platform','moving','bridge') else 5,f)
 for k,t,sz,l,f in [('sky','Cielo',720,0,'background_clouds'),('hills','Montañas',650,1,'background_fade_hills'),('trees','Bosque',490,4,'background_color_trees'),('cave','Colinas',650,1,'background_fade_mushrooms'),('bush','Arbusto',96,4,'bush'),('rock','Piedra',80,4,'rock'),('torch','Antorcha',64,4,'torch_on_a torch_on_b'),('arch','Arco',64,4,'door_closed_top'),('window','Ventana',64,4,'window'),('chain','Cadena',64,4,'chain'),('wall','Castillo',64,3,'bricks_grey'),('cloud','Nube',96,2,'terrain_grass_cloud'),('flower','Seta',60,4,'mushroom_red'),('leaves','Hierba',54,4,'grass')]:
     add(k,t,'adorno',sz,sz,l,f)
+digest=hashlib.sha256((folder/'horizon.png').read_bytes()).hexdigest()
+for key,x,y,w,h in [('sky',0,0,720,720),('hills',730,0,660,660),('trees',0,726,504,504),('cloud',530,730,142,85),('bird',530,840,76,65)]:
+    entry=assets[key]
+    entry.update(sha256=digest,file='horizon.png',author='Noel Game Studio AI',frames=[[x,y,w,h]])
+    if key=='bird': entry.update(label='Ave',tags='ave pájaro bird',fps=4,frames=[[x,y,w,h],[x+90,y,w,h]])
 (folder/'catalog2.json').write_text(json.dumps(assets,ensure_ascii=False,indent=1)+'\n',encoding='utf8')

@@ -103,6 +103,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 	cfg.set_value("display","window/size/viewport_height",int(d.graphics.height))
 	cfg.set_value("display","window/stretch/mode","canvas_items")
 	cfg.set_value("display","window/stretch/aspect","expand")
+	if game.mode=="2D": cfg.set_value("display","window/handheld/orientation",1 if d.graphics.height>d.graphics.width else 0)
 	cfg.set_value("application","run/max_fps",int(d.graphics.fps))
 	if cfg.save(work.path_join("project.godot"))!=OK: return fail("Error al configurar el motor")
 	var presets=ConfigFile.new()

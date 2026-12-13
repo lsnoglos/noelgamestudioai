@@ -614,31 +614,31 @@
   "tags": "enemigo enemy slime_fire_walk_a slime_fire_walk_b"
  },
  "bird": {
-  "label": "Mariquita",
+  "label": "Ave",
   "role": "adorno",
-  "file": "enemies.png",
-  "sha256": "2cab7bcb106db10c7ce261609ce5be9db80373920f8851e0a11bcd364e43f23e",
-  "author": "Kenney",
+  "file": "horizon.png",
+  "sha256": "d3721245be8e8a021d04ea17ddddadacd332cb746931b67586db507a25d5c1eb",
+  "author": "Noel Game Studio AI",
   "license": "CC0-1.0",
   "w": 64,
   "h": 64,
   "layer": 3,
   "frames": [
    [
-    0,
-    195,
-    64,
-    64
+    530,
+    840,
+    76,
+    65
    ],
    [
-    65,
-    195,
-    64,
-    64
+    620,
+    840,
+    76,
+    65
    ]
   ],
-  "fps": 7,
-  "tags": "enemigo enemy ladybug_fly ladybug_rest"
+  "fps": 4,
+  "tags": "ave pájaro bird"
  },
  "boss": {
   "label": "Rey del eclipse",
@@ -1299,9 +1299,9 @@
  "sky": {
   "label": "Cielo",
   "role": "adorno",
-  "file": "backgrounds.png",
-  "sha256": "ac8b1d9869a4e6eebdcd339af53e6f4be0a9b499242418d632bdeda85c3a9cae",
-  "author": "Kenney",
+  "file": "horizon.png",
+  "sha256": "d3721245be8e8a021d04ea17ddddadacd332cb746931b67586db507a25d5c1eb",
+  "author": "Noel Game Studio AI",
   "license": "CC0-1.0",
   "w": 720,
   "h": 720,
@@ -1310,8 +1310,8 @@
    [
     0,
     0,
-    256,
-    256
+    720,
+    720
    ]
   ],
   "fps": 7,
@@ -1320,19 +1320,19 @@
  "hills": {
   "label": "Montañas",
   "role": "adorno",
-  "file": "backgrounds.png",
-  "sha256": "ac8b1d9869a4e6eebdcd339af53e6f4be0a9b499242418d632bdeda85c3a9cae",
-  "author": "Kenney",
+  "file": "horizon.png",
+  "sha256": "d3721245be8e8a021d04ea17ddddadacd332cb746931b67586db507a25d5c1eb",
+  "author": "Noel Game Studio AI",
   "license": "CC0-1.0",
   "w": 650,
   "h": 650,
   "layer": 1,
   "frames": [
    [
-    514,
-    257,
-    256,
-    256
+    730,
+    0,
+    660,
+    660
    ]
   ],
   "fps": 7,
@@ -1341,9 +1341,9 @@
  "trees": {
   "label": "Bosque",
   "role": "adorno",
-  "file": "backgrounds.png",
-  "sha256": "ac8b1d9869a4e6eebdcd339af53e6f4be0a9b499242418d632bdeda85c3a9cae",
-  "author": "Kenney",
+  "file": "horizon.png",
+  "sha256": "d3721245be8e8a021d04ea17ddddadacd332cb746931b67586db507a25d5c1eb",
+  "author": "Noel Game Studio AI",
   "license": "CC0-1.0",
   "w": 490,
   "h": 490,
@@ -1351,9 +1351,9 @@
   "frames": [
    [
     0,
-    257,
-    256,
-    256
+    726,
+    504,
+    504
    ]
   ],
   "fps": 7,
@@ -1536,19 +1536,19 @@
  "cloud": {
   "label": "Nube",
   "role": "adorno",
-  "file": "tiles.png",
-  "sha256": "877e68a345fc8e668c913bb5798e98ecf0bc2784aa899bfb409769bf1feb50d7",
-  "author": "Kenney",
+  "file": "horizon.png",
+  "sha256": "d3721245be8e8a021d04ea17ddddadacd332cb746931b67586db507a25d5c1eb",
+  "author": "Noel Game Studio AI",
   "license": "CC0-1.0",
   "w": 96,
   "h": 96,
   "layer": 2,
   "frames": [
    [
-    910,
-    585,
-    64,
-    64
+    530,
+    730,
+    142,
+    85
    ]
   ],
   "fps": 7,

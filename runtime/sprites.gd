@@ -60,6 +60,7 @@ func paint(canvas,view,seconds,states={},selected=[],offset=Vector2.ZERO,scale=1
 			if not textures.has(e.file): continue
 			var clip=e.get("clips",{}).get(s.get("clip","reposo"),[])
 			var count=int(seconds*e.fps)
+			if not e.get("loop",true): count=mini(count,(clip.size() if clip else e.frames.size())-1)
 			var idx=clip[count%clip.size()] if clip else count
 			if s.get("dead",false): idx=e.frames.size()-1
 			var col=Color(o.tint)

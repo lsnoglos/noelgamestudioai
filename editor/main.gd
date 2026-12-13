@@ -9,6 +9,9 @@ const Inspector=preload("res://editor/panels.gd")
 const Services=preload("res://editor/services.gd")
 const MenuDesign=preload("res://editor/menu_design.gd")
 const NAV=["Proyectos","Mundos","Propiedades","Historia","Misiones","Personajes","Animaciones","Eventos","Menús","Controles","Audio","Recursos 3D","Laboratorio 3D","Asistente IA","Pruebas","Exportar","Configuración"]
+const F=preload("res://editor/platforms.gd")
+var home
+var flat=false
 var db=preload("res://editor/storage.gd").new()
 var tools=preload("res://ai/tools.gd").new()
 var services=Services.new()
@@ -46,13 +49,19 @@ func _ready():
 	get_tree().auto_accept_quit=false
 	theme=UI.theme()
 	DisplayServer.window_set_min_size(Vector2i(1000,640))
-	db.adopt(Model.read("res://examples/Bosque.noel"))
-	db.dirty=false
+	if not db.data:
+		db.adopt(Model.read("res://examples/Bosque.noel"))
+		db.dirty=false
+	flat=db.data.mode=="2D"
+	idx=clampi(int(db.data.get("area_index",0)),0,db.data.levels.size()-1)
+	if flat:
+		services.package="org.noel.adventure"
+		tools=preload("res://ai/tools2.gd").new()
 	services.app=self
 	add_child(services)
 	build_shell()
 	refresh(false)
-	message("Bosque abandonado   ·   Guarda una copia para conservar tu edición")
+	message("Arrastra los recursos al escenario   ·   Ctrl+S para guardar   ·   F5 para probar")
 	var timer=Timer.new()
 	timer.wait_time=45
 	timer.timeout.connect(autosave)
@@ -60,7 +69,7 @@ func _ready():
 	timer.start()
 	get_window().files_dropped.connect(func(files):
 		if not game and files.size(): open_external(files[0]))
-	if FileAccess.file_exists("user://recovery/last.txt"):
+	if not home and FileAccess.file_exists("user://recovery/last.txt"):
 		var path=FileAccess.get_file_as_string("user://recovery/last.txt")
 		if FileAccess.file_exists(path): confirm("Hay un autoguardado pendiente. ¿Recuperarlo?",func(): open_project(path,true))
 
@@ -76,7 +85,8 @@ func build_shell():
 	var shell=UI.column(frame)
 	var bar=UI.row(shell)
 	UI.label(bar,"  NOEL  ",22,UI.ACCENT)
-	UI.label(bar,"GAME STUDIO   /   AI    ",13,UI.DIM)
+	if home: project_buttons.append(UI.action(bar,"Inicio",go_home))
+	else: UI.label(bar,"GAME STUDIO   /   AI    ",13,UI.DIM)
 	for pair in [["Nuevo",new_project],["Abrir",choose_project],["Guardar",save],["Guardar como",save_as],["Deshacer",history.bind(true)],["Rehacer",history.bind(false)]]:
 		project_buttons.append(UI.action(bar,pair[0],pair[1]))
 	var spacer=Control.new()
@@ -92,7 +102,11 @@ func build_shell():
 	navigation=UI.scroll_panel(split,160)
 	navigation.add_theme_constant_override("separation",3)
 	UI.section(navigation,"   Espacio de trabajo")
-	for k in NAV:
+	var nav=NAV.duplicate()
+	if flat:
+		for k in ["Animaciones","Recursos 3D","Laboratorio 3D"]: nav.erase(k)
+		nav.insert(2,"Capas")
+	for k in nav:
 		var b=UI.action(navigation,"  "+k,navigate.bind(k))
 		b.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		tabs[k]=b
@@ -110,12 +124,17 @@ func build_shell():
 	level_select.clip_text=true
 	level_select.item_selected.connect(switch_level)
 	row.add_child(level_select)
-	var views=["3D","2D","Cenital","Frente","Lado"]
-	UI.choice(row,views,"3D",func(v):
-		design.visible=false
-		layout_pad.hide()
-		stage.visible=true
-		stage.set_view(v))
+	if flat:
+		UI.choice(row,["Seleccionar","Pincel","Rectángulo","Borrar"],"Seleccionar",func(v):
+			stage.tool=v
+			if v in ["Pincel","Rectángulo"]: message("Elige un mosaico de la biblioteca y pinta sobre el mapa"))
+	else:
+		var views=["3D","2D","Cenital","Frente","Lado"]
+		UI.choice(row,views,"3D",func(v):
+			design.visible=false
+			layout_pad.hide()
+			stage.visible=true
+			stage.set_view(v))
 	UI.action(row,"Centrar",center_on)
 	UI.action(row,"Duplicar",duplicate_selected)
 	UI.action(row,"Borrar",delete_selected)
@@ -123,7 +142,7 @@ func build_shell():
 		dock.visible=not dock.visible
 		navigation.get_parent().get_parent().visible=dock.visible
 		inspector.get_parent().get_parent().visible=dock.visible)
-	stage=Stage.new()
+	stage=preload("res://editor/canvas2.gd").new() if flat else Stage.new()
 	stage.studio=self
 	stage.custom_minimum_size=Vector2(370,245)
 	center.add_child(UI.stretch(stage,true))
@@ -151,7 +170,10 @@ func build_shell():
 	filter.placeholder_text="Buscar · árbol, house, enemy…"
 	filter.text_changed.connect(fill_palette)
 	head.add_child(UI.stretch(filter))
-	UI.action(head,"+ Importar GLB",import_dialog)
+	if flat:
+		filter.placeholder_text="Buscar · enemigo, moneda, portal…"
+		UI.action(head,"+ Personaje o PNG",characters)
+	else: UI.action(head,"+ Importar GLB",import_dialog)
 	var scroll=ScrollContainer.new()
 	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	lib.add_child(UI.stretch(scroll,true))
@@ -183,16 +205,25 @@ func fill_palette(search=""):
 		tile.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
 		tile.add_theme_font_size_override("font_size",12)
 		tile.tooltip_text=entry.role+" · "+entry.get("license","")+"\nArrastra al mundo o pulsa para colocar en el centro"
-		tile.pressed.connect(func(): place(k,stage.focus))
+		tile.pressed.connect(func():
+			if flat and stage.tool in ["Pincel","Rectángulo"]:
+				stage.brush=k
+				stage.queue_redraw()
+				message("Pincel · "+entry.label)
+			else: place(k,stage.focus))
 		palette.add_child(tile)
-		if thumbnails.has(k): tile.icon=thumbnails[k]
+		if flat:
+			tile.icon=stage.art.icon(entry)
+			tile.expand_icon=true
+			tile.add_theme_constant_override("icon_max_width",46)
+		elif thumbnails.has(k): tile.icon=thumbnails[k]
 		elif not pending_thumbs.has(k): pending_thumbs.append(k)
 
 func _process(_dt):
 	game_stats.text="%d FPS   ·   %d objetos   ·   %d MB "%[Engine.get_frames_per_second(),area().objects.size(),OS.get_static_memory_usage()/1048576]
 	if game and game.hero and page=="Pruebas" and is_instance_valid(panel.stats):
 		var states=game.enemies.map(func(f):return f.state)
-		panel.stats.text="%s\n%s\nSalud %d · Vidas %d\n%s\n%s"%[game.mode,game.hero.position.snapped(Vector3.ONE*.1),game.health,game.lives,", ".join(states),", ".join(game.trace.slice(-5))]
+		panel.stats.text="%s\n%s\nSalud %d · Vidas %d\n%s\n%s"%[game.mode,game.hero.position.snapped(Vector2.ONE*.1) if flat else game.hero.position.snapped(Vector3.ONE*.1),game.health,game.lives,", ".join(states),", ".join(game.trace.slice(-5))]
 	if pending_thumbs and Engine.get_process_frames()%3==0 and DisplayServer.get_name()!="headless":
 		var k=pending_thumbs.pop_front()
 		if db.data.assets.has(k): thumbnail(k)
@@ -258,11 +289,21 @@ func select(id):
 func switch_level(i):
 	if game: return
 	idx=i
+	if flat:
+		stage.many=[]
+		stage.fit=true
+		stage.auto_fit()
 	selected=""
 	refresh()
 
 func center_on():
 	var o=obj()
+	if flat:
+		stage.fit=not o
+		if o: stage.focus=Vector2(o.x,o.y)
+		else: stage.auto_fit()
+		stage.queue_redraw()
+		return
 	stage.focus=Vector2(o.x,o.z) if o else Vector2.ZERO
 	stage.distance=9 if o else 48
 	stage.zoom=28 if o else 8
@@ -304,6 +345,14 @@ func move_to(id,p):
 func place(k,p):
 	if game: return
 	p=stage.quantize(p)
+	if flat:
+		var copy=db.data.duplicate(true)
+		var made=F.add(copy,idx,k,p.x,p.y)
+		selected=made.id
+		stage.many=[selected]
+		commit(copy,"Objeto 2D añadido")
+		navigate("Propiedades")
+		return
 	var d=tools.plan(db.data,idx,{"ops":[{"tool":"objects.create","asset":k,"x":p.x,"z":p.y}]})
 	if not d: return message(tools.error)
 	selected=d.levels[idx].objects.back().id
@@ -311,6 +360,7 @@ func place(k,p):
 	navigate("Propiedades")
 
 func duplicate_selected():
+	if flat: return stage.batch("copy")
 	if not obj(): return message("Selecciona una instancia")
 	var copy=obj().duplicate(true)
 	copy.id=Model.uid()
@@ -323,6 +373,7 @@ func duplicate_selected():
 
 func delete_selected():
 	if not obj() or obj().locked: return message("Selecciona una instancia sin bloqueo")
+	if flat: return confirm("¿Eliminar la selección?",stage.batch.bind("delete"))
 	var id=selected
 	confirm("¿Eliminar "+obj().label+"?",func():
 		var d=tools.plan(db.data,idx,{"ops":[{"tool":"objects.delete","id":id}]})
@@ -347,7 +398,7 @@ func choose(mode,filters,fn):
 	dlg.filters=PackedStringArray(filters)
 	dlg.use_native_dialog=true
 	dlg.current_dir=OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
-	if mode==FileDialog.FILE_MODE_SAVE_FILE: dlg.current_file=db.data.name.validate_filename()+".noel"
+	if mode==FileDialog.FILE_MODE_SAVE_FILE: dlg.current_file=db.data.name.validate_filename()+".nls"
 	dlg.file_selected.connect(fn)
 	dlg.dir_selected.connect(fn)
 	dlg.canceled.connect(dlg.queue_free)
@@ -363,24 +414,26 @@ func guard(fn):
 func new_project():
 	guard(func():
 		clear_recovery()
-		db.adopt(Model.create("Mi juego"))
+		db.adopt(F.create("Mi juego 2D") if flat else Model.create("Mi juego"))
 		switch_level(0)
 		navigate("Proyectos")
 		message("Coloca un jugador y una salida desde la biblioteca"))
 
 func choose_project():
-	choose(FileDialog.FILE_MODE_OPEN_FILE,["*.noel,*.bak,*.auto ; Proyectos y copias"],open_project)
+	choose(FileDialog.FILE_MODE_OPEN_FILE,["*.nls,*.noel,*.bak,*.auto ; Proyectos y copias"],open_project)
 
 func open_external(path):
-	if path.get_extension().to_lower() in ["glb","gltf"]: services.import_glb(path)
-	elif path.get_extension().to_lower()=="noel": open_project(path)
-	else: message("Arrastra un GLB, glTF o un proyecto .noel")
+	if flat and path.get_extension().to_lower() in ["png","jpg","webp","jpeg"]: characters(path)
+	elif not flat and path.get_extension().to_lower() in ["glb","gltf"]: services.import_glb(path)
+	elif path.get_extension().to_lower() in ["noel","nls"]: open_project(path)
+	else: message("Arrastra un recurso compatible o un proyecto NLS")
 
 func open_project(path,recover=false):
 	guard(func():
+		if home: return home.open(path)
 		if not db.open(path): return message(db.error)
 		if not recover: clear_recovery()
-		if recover or path.begins_with("res://") or not path.ends_with(".noel"):
+		if recover or path.begins_with("res://") or not path.ends_with(".nls") or path.ends_with(".noel"):
 			db.path=""
 			db.dirty=true
 		switch_level(0)
@@ -391,10 +444,17 @@ func save():
 	write_project(db.path)
 
 func save_as():
-	choose(FileDialog.FILE_MODE_SAVE_FILE,["*.noel ; Proyecto Noel"],write_project)
+	choose(FileDialog.FILE_MODE_SAVE_FILE,["*.nls ; Noel Game Studio Project"],write_project)
 
 func write_project(path):
-	if not path.ends_with(".noel"): path+=".noel"
+	if not path.ends_with(".nls"): path+=".nls"
+	db.data.area_index=idx
+	if stage.visible and not game and DisplayServer.get_name()!="headless":
+		var img=get_viewport().get_texture().get_image()
+		if img:
+			var preview=img.get_region(Rect2i(stage.get_global_rect()))
+			preview.resize(288,162,Image.INTERPOLATE_BILINEAR)
+			preview.save_png("user://preview-"+db.data.id+".png")
 	if db.save(path):
 		clear_recovery()
 		refresh(false)
@@ -425,12 +485,13 @@ func play():
 	for a in db.data.levels:
 		for o in a.objects:
 			if not FileAccess.file_exists(Library.resolve(db.data.assets[o.asset],db.root)): return message("Falta "+o.asset)
-	if stage.world.missing: return message("Corrige los recursos que faltan")
+	if flat and stage.art.error: return message(stage.art.error)
+	if not flat and stage.world.missing: return message("Corrige los recursos que faltan")
 	services.listen("")
 	var view=SubViewport.new()
 	view.own_world_3d=true
 	active_view.add_child(view)
-	game=Game.new()
+	game=preload("res://runtime/game2.gd").new() if flat else Game.new()
 	view.add_child(game)
 	stage.hide()
 	design.hide()
@@ -443,7 +504,7 @@ func play():
 	pause_button.disabled=false
 	game.setup(db.data,db.root,idx,play_android)
 	navigate("Pruebas")
-	message("WASD · Mayús correr · Espacio saltar · F o clic pulso · Botón derecho cámara · Esc pausa")
+	message("A / D · Mayús correr · Espacio saltar · F pulso · I bolsa · Esc pausa" if flat else "WASD · Mayús correr · Espacio saltar · F o clic pulso · Botón derecho cámara · Esc pausa")
 
 func pause():
 	if game: game.command("pause")
@@ -489,3 +550,17 @@ func _unhandled_key_input(e):
 				KEY_Y: history(false)
 				KEY_D: duplicate_selected()
 		elif e.keycode==KEY_DELETE: delete_selected()
+
+func go_home():
+	if services.worker or services.pid>0 or services.ai.pid>0 or services.target: return message("Termina o cancela la operación antes de volver")
+	guard(func():
+		clear_recovery()
+		home.landing())
+
+func characters(path=""):
+	if game: return
+	var win=load("res://editor/character2.gd").new()
+	win.app=self
+	add_child(win)
+	win.popup_centered(Vector2i(920,605))
+	if path: win.import_image(path)

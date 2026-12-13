@@ -3,6 +3,7 @@ const UI=preload("res://editor/ui.gd")
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
 const Build=preload("res://exporters/build.gd")
+var options2=preload("res://editor/options2.gd").new()
 var app
 var body
 var stats
@@ -66,9 +67,13 @@ func draw():
 		text("Partida en curso")
 		button("Detener para editar",app.stop)
 		return
+	if app.flat and app.page in ["Mundos","Capas","Propiedades","Personajes"]:
+		options2.draw(self)
+		return
 	match app.page:
 		"Proyectos":
 			line("Nombre","project","name",d.name)
+			line("Autor","project","author",d.get("author",""))
 			line("Descripción","project","description",d.description)
 			line("Género","project","genre",d.genre)
 			line("Estilo","project","style",d.style)
@@ -88,8 +93,8 @@ func draw():
 			for i in d.levels.size():
 				button("%02d    %s"%[i+1,d.levels[i].name],app.switch_level.bind(i))
 				for p in d.levels[i].objects:
-					if p.role=="salida": text("Portal · %d sellos → %s"%[p.components.required,d.levels[i+1].name if i+1<d.levels.size() else "Victoria"])
-			button("+ Nueva área",new_area)
+					if p.role=="salida" and not app.flat: text("Portal · %d sellos → %s"%[p.components.required,d.levels[i+1].name if i+1<d.levels.size() else "Victoria"])
+			button("+ Nueva área",app.navigate.bind("Mundos") if app.flat else new_area)
 		"Eventos": rules()
 		"Menús":
 			for k in ["play","win","lose"]: line({"play":"Botón de inicio","win":"Victoria","lose":"Derrota"}[k],"menu",k,d.menu[k])
@@ -174,7 +179,7 @@ func world_options():
 		app.stage.names=v
 		app.stage.redraw())
 	UI.check(body,"Ajustar a 0,5 m",app.stage.snap,func(v):app.stage.snap=v)
-	button("+ Nueva área",new_area)
+	button("+ Nueva área",app.navigate.bind("Mundos") if app.flat else new_area)
 
 func new_area():
 	var copy=d.duplicate(true)
@@ -239,12 +244,12 @@ func objects():
 	for key in o.components: number(bindings.get(key,key),"components",key,o.components[key],0,1000,1 if key=="required" else .1)
 
 func rules():
-	text("Evento → mínimo de sellos → acción")
+	text("Evento → mínimo de monedas → acción" if app.flat else "Evento → mínimo de sellos → acción")
 	for i in d.rules.size():
 		var r=d.rules[i]
 		section("Regla %02d"%(i+1))
 		UI.choice(body,Model.TRIGGERS,r.event,func(v):change_rule(i,"event",v))
-		UI.number(body,"Sellos ≥",r.min_items,0,99,1,func(v):change_rule(i,"min_items",v))
+		UI.number(body,"Monedas ≥" if app.flat else "Sellos ≥",r.min_items,0,99,1,func(v):change_rule(i,"min_items",v))
 		UI.choice(body,Model.ACTIONS,r.action,func(v):change_rule(i,"action",v))
 		if r.action=="mensaje": UI.field(body,r.message,func(v):change_rule(i,"message",v))
 		elif r.action=="sonido": UI.choice(body,Model.SOUNDS,r.sound,func(v):change_rule(i,"sound",v))
@@ -262,6 +267,12 @@ func change_rule(i,k,v):
 	app.commit(copy,"Eventos actualizados",false)
 
 func audio_page():
+	if app.flat:
+		section("Sonido por evento")
+		for key in d.sounds:
+			text(key.capitalize())
+			UI.choice(body,["salto","premio","pulso","impacto","daño","paso","cura","victoria","derrota"],d.sounds[key],func(v):update("sounds",key,v))
+		section("Biblioteca")
 	number("Volumen","project","volume",d.volume,0,1,.05)
 	number("Tempo (BPM)","project","tempo",d.tempo,40,200,1)
 	UI.choice(body,Model.SOUNDS,audio_key,func(v):
@@ -334,7 +345,7 @@ func agent():
 	button("Usar GGUF local",func():app.choose(FileDialog.FILE_MODE_OPEN_FILE,["*.gguf ; Modelo local"],s.choose_model))
 	section("Instrucción")
 	var prompt=TextEdit.new()
-	prompt.placeholder_text="Añade un cedro en x=7 y z=9"
+	prompt.placeholder_text="Añade una moneda en x=280, y=520" if app.flat else "Añade un cedro en x=7 y z=9"
 	prompt.text=s.prompt
 	prompt.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
 	prompt.custom_minimum_size.y=87
@@ -362,8 +373,8 @@ func export_page():
 	number("Ancho","graphics","width",d.graphics.width,800,3840,1)
 	number("Alto","graphics","height",d.graphics.height,480,2160,1)
 	number("FPS","graphics","fps",d.graphics.fps,20,240,1)
-	number("Distancia","graphics","distance",d.graphics.distance,25,500,1)
-	UI.check(body,"Sombras",d.graphics.shadows,func(v): update("graphics","shadows",v))
+	if not app.flat: number("Distancia","graphics","distance",d.graphics.distance,25,500,1)
+	if not app.flat: UI.check(body,"Sombras",d.graphics.shadows,func(v): update("graphics","shadows",v))
 	button("Elegir carpeta y compilar",func():app.choose(FileDialog.FILE_MODE_OPEN_DIR,[],s.export_game),true)
 	button("Cancelar",s.cancel)
 	if s.output: button("Abrir resultado",func():OS.shell_show_in_file_manager(s.output))

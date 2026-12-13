@@ -82,6 +82,12 @@ func plan(d,index,proposal):
 			var v=op.get(key)
 			if spec.has("enum"):
 				if v not in spec["enum"]: return reject("Opción inválida")
+			elif spec.type=="array":
+				if not v is Array or v.size()>spec.maxItems: return reject("Lista inválida")
+				for item in v:
+					if item not in spec.items["enum"]: return reject("Elemento inválido")
+			elif spec.type=="integer":
+				if not Model.number(v) or v!=floor(v) or v<spec.minimum or v>spec.maximum: return reject("Área inválida")
 			elif spec.type=="number":
 				if not Model.number(v): return reject("Número inválido")
 			elif not v is String or v.is_empty() or v.length()>180: return reject("Texto inválido")
