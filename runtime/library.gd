@@ -1,0 +1,76 @@
+extends RefCounted
+## Parse embedded GLB payloads only. Never load scripts or foreign .tscn/.tres resources.
+const Model=preload("res://runtime/model.gd")
+var cache={}
+var metadata={}
+var error=""
+
+static func resolve(entry:Dictionary,root:String) -> String:
+	if not Model.safe_file(entry.file): return ""
+	return root.path_join("resources/"+entry.file) if entry.get("local",false) else "res://assets/"+entry.file
+
+func decode(path:String) -> Node3D:
+	error="GLB inválido o con referencias externas"
+	var f=FileAccess.open(path,FileAccess.READ)
+	if not f or f.get_length()<24 or f.get_length()>134217728: return null
+	var bytes=f.get_buffer(f.get_length())
+	f.close()
+	if bytes.slice(0,4).get_string_from_ascii()!="glTF" or bytes.decode_u32(4)!=2 or bytes.decode_u32(8)!=bytes.size(): return null
+	var length=bytes.decode_u32(12)
+	if length>bytes.size()-20 or length>33554432: return null
+	var header=JSON.parse_string(bytes.slice(20,20+length).get_string_from_utf8())
+	if not header is Dictionary or not header.has("meshes"): return null
+	for category in ["images","buffers"]:
+		if not header.get(category,[]) is Array: return null
+		for item in header.get(category,[]):
+			if not item is Dictionary or item.has("uri"): return null
+	var doc=GLTFDocument.new()
+	var state=GLTFState.new()
+	if doc.append_from_buffer(bytes,"",state)!=OK: return null
+	var node=doc.generate_scene(state)
+	if not node or not node is Node3D: return null
+	var polys=0
+	var bounds=AABB()
+	var skinned=false
+	for part in node.find_children("*","MeshInstance3D",true,false):
+		if not part.mesh: continue
+		skinned=skinned or part.skin!=null
+		var b=part.get_aabb()
+		bounds=b if not bounds.has_volume() else bounds.merge(b)
+		for i in part.mesh.get_surface_count():
+			var raw=part.mesh.surface_get_arrays(i)
+			var idx=raw[Mesh.ARRAY_INDEX]
+			polys+=int((idx.size() if idx!=null else raw[Mesh.ARRAY_VERTEX].size())/3.0)
+	if not polys:
+		node.free()
+		return null
+	var player=animator(node)
+	metadata={"faces":polys,"dimensions":[bounds.size.x,bounds.size.y,bounds.size.z],"skin":skinned,"bones":header.get("skins",[]).size()>0,"animations":Array(player.get_animation_list()) if player else [],"materials":header.get("materials",[]).size(),"textures":header.get("textures",[]).size(),"bytes":bytes.size()}
+	error=""
+	return node
+
+static func animator(node:Node) -> AnimationPlayer:
+	var parts=node.find_children("*","AnimationPlayer",true,false)
+	return null if parts.is_empty() else parts[0]
+
+func fetch(entry:Dictionary,root:String):
+	var path=resolve(entry,root)
+	if not cache.has(path):
+		var prototype=decode(path)
+		if not prototype: return null
+		var scene=PackedScene.new()
+		if scene.pack(prototype)!=OK:
+			prototype.free()
+			return null
+		prototype.free()
+		cache[path]=scene
+	return cache[path].instantiate()
+
+static func animate(actor:Node,obj:Dictionary,state:String,loop=true):
+	var anim=animator(actor)
+	if anim==null: return
+	var key=obj.get("animations",{}).get(state,"")
+	if not anim.has_animation(key): return
+	if anim.current_animation==key and anim.is_playing(): return
+	anim.get_animation(key).loop_mode=Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	anim.play(key,.12)

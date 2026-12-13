@@ -1,0 +1,315 @@
+{
+  "barbarian": {
+    "label": "Barbarian",
+    "role": "jugador",
+    "author": "Kay Lousberg",
+    "license": "CC0-1.0",
+    "source": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+    "sha256": "cefc311a0e10c7858b6141f5ada7e33268727564fb8ac1347aab97d000669cc6",
+    "file": "barbarian.glb",
+    "tags": "character personaje hero héroe"
+  },
+  "knight": {
+    "label": "Knight",
+    "role": "jugador",
+    "author": "Kay Lousberg",
+    "license": "CC0-1.0",
+    "source": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+    "sha256": "60428e3abc09ba83e595d256e3af8c5c976b46cdae599f0802fc82b4a3445168",
+    "file": "knight.glb",
+    "tags": "character personaje hero héroe"
+  },
+  "mage": {
+    "label": "Mage",
+    "role": "jugador",
+    "author": "Kay Lousberg",
+    "license": "CC0-1.0",
+    "source": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+    "sha256": "cf898585da33fab50c724d31605fb931eb2912e6d2280092141e98ca81ad507d",
+    "file": "mage.glb",
+    "tags": "character personaje hero héroe"
+  },
+  "rogue_hooded": {
+    "label": "Rogue Hooded",
+    "role": "jugador",
+    "author": "Kay Lousberg",
+    "license": "CC0-1.0",
+    "source": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+    "sha256": "93e6e25213009952276d9cf34f5d96a243767334c66f280db0433ddfabb91545",
+    "file": "rogue_hooded.glb",
+    "tags": "character personaje hero héroe"
+  },
+  "skeleton_minion": {
+    "label": "Skeleton Minion",
+    "role": "enemigo",
+    "author": "Kay Lousberg",
+    "license": "CC0-1.0",
+    "source": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0",
+    "sha256": "6ffc003f895bed0b074791e0e490846210a2e2f8fc7da300aba53cc185f95968",
+    "file": "skeleton_minion.glb",
+    "tags": "enemy skeleton esqueleto enemigo"
+  },
+  "skeleton_rogue": {
+    "label": "Skeleton Rogue",
+    "role": "enemigo",
+    "author": "Kay Lousberg",
+    "license": "CC0-1.0",
+    "source": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0",
+    "sha256": "4003f2b77891bb56f7e0de7d555abcb497aebbcaee35b614211f16275f9ccae3",
+    "file": "skeleton_rogue.glb",
+    "tags": "enemy skeleton esqueleto enemigo"
+  },
+  "skeleton_warrior": {
+    "label": "Skeleton Warrior",
+    "role": "enemigo",
+    "author": "Kay Lousberg",
+    "license": "CC0-1.0",
+    "source": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0",
+    "sha256": "178b6fda810b814c250d8a2010c24dfd9b458b9006dd323353e620b7ff118bbe",
+    "file": "skeleton_warrior.glb",
+    "tags": "enemy skeleton esqueleto enemigo"
+  },
+  "cedro": {
+    "label": "Cedro",
+    "role": "árbol",
+    "tags": "tree forest árbol bosque",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "cedro.glb",
+    "sha256": "88c6d7ba5ebf1336a5ab8d2b7bb44a444334176e44e187c6cab2482ded93daad",
+    "boxes": [
+      [
+        0,
+        1.9600000000000002,
+        0,
+        0.63,
+        3.9200000000000004,
+        0.63
+      ]
+    ],
+    "faces": 1560
+  },
+  "roble": {
+    "label": "Roble",
+    "role": "árbol",
+    "tags": "tree forest árbol bosque",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "roble.glb",
+    "sha256": "bea72eb627e2f7c2d98b641cbcf5ca134bb6affc289f9928a30592e8f4649628",
+    "boxes": [
+      [
+        0,
+        1.568,
+        0,
+        0.63,
+        3.136,
+        0.63
+      ]
+    ],
+    "faces": 1560
+  },
+  "ambar": {
+    "label": "Arce ámbar",
+    "role": "árbol",
+    "tags": "tree forest árbol bosque",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "ambar.glb",
+    "sha256": "413277eaaaf3323015761dc7813e8bd7c867bd7ceb0cf81cf4367413625e2b1e",
+    "boxes": [
+      [
+        0,
+        1.4000000000000001,
+        0,
+        0.63,
+        2.8000000000000003,
+        0.63
+      ]
+    ],
+    "faces": 1560
+  },
+  "ceiba": {
+    "label": "Ceiba",
+    "role": "árbol",
+    "tags": "tree forest árbol bosque",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "ceiba.glb",
+    "sha256": "d88c32ef639cc7bdb483d6319ca15c1343dfa8747a06c8d5a89cda3cf72b5333",
+    "boxes": [
+      [
+        0,
+        2.24,
+        0,
+        0.63,
+        4.48,
+        0.63
+      ]
+    ],
+    "faces": 1560
+  },
+  "mata": {
+    "label": "Matorral",
+    "role": "adorno",
+    "tags": "bush arbusto",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "mata.glb",
+    "sha256": "5e27dcf0f407884f334770e315fd568de597003054e8d1941f84a18d56d307a1",
+    "boxes": [],
+    "faces": 480
+  },
+  "roca": {
+    "label": "Peñasco",
+    "role": "sólido",
+    "tags": "rock stone piedra",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "roca.glb",
+    "sha256": "fb57cc1ac656a302e69ee35238c039c0424bc7af55c4c25c072e295c0975c4a0",
+    "boxes": [
+      [
+        0,
+        0.28,
+        0,
+        2,
+        0.76,
+        1
+      ]
+    ],
+    "faces": 320
+  },
+  "cabana": {
+    "label": "Cabaña abierta",
+    "role": "edificio",
+    "tags": "house casa cabin",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "cabana.glb",
+    "sha256": "e97cea27d64bf3efa1abe394e56a51336bb09b164eee38c04bd9b0c99f7301c5",
+    "boxes": [
+      [
+        0,
+        1.6,
+        -3,
+        8,
+        3.2,
+        0.26
+      ],
+      [
+        -3.9,
+        1.6,
+        0,
+        0.24,
+        3.2,
+        6
+      ],
+      [
+        3.9,
+        1.6,
+        0,
+        0.24,
+        3.2,
+        6
+      ],
+      [
+        -2.59,
+        1.6,
+        3,
+        2.86,
+        3.2,
+        0.3
+      ],
+      [
+        2.59,
+        1.6,
+        3,
+        2.86,
+        3.2,
+        0.3
+      ]
+    ],
+    "faces": 1896
+  },
+  "puente": {
+    "label": "Puente de tablones",
+    "role": "puente",
+    "tags": "bridge river río",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "puente.glb",
+    "sha256": "6027e25941d375942eaf0d23720643d4b1ea412ca1d689753b426ffa4599eb92",
+    "boxes": [
+      [
+        0,
+        0,
+        0,
+        4.6,
+        0.21,
+        10.8
+      ],
+      [
+        -2.16,
+        0.65,
+        0,
+        0.19,
+        1.1,
+        10.6
+      ],
+      [
+        2.16,
+        0.65,
+        0,
+        0.19,
+        1.1,
+        10.6
+      ]
+    ],
+    "faces": 492
+  },
+  "arco": {
+    "label": "Portal de piedra",
+    "role": "salida",
+    "tags": "exit gate meta",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "arco.glb",
+    "sha256": "2cb29f7d83baaba0ac492a880bee7fa31ef1970c3e7af02d1ea0f90cb459bf46",
+    "boxes": [],
+    "faces": 372
+  },
+  "sello": {
+    "label": "Sello solar",
+    "role": "colección",
+    "tags": "coin collectible moneda",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "sello.glb",
+    "sha256": "d556876a53a014b8646492f25406b5f20b7e56fbc80c79f38a8ff125ac9b980c",
+    "boxes": [],
+    "faces": 620
+  },
+  "cura": {
+    "label": "Botiquín",
+    "role": "salud",
+    "tags": "health medkit",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "cura.glb",
+    "sha256": "7ccc9fbd3a1d59a6bbe26bb37fed3d58cbf07448cb29465527d083f1b149ad60",
+    "boxes": [],
+    "faces": 72
+  }
+}
