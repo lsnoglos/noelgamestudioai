@@ -9,6 +9,7 @@ static func string_keys(data,keys,max_size=2048):
 	return true
 
 static func check_project(d):
+	if not finite(d.get("area_index",0),0,99) or not d.get("author","") is String or not d.get("created","") is String: return "Metadatos del proyecto inválidos"
 	if not string_keys(d,["id","genre","story","style","description","goal"],16000) or not d.id.is_valid_hex_number(false) or d.id.length()!=16: return "Identidad o narrativa inválida"
 	if not finite(d.get("volume"),0,1) or not finite(d.get("tempo"),30,300): return "Audio fuera de rango"
 	if not string_keys(d.menu,["play","win","lose","accent"]) or not d.menu.accent.is_valid_html_color(): return "Estilo de menú inválido"
@@ -32,7 +33,7 @@ static func check_project(d):
 	for h in d.history:
 		if not h is Dictionary or not string_keys(h,["change"]): return "Historial inválido"
 	for entry in d.assets.values()+d.audio.values():
-		if not entry is Dictionary or not string_keys(entry,["label","license","sha256","file"]): return "Ficha de recurso incompleta"
+		if not entry is Dictionary or not entry.get("tags","") is String or not entry.get("author","") is String or not entry.get("local",false) is bool or not string_keys(entry,["label","license","sha256","file"]): return "Ficha de recurso incompleta"
 		if entry.sha256.length()!=64 or not entry.sha256.is_valid_hex_number(false): return "Hash de recurso inválido"
 		if entry.get("local",false) and entry.file.get_basename()!=entry.sha256: return "Referencia local inválida"
 		if not entry.get("boxes",[]) is Array or entry.get("boxes",[]).size()>128: return "Colisiones inválidas"
@@ -53,7 +54,10 @@ static func check_object(o):
 	if not o.get("locked") is bool or not o.get("hidden") is bool or not o.get("tint") is String: return false
 	if not o.id.is_valid_hex_number(false) or o.id.length()!=16: return false
 	if o.tint and not o.tint.is_valid_html_color(): return false
-	if o.role in ["enemigo","jugador"] and not o.get("animations") is Dictionary: return false
+	if o.role in ["enemigo","jugador"]:
+		if not o.get("animations") is Dictionary: return false
+		for clip in o.animations.values():
+			if not clip is String: return false
 	if o.role=="enemigo" and not o.components.has_all(["hp","speed","damage","range","interval","patrol","reach"]): return false
 	if o.role=="jugador" and not o.components.has_all(["speed","run","jump","power","interval"]): return false
 	if o.role=="salida" and not o.components.has("required"): return false

@@ -110,6 +110,7 @@ func save(filename:String,autosave=false) -> bool:
 			if not entry.get("local",false): continue
 			var src=root.path_join("resources/"+entry.file)
 			var target=dest.path_join("resources/"+entry.file)
+			if FileAccess.file_exists(target) and FileAccess.get_sha256(target)==entry.sha256: continue
 			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))
 			if DirAccess.copy_absolute(ProjectSettings.globalize_path(src),ProjectSettings.globalize_path(target))!=OK:
 				error="No se pudo copiar "+entry.file
@@ -124,10 +125,10 @@ func save(filename:String,autosave=false) -> bool:
 	return true
 
 func recover_path() -> String:
-	return path+".auto" if path else "user://recovery/recuperar.noel"
+	return ProjectSettings.globalize_path("user://work/"+data.id+"/recovery.auto")
 
 func ingest(source:String,ext:String) -> String:
-	if root.is_empty(): root="user://drafts/"+data.id
+	if root.is_empty(): root=ProjectSettings.globalize_path("user://work/"+data.id)
 	var file=FileAccess.get_sha256(source)+"."+ext
 	if not Model.safe_file(file): return ""
 	var dest=ProjectSettings.globalize_path(root.path_join("resources/"+file))

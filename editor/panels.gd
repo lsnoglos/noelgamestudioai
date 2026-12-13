@@ -37,7 +37,7 @@ func update(scope,key,value):
 		"sound": field=copy.audio[audio_key]
 		_: field=copy[scope]
 	field[key]=value
-	app.commit(copy,"Actualizado · "+key,scope in ["object","area","graphics","animations"])
+	app.commit(copy,"Actualizado · "+key,scope in ["object","area","graphics","animations","components"])
 
 func number(title,scope,key,v,lo,hi,step=.1):
 	return UI.number(body,title,v,lo,hi,step,func(x): update(scope,key,x))
@@ -142,6 +142,7 @@ func draw():
 			if not app.game:
 				UI.check(body,"Mostrar controles táctiles",app.play_android,func(v):app.play_android=v)
 				button("Desde el área actual",app.play,true)
+				if app.flat: button("Desde el centro de la vista",app.play.bind(app.stage.focus))
 				button("Desde el inicio",func():
 					app.switch_level(0)
 					app.play())
@@ -196,6 +197,7 @@ func objects():
 			app.select(visible[labels.find(t)].id)
 			app.center_on())
 		if not o: picker.text="Buscar instancia…"
+	if app.page=="Personajes": preload("res://editor/character3.gd").panel(self)
 	if not o:
 		text("Selecciona una instancia o arrastra un recurso al escenario.")
 		section("Área actual")
@@ -302,7 +304,7 @@ func resources():
 		draw())
 	var e=d.assets[asset_key]
 	text(e.label+" · "+e.get("license","")+" · "+e.get("author",""))
-	if e.get("local"):
+	if e.get("local") and e.has_all(["faces","animations","bones","author"]):
 		text("%d caras · %d clips · %s"%[e.faces,e.animations.size(),"Con esqueleto" if e.bones else "Sin esqueleto"])
 		line("Nombre","asset","label",e.label)
 		line("Autor","asset","author",e.author)
@@ -366,7 +368,7 @@ func export_page():
 	text("Versión")
 	UI.field(body,s.version,func(v):s.version=v)
 	if s.platform=="Android":
-		text("APK de prueba · identificador")
+		text("APK de prueba · ARM64 y x86-64 · identificador")
 		UI.field(body,s.package,func(v):s.package=v)
 		text("Firma de depuración local. Instala las herramientas en Configuración.")
 	if s.platform=="Web": text("HTML y WebAssembly · requiere alojamiento HTTP y WebGL 2")

@@ -274,7 +274,7 @@ func hurt(damage,fall=false):
 		shots.clear()
 
 func damage_foe(s,value):
-	if s.dead: return
+	if s.dead or (s.o.role=="jefe" and not s.active): return
 	s.hp-=value
 	s.hit=.16
 	state.fx("impacto")

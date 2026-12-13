@@ -1,4 +1,5 @@
 extends RefCounted
+const Shelf=preload("res://editor/shelf.gd")
 const F=preload("res://editor/platforms.gd")
 const UI=preload("res://editor/ui.gd")
 var app
@@ -88,10 +89,26 @@ func layers():
 
 func properties():
 	p.button("Noel Character Studio 2D",app.characters,true)
+	if app.page=="Personajes":
+		p.section("Biblioteca entre proyectos")
+		var paths=Shelf.paths()
+		if not paths: p.text("Selecciona una instancia y comparte su plantilla para usarla en otros proyectos.")
+		else:
+			var entry=UI.choice(body,paths,paths[0],func(_s):pass)
+			p.button("Incorporar a este proyecto",func():
+				if not Shelf.include(app,paths[entry.selected]): app.message("No se pudo importar la plantilla"))
+	if stage.many.size()>1:
+		var h=UI.row(body)
+		UI.action(h,"Agrupar",stage.group_selection.bind(true))
+		UI.action(h,"Separar",stage.group_selection.bind(false))
 	if not o:
 		p.text("Arrastra desde la biblioteca. Mayús añade objetos a la selección. Usa el botón derecho para desplazar la vista y la rueda para ampliar.")
 		p.button("Editar capas",app.navigate.bind("Capas"))
 		return
+	for layer in a.layers:
+		if layer.id==o.layer and layer.locked:
+			p.text("Capa bloqueada · "+layer.name)
+			return
 	p.line("Nombre","object","label",o.label)
 	p.text(o.id+"  ·  "+d.assets[o.asset].license)
 	UI.check(body,"Bloquear",o.locked,func(v): p.update("object","locked",v))
@@ -116,9 +133,15 @@ func properties():
 		app.commit(copy,"Comportamiento cambiado"))
 	for k in o.components:
 		p.number(p.bindings.get(k,{"accel":"Aceleración","gravity":"Gravedad","jumps":"Saltos","target":"Área (0 = siguiente)","duration":"Duración (s)","hits":"Impactos","reward":"Recompensa","phase":"Fase 2 (fracción)","boost":"Factor","grace":"Margen al caer","buffer":"Anticipo","keys":"Llaves"}.get(k,k)),"components",k,o.components[k],0,100000,.01 if k in ["interval","phase","grace","buffer","boost"] else 1)
-	p.button("Guardar como plantilla",func():
+	p.button("Guardar como plantilla",save_template.bind(false))
+	p.button("Compartir entre proyectos",save_template.bind(true))
+
+func save_template(share):
+	if o:
 		var copy=d.duplicate(true)
 		var e=copy.assets[o.asset].duplicate(true)
 		e.merge({"defaults":o.components.duplicate(),"label":o.label+" · plantilla","role":o.role,"w":o.w,"h":o.h},true)
-		copy.assets[F.M.uid()]=e
-		app.commit(copy,"Plantilla añadida a la biblioteca"))
+		var key=F.M.uid()
+		copy.assets[key]=e
+		app.commit(copy,"Plantilla añadida a la biblioteca")
+		if share and app.db.data.assets.has(key): Shelf.share(app,key)

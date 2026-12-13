@@ -1,5 +1,7 @@
 extends RefCounted
 const Model=preload("res://runtime/model.gd")
+const Setup=preload("res://editor/character3.gd")
+var root=""
 var tools={}
 var error=""
 
@@ -14,13 +16,14 @@ func _init():
 	register("world.resize","Tamaño del área entre 10 y 2000 metros",{"width":num,"depth":num},resize,true)
 	register("world.create_road","Camino longitudinal",{"x":num,"width":num},road)
 	register("world.create_river","Río transversal",{"z":num,"width":num},river)
+	register("characters.auto_setup","Valida el rig y configura clips, colisión y comportamiento",{"id":txt,"profile":{"enum":Setup.PROFILES.keys()},"height":num},setup_character)
 	register("game.objective","Objetivo del juego",{"text":txt},objective)
 	register("game.story","Historia",{"text":txt},story)
 	register("game.rule","Añade una regla",{"event":{"enum":Model.TRIGGERS},"action":{"enum":["puntos","vidas","curar"]},"value":num},rule)
 	register("objects.configure","Ajusta un parámetro existente",{"id":txt,"key":txt,"value":num},component)
 
 func register(id,description,params,fn,destructive=false):
-	tools[id]={"description":description,"params":params,"run":fn,"destructive":destructive,"permission":"confirm","result":"proyecto validado","error":"límites, tipos o dependencia no válidos"}
+	tools[id]={"mode":"3D","requires":["project"],"description":description,"params":params,"run":fn,"destructive":destructive,"permission":"confirm","result":"proyecto validado","error":"límites, tipos o dependencia no válidos"}
 
 func schema(d:Dictionary,prompt=""):
 	var alternatives=[]
@@ -93,7 +96,8 @@ func plan(d,index,proposal):
 			elif not v is String or v.is_empty() or v.length()>180: return reject("Texto inválido")
 		var obj=Model.locate(area,op.get("id",""))
 		if op.has("id") and (obj.is_empty() or obj.locked): return reject("Objeto bloqueado o inexistente")
-		if not t.run.call(next,area,op,obj): return reject("Revisa los datos de "+op.tool)
+		if obj and next.get("mode")=="2D" and area.layers.any(func(l):return l.id==obj.layer and l.locked): return reject("Capa bloqueada")
+		if not t.run.call(next,area,op,obj): return reject(error if error else "Revisa los datos de "+op.tool)
 		error=Model.check(next)
 		if error: return {}
 	return next
@@ -150,3 +154,12 @@ func component(_d,_a,p,o):
 	if not o.components.has(p.key) or p.value<0 or p.value>1000: return false
 	o.components[p.key]=p.value
 	return true
+
+func setup_character(d,_a,p,o):
+	if p.height<.65 or p.height>3.5: return false
+	var node=Setup.Library.new().decode(Setup.Library.resolve(d.assets[o.asset],root))
+	if not node: return false
+	var info=Setup.scan(node)
+	error=Setup.apply(o,p.profile,info,p.height)
+	node.free()
+	return error.is_empty()

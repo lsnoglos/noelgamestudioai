@@ -60,6 +60,7 @@ func _ready():
 	services.app=self
 	add_child(services)
 	build_shell()
+	restore_view()
 	refresh(false)
 	message("Arrastra los recursos al escenario   ·   Ctrl+S para guardar   ·   F5 para probar")
 	var timer=Timer.new()
@@ -290,6 +291,7 @@ func switch_level(i):
 	if game: return
 	idx=i
 	if flat:
+		stage.brush=""
 		stage.many=[]
 		stage.fit=true
 		stage.auto_fit()
@@ -433,7 +435,7 @@ func open_project(path,recover=false):
 		if home: return home.open(path)
 		if not db.open(path): return message(db.error)
 		if not recover: clear_recovery()
-		if recover or path.begins_with("res://") or not path.ends_with(".nls") or path.ends_with(".noel"):
+		if recover or path.begins_with("res://") or not path.ends_with(".nls"):
 			db.path=""
 			db.dirty=true
 		switch_level(0)
@@ -446,9 +448,32 @@ func save():
 func save_as():
 	choose(FileDialog.FILE_MODE_SAVE_FILE,["*.nls ; Noel Game Studio Project"],write_project)
 
+func record_view():
+	db.data.area_index=idx
+	var view={"x":stage.focus.x,"y":stage.focus.y,"zoom":stage.zoom}
+	if not flat:
+		view.distance=stage.distance
+		view.pitch=stage.pitch
+		view.yaw=stage.yaw
+	db.data.editor_view=view
+
+func restore_view():
+	var view=db.data.get("editor_view",{})
+	if not view is Dictionary or not view.has_all(["x","y","zoom"]): return
+	for value in view.values():
+		if not Model.number(value) or absf(value)>1e6: return
+	stage.focus=Vector2(view.x,view.y)
+	stage.zoom=clampf(view.zoom,.05,5) if flat else clampf(view.zoom,1,120)
+	if flat: stage.fit=false
+	else:
+		stage.distance=clampf(view.get("distance",53),1,500)
+		stage.pitch=clampf(view.get("pitch",.72),.01,1.569)
+		stage.yaw=view.get("yaw",-.42)
+		stage.align_camera()
+
 func write_project(path):
 	if not path.ends_with(".nls"): path+=".nls"
-	db.data.area_index=idx
+	record_view()
 	if stage.visible and not game and DisplayServer.get_name()!="headless":
 		var img=get_viewport().get_texture().get_image()
 		if img:
@@ -463,6 +488,7 @@ func write_project(path):
 
 func autosave():
 	if not db.dirty or game or last_save==db.revision: return
+	record_view()
 	var path=db.recover_path()
 	if db.save(path,true):
 		last_save=db.revision
@@ -473,12 +499,14 @@ func autosave():
 	else: message(db.error)
 
 func clear_recovery():
-	if FileAccess.file_exists("user://recovery/last.txt"): DirAccess.remove_absolute(ProjectSettings.globalize_path("user://recovery/last.txt"))
+	var index="user://recovery/last.txt"
+	if FileAccess.file_exists(index) and ProjectSettings.globalize_path(FileAccess.get_file_as_string(index))==db.recover_path():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(index))
 
 func import_dialog():
 	choose(FileDialog.FILE_MODE_OPEN_FILE,["*.glb,*.gltf ; GLB y glTF 2.0"],services.import_glb)
 
-func play():
+func play(at=null):
 	if game: return
 	var reason=Model.check(db.data,true)
 	if reason: return message(reason)
@@ -502,7 +530,14 @@ func play():
 	for b in project_buttons+[play_button]: b.disabled=true
 	stop_button.disabled=false
 	pause_button.disabled=false
-	game.setup(db.data,db.root,idx,play_android)
+	var simulation=db.data
+	if flat and at is Vector2:
+		simulation=db.data.duplicate(true)
+		for obj2 in simulation.levels[idx].objects:
+			if obj2.role=="jugador" and not obj2.hidden:
+				obj2.x=clampf(at.x,0,area().width)
+				obj2.y=clampf(at.y,0,area().height)
+	game.setup(simulation,db.root,idx,play_android)
 	navigate("Pruebas")
 	message("A / D · Mayús correr · Espacio saltar · F pulso · I bolsa · Esc pausa" if flat else "WASD · Mayús correr · Espacio saltar · F o clic pulso · Botón derecho cámara · Esc pausa")
 
@@ -549,6 +584,12 @@ func _unhandled_key_input(e):
 				KEY_Z: history(true)
 				KEY_Y: history(false)
 				KEY_D: duplicate_selected()
+				KEY_C:
+					if flat: stage.copy_objects()
+				KEY_V:
+					if flat: stage.paste_objects()
+				KEY_G:
+					if flat: stage.group_selection(not e.shift_pressed)
 		elif e.keycode==KEY_DELETE: delete_selected()
 
 func go_home():

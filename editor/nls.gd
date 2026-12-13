@@ -106,8 +106,9 @@ func get_project(path,extract=true):
 	if not d is Dictionary: return fail("Proyecto inválido")
 	error=Model.check(d)
 	if error: return {}
+	if not header.get("created") is String or not header.get("modified") is String: return fail("Fechas NLS inválidas")
 	if d.id!=header.get("id") or d.get("mode","3D")!=header.get("mode") or d.name!=header.get("name"): return fail("Identidad NLS incorrecta")
-	root=ProjectSettings.globalize_path("user://work/"+Model.uid())
+	root=ProjectSettings.globalize_path("user://work/"+d.id)
 	if extract and DirAccess.make_dir_recursive_absolute(root+"/resources")!=OK: return fail("No se puede crear el espacio de trabajo")
 	var used={}
 	for e in d.assets.values()+d.audio.values():
@@ -118,7 +119,7 @@ func get_project(path,extract=true):
 		if not used.has(file):
 			var buf=z.read_file(key)
 			if buf.size()!=files[key] or digest(buf)!=e.sha256: return fail("Contenido alterado · "+file)
-			if extract:
+			if extract and (not FileAccess.file_exists(root+"/"+key) or FileAccess.get_sha256(root+"/"+key)!=e.sha256):
 				var out=FileAccess.open(root+"/"+key,FileAccess.WRITE)
 				if not out or not out.store_buffer(buf): return fail("Fallo al extraer "+file)
 				out.close()

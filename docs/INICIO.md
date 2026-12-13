@@ -23,3 +23,11 @@ En Asistente IA descarga un GGUF del catálogo o elige un archivo compatible. Em
 En Exportar selecciona Windows, Web o Android y una carpeta escribible. Para Android instala primero Java y el SDK desde Configuración tras revisar sus licencias. Se requiere Internet para obtener esas dependencias. Usa un identificador propio. El APK se firma para pruebas con una clave local. Una compilación diferente con la misma identidad y otra firma no puede sustituir una instalación previa. Respalda tus datos antes de cambiar de versión. Los modelos y el editor quedan fuera del juego.
 
 Versión alfa para pruebas. Consulta README.md, TEST_REPORT.md e IMPLEMENTATION_STATUS.md en el repositorio para conocer las comprobaciones y limitaciones.
+
+## Consejos de edición
+
+- En 2D selecciona con Mayús, pulsa Ctrl+G para agrupar o Ctrl+Mayús+G para separar. Ctrl+C y Ctrl+V copian objetos al centro de la vista, incluso en otra área del mismo proyecto. Usa Ctrl+Z y Ctrl+Y para recorrer cambios.
+- En Propiedades puedes conservar una instancia como plantilla del proyecto o compartirla entre proyectos del equipo. En Personajes incorpora la ficha compartida y arrástrala desde la biblioteca.
+- En 3D abre Personajes con una instancia seleccionada. Preparar personaje requiere huesos, pesos y movimientos compatibles. Valida la piel y asigna un perfil, altura de colisión y animaciones. Las medidas visuales se escalan respecto a una referencia de 1,75 m. Comprueba las dimensiones de tus importaciones.
+- En Pruebas puedes iniciar desde el centro de la vista 2D. Esta posición solo afecta a la sesión de prueba. Al guardar, la vista de edición y el área elegida se conservan en el NLS.
+- Si una propuesta de la IA omite un elemento, señala el área y las coordenadas del cambio en otra instrucción. Revisa las áreas y los parámetros antes de confirmar. Una propuesta válida todavía puede contener decisiones creativas distintas de las esperadas.

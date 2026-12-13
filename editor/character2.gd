@@ -29,7 +29,6 @@ var loop=true
 var order
 var clip="reposo"
 var clips={}
-var previous=[]
 var key=""
 
 func _ready():

@@ -9,6 +9,7 @@ var zoom=.56
 var snap=true
 var grid=true
 var many=[]
+var clipboard=[]
 var brush=""
 var tool="Seleccionar"
 var pan=false
@@ -77,6 +78,7 @@ func batch(job):
 	var d=studio.db.data.duplicate(true)
 	var a=d.levels[studio.idx]
 	var result=[]
+	var copy_group=M.uid()
 	for o in a.objects.duplicate():
 		if o.id not in many or not allowed(o): continue
 		match job:
@@ -84,6 +86,7 @@ func batch(job):
 			"copy":
 				var dup=o.duplicate(true)
 				dup.id=M.uid()
+				if dup.get("group",""): dup.group=copy_group
 				dup.x=mini(a.width,o.x+a.grid)
 				a.objects.append(dup)
 				result.append(dup.id)
@@ -146,6 +149,10 @@ func _gui_input(e):
 					if id:
 						if id in many and e.shift_pressed: many.erase(id)
 						elif id not in many: many.append(id)
+					var chosen=M.locate(studio.area(),id)
+					if chosen and chosen.get("group","") and id in many:
+						for other in studio.area().objects:
+							if other.get("group","")==chosen.group and other.id not in many and allowed(other): many.append(other.id)
 					drag=not many.is_empty()
 					studio.select(many.back() if many else "")
 			else:
@@ -187,3 +194,40 @@ func _draw():
 		if pt is Vector2: draw_rect(Rect2(screen(pt)-unit*.5,unit),Color(1,.9,.3,.45))
 	draw_rect(bounds,UI.ACCENT,false,1)
 	draw_string(ThemeDB.fallback_font,Vector2(12,size.y-11),"%d%%   ·   %s    %s   ·   %d seleccionados"%[zoom*100,tool,brush if tool!="Seleccionar" else "",many.size()],0,-1,13,Color.WHITE)
+
+func group_selection(together):
+	if many.size()<2: return
+	var group=M.uid() if together else ""
+	var copy=studio.db.data.duplicate(true)
+	for o in copy.levels[studio.idx].objects:
+		if o.id in many and allowed(o): o.group=group
+	studio.commit(copy,"Grupo creado" if together else "Grupo separado")
+
+func copy_objects():
+	clipboard=[]
+	for o in studio.area().objects:
+		if o.id in many: clipboard.append(o.duplicate(true))
+	studio.message("%d objetos copiados"%clipboard.size())
+
+func paste_objects():
+	if not clipboard: return
+	var copy=studio.db.data.duplicate(true)
+	var a=copy.levels[studio.idx]
+	var group=M.uid()
+	var shift=quantize(focus)-Vector2(clipboard[0].x,clipboard[0].y)
+	var result=[]
+	for original in clipboard:
+		if not copy.assets.has(original.asset): return studio.message("Falta el recurso de la copia")
+		var pasted=Factory.add(copy,studio.idx,original.asset,0,0)
+		var layer=pasted.layer
+		pasted.merge(original,true)
+		if not a.layers.any(func(l):return l.id==original.layer): pasted.layer=layer
+		pasted.id=M.uid()
+		pasted.x+=shift.x
+		pasted.y+=shift.y
+		if original.get("group",""): pasted.group=group
+		result.append(pasted.id)
+	if M.check(copy): return studio.message("La copia no cabe en la posición actual")
+	many=result
+	studio.selected=many.back()
+	studio.commit(copy,"Objetos pegados")

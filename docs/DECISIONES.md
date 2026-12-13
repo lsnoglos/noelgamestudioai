@@ -1,0 +1,31 @@
+# Decisiones e investigación técnica
+
+## Mantener un motor común
+
+Se conserva [Godot](https://github.com/godotengine/godot) 4.7.2 para la interfaz, colisión, animación, audio, renderizado y exportación. El código 2D dibuja regiones de atlas con CanvasItem y Camera2D, usa CharacterBody2D para el jugador y cuerpos físicos para sólidos, puertas y plataformas móviles. Los objetos de contacto tienen pruebas de solapamiento y los rivales usan rutinas parametrizadas. La interfaz de edición y la partida leen el mismo documento. Las plantillas y el constructor de la demostración permanecen en el editor.
+
+Los [ejemplos oficiales](https://github.com/godotengine/godot-demo-projects) y [GDevelop](https://github.com/4ian/GDevelop) se revisaron como referencias. Los componentes de lienzo propios evitan añadir la aplicación completa de [Pixelorama](https://github.com/Orama-Interactive/Pixelorama) (MIT) o integrar [LibreSprite](https://github.com/LibreSprite/LibreSprite) (GPL-2.0). Para esta versión se conserva el sintetizador local PCM. [FluidSynth](https://github.com/FluidSynth/fluidsynth) (LGPL-2.1) y los bancos SoundFont requieren gestión de binarios y licencias adicionales. Ningún recurso de OpenGameArt se ha incorporado sin ficha individual.
+
+## Personajes y reconstrucción
+
+Se usa [TripoSR](https://github.com/VAST-AI-Research/TripoSR) en un proceso bajo demanda. La prueba Windows reconstruye una foto con pesos verificados y CPU. La preparación manual actual requiere una silueta limpia. Las superficies ocultas son estimaciones. [Stable Fast 3D](https://github.com/Stability-AI/stable-fast-3d) implica revisar sus condiciones de pesos. [SiTH](https://github.com/SiTH-Diffusion/SiTH) documenta Ubuntu 22.04, CUDA 12.1 y RTX 3090 en su prueba y requiere SMPL-X. No se han distribuido estos modelos.
+
+| Candidato de rigging | Evaluación de integración |
+| --- | --- |
+| [UniRig](https://github.com/VAST-AI-Research/UniRig) | El autor indica al menos 8 GB de VRAM para generación, sin margen demostrado para el editor en el equipo objetivo. Hay dependencias CUDA adicionales. |
+| [SkinTokens](https://github.com/VAST-AI-Research/SkinTokens) | Código MIT, [pesos](https://huggingface.co/VAST-AI/SkinTokens) publicados por separado y CUDA Toolkit 12.1 o posterior en su implementación original. Falta medir un flujo GLB real en Windows y el consumo máximo. |
+| [skin-tokens.cpp](https://github.com/localai-org/skin-tokens.cpp) | Apache-2.0, CPU y Vulkan. Candidato para un proceso separado. Las instrucciones revisadas se centran en Linux. Falta verificar conversión, pesos, distribución y resultados en Windows. |
+| [skintokens](https://github.com/chris-straka/skintokens) | MIT, Rust y Candle. Ofrece rutas Metal, CPU y CUDA. Pendiente de prueba con los GLB de ambas bibliotecas. |
+| [Make-It-Animatable](https://github.com/jasongzy/Make-It-Animatable) | El código tiene licencia MIT. Faltan pruebas de memoria de inferencia y redistribución de todas las dependencias y modelos. |
+
+La alternativa actual comprueba un esqueleto existente, sus índices de articulación, pesos y clips. Solo se copia el perfil de estados si coinciden nombres, jerarquía, bases en reposo y clips del modelo de destino. Esto no transfiere curvas entre esqueletos diferentes. [MakeHuman](https://github.com/makehumancommunity/makehuman) y [3d-gen-TU](https://github.com/TuriaArt/3d-gen-TU) requieren revisar por separado cada malla, textura, accesorio y objetivo de deformación. No se han importado sus catálogos.
+
+## Terrenos y arquitectura
+
+[Terrain3D](https://github.com/TokisanGames/Terrain3D) requeriría validar la extensión y sus binarios para todas las plataformas. [Sculta](https://github.com/wrong-nebula/sculta) y [Meshroom](https://github.com/alicevision/Meshroom) se evaluaron para modelado y reconstrucción de varias vistas. No se han empaquetado estas aplicaciones. Se conserva el generador 3D actual con agua, camino y colisiones.
+
+## Procesos, permisos y distribución
+
+La aplicación usa un único proceso llama.cpp local con puerto efímero y token temporal. Los modelos compatibles se declaran en el catálogo. El asistente entrega propuestas de operaciones con parámetros tipados y requiere confirmación en la aplicación. La edición manual y el juego no requieren un modelo cargado. El proceso de laboratorio y el de inferencia son excluyentes. La prueba automática sustituye la pulsación humana de confirmar por la llamada al mismo método del editor tras validar la propuesta.
+
+Los exportadores parten de una lista explícita de módulos de ejecución. El APK usa firma local de prueba. La canalización publica una versión preliminar únicamente después de la instalación en emulador y la apertura en Windows. Las sucesivas compilaciones en agentes efímeros pueden tener claves de prueba distintas.

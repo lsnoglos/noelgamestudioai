@@ -9,6 +9,7 @@ static func check(d,playable):
 	for key in d.sounds:
 		if key not in ["salto","premio","pulso","impacto","daño","paso","cura"] or not d.sounds[key] in ["salto","premio","pulso","impacto","daño","paso","cura","victoria","derrota"]: return "Sonido no válido"
 	for entry in d.assets.values():
+		if not entry.get("defaults",{}) is Dictionary or not entry.get("loop",true) is bool: return "Plantilla no válida"
 		if not entry.file.ends_with(".png") or not entry.role in ROLES or not entry.get("frames") is Array or entry.frames.size() not in range(1,257): return "Sprite inválido"
 		if not V.finite(entry.get("fps"),.1,60) or not V.finite(entry.get("layer"),0,255) or not entry.get("clips",{}) is Dictionary: return "Animación inválida"
 		for key in ["w","h"]:

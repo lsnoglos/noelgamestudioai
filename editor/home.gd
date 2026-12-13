@@ -98,12 +98,14 @@ func refresh():
 		recent.add_child(panel)
 		var line=UI.row(panel)
 		var thumb="user://preview-"+item.id+".png"
+		if not FileAccess.file_exists(thumb): thumb="res://assets/preview"+item.mode+".png"
 		if FileAccess.file_exists(thumb):
 			var t=TextureRect.new()
 			t.custom_minimum_size=Vector2(112,72)
 			t.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 			t.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			t.texture=ImageTexture.create_from_image(Image.load_from_file(thumb))
+			var image=Image.new()
+			if image.load_png_from_buffer(FileAccess.get_file_as_bytes(thumb))==OK: t.texture=ImageTexture.create_from_image(image)
 			line.add_child(t)
 		else: UI.label(line,item.mode+"   ",26,UI.ACCENT)
 		var info=UI.stretch(UI.column(line))
@@ -112,6 +114,9 @@ func refresh():
 		var path=UI.label(info,item.path,12,UI.DIM)
 		path.clip_text=true
 		path.tooltip_text=item.path
+		var recovery="user://work/"+item.id+"/recovery.auto"
+		if FileAccess.file_exists(recovery) and FileAccess.get_modified_time(recovery)>FileAccess.get_modified_time(item.path):
+			UI.action(line,"Recuperar",open.bind(recovery))
 		UI.action(line,"Abrir",open.bind(item.path))
 		UI.action(line,"Duplicar",open.bind(item.path,true))
 		UI.action(line,"Retirar",retire.bind(item,false)).tooltip_text="Quitar solamente esta referencia"
@@ -176,7 +181,10 @@ func open(path,duplicate_project=false):
 		db.data.name+=" · copia"
 		db.data.created=Time.get_datetime_string_from_system(true)
 	if not path.ends_with(".nls") or duplicate_project:
-		if path.begins_with("res://"): db.root=""
+		if path.begins_with("res://"):
+			db.root=""
+			db.data.id=M.uid()
+			db.data.created=Time.get_datetime_string_from_system(true)
 		db.path=""
 		db.dirty=not path.begins_with("res://")
 	enter(db,"Propiedades")

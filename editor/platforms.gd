@@ -11,6 +11,7 @@ static func area(title,w=4096,h=720,grid=32):
 	var a={"name":title,"width":w,"height":h,"grid":grid,"camera":"Seguimiento","ground":"#a9def6","music":"ambiente","layers":[],"objects":[]}
 	for i in NAMES.size():
 		a.layers.append(layer(NAMES[i],[0,.15,.35,.45,.7][i] if i<5 else 1))
+	for i in a.layers.size(): a.layers[i].slot=i
 	return a
 
 static func create(title,w=4096,h=720,grid=32):
@@ -50,6 +51,10 @@ static func add(d,i,key,x,y,w=0,h=0):
 	var e=d.assets[key]
 	var params=e.get("defaults",preset(e.role)).duplicate()
 	var o={"id":M.uid(),"asset":key,"label":e.label,"x":x,"y":y,"w":w if w else e.w,"h":h if h else e.h,"angle":0,"tint":"#ffffff","layer":a.layers[mini(int(e.layer),a.layers.size()-1)].id,"role":e.role,"locked":false,"hidden":false,"components":params}
+	for l in a.layers:
+		if l.get("slot",NAMES.find(l.name))==e.layer:
+			o.layer=l.id
+			break
 	a.objects.append(o)
 	return o
 

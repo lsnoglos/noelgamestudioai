@@ -30,7 +30,20 @@ func run():
 		quit(1)
 		return
 	app.switch_level(1)
+	var requests=2
+	if not app.area().objects.any(func(o):return o.role=="pulso"):
+		print("Revisión de escenario · el modelo omitió el pulso en la segunda área")
+		if not await ask("En el área 2 añade el poder de pulso solar (magic) en x=1300, y=564."):
+			quit(1)
+			return
+		requests+=1
+	if not app.area().objects.any(func(o):return o.role=="trampa"):
+		if not await ask("Añade una trampa de espinas en el área 2, x=720, y=576."):
+			quit(1)
+			return
+		requests+=1
 	var original=app.area().objects.size()
+	print("Estado inicial · ",app.db.data.difficulties[1].lives," vidas, ",app.db.data.levels.map(func(a):return a.name)," · ",app.db.data.progression)
 	var before=app.area().objects.filter(func(o):return o.role=="jefe")
 	ok=await ask("En la segunda área añade un enemigo volador nuevo, aumenta el número de vidas iniciales a cinco y coloca un escudo antes del jefe.")
 	var file=ProjectSettings.globalize_path("user://qa/"+app.db.data.id+".nls")
@@ -39,8 +52,8 @@ func run():
 	if ok:
 		var a=store.data.levels[1]
 		var extra=a.objects.slice(original)
-		ok=before.size()==1 and a.objects.any(func(o):return o.role=="trampa") and a.objects.any(func(o):return o.role=="pulso") and extra.any(func(o):return o.role=="volador") and extra.any(func(o):return o.role=="escudo" and o.x<before[0].x) and store.data.difficulties[1].lives==5 and store.data.memory.size()==2
+		ok=before.size()==1 and a.objects.any(func(o):return o.role=="trampa") and a.objects.any(func(o):return o.role=="pulso") and extra.any(func(o):return o.role=="volador") and extra.any(func(o):return o.role=="escudo" and o.x<before[0].x) and store.data.difficulties[1].lives==5 and store.data.memory.size()==requests
 		app.history(true)
 		ok=ok and app.area().objects.size()==original
-	print("Validación semántica, dos planes, NLS y deshacer · ",ok)
+	print("Validación semántica, planes confirmados, NLS y deshacer · ",ok)
 	quit(0 if ok else 1)

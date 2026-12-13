@@ -1,0 +1,23 @@
+# Noel Game Studio Project · NLS 1
+
+NLS significa Noel López Sosa. El contenedor ZIP32 tiene rutas relativas y tres clases de entrada.
+
+| Entrada | Contenido |
+| --- | --- |
+| `manifest.json` | Identidad, tipo, versión de archivo, aplicación compatible, modo, nombre, autor, fechas UTC, descripción, dependencias, hash del documento e inventario |
+| `project.json` | Documento de edición en UTF-8 con áreas, instancias, materiales, capas, comportamientos, fotogramas, pistas, configuración, reglas, memoria local e historial |
+| `resources/<sha256>.<ext>` | Una copia por contenido y extensión. Incluye el catálogo del proyecto para que siga siendo editable en otra instalación |
+
+Los objetos referencian una clave de `assets` y tienen un ID de instancia. Una sola imagen puede contener numerosos recortes de atlas. La ruta de almacenamiento del proyecto no se incluye. Los recursos integrados se identifican por su hash en el paquete y se resuelven desde el espacio de trabajo al importar. El inventario guarda los bytes, el hash y la licencia, y las fichas del documento guardan la autoría declarada. Se pueden abrir .noel JSON con sus recursos locales en la carpeta resources adyacente. El campo mode ausente significa 3D. La interfaz pide destino NLS al migrar y conserva el archivo original.
+
+Los ejes de 2D son X hacia la derecha e Y hacia abajo en píxeles. Las posiciones corresponden al centro de las instancias. La cuadrícula se configura por área. La posición en pantalla de un elemento decorativo depende del factor de parallax, la velocidad y el desplazamiento de la cámara. Las capas físicas requieren factor 1 y sin repetición. El orden de la lista de capas decide qué se dibuja encima. 3D usa metros, eje vertical Y y planta X/Z. El mapa 2D del modo 3D no transforma un proyecto.
+
+## Escritura y recuperación
+
+El editor prepara el archivo junto al destino, vuelve a abrirlo, valida su contenido, conserva la versión anterior como .bak y finalmente renombra el temporal. El registro reciente y las miniaturas viven en el perfil local. Cada 45 segundos una edición pendiente puede generar un documento JSON de recuperación. El espacio de trabajo está en `user://work/<id>/`, con medios por hash, y permite actualizar el documento sin recomprimir toda la biblioteca. Un fallo de lectura no sustituye la sesión activa. Se puede abrir la copia anterior y guardarla con otro nombre. Hay hasta 40 pasos de deshacer y 100 entradas descriptivas de historial. Los pasos de deshacer se mantienen durante la sesión.
+
+## Límites de confianza
+
+Se rechazan nombres fuera del inventario, rutas no admitidas, enlaces simbólicos, cifrado, índices duplicados, ZIP64, archivos con comentarios finales, discrepancias de identidad y recursos sin correspondencia. Antes de descomprimir se acotan el índice central, el tamaño acumulado a 512 MiB, cada documento a 16 MiB, cada medio a 128 MiB y el índice a 5100 entradas. Solo se escriben medios con nombre calculado a partir del hash tras validar la referencia. Los límites no sustituyen un análisis de malware. SHA-256 detecta alteraciones accidentales y no acredita la identidad del autor.
+
+El lector admite GLB autocontenido, PNG, WAV, MP3 y OGG. Los glTF se convierten durante la importación. El formato no ejecuta scripts ajenos ni admite binarios de herramientas o pesos generativos. Las credenciales y el almacén de firma no se copian. Un proyecto compartido conserva el texto del historial, la memoria y las notas que se hayan escrito en él. Revisa ese contenido antes de compartir. El juego exportado usa otra selección de campos y descarta esos datos.

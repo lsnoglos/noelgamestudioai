@@ -47,15 +47,16 @@ func spawn(d,obj,root,playing):
 		missing.append(entry.file)
 		return
 	var actor=obj.role in ["jugador","enemigo"]
+	var height=clampf(obj.components.get("height",1.75),.65,3.5)
 	var body:Node3D
 	if actor and playing:
 		body=CharacterBody3D.new()
 		var capsule=CapsuleShape3D.new()
-		capsule.radius=.36
-		capsule.height=1.75
+		capsule.radius=.36*height/1.75
+		capsule.height=height
 		var col=CollisionShape3D.new()
 		col.shape=capsule
-		col.position.y=.875
+		col.position.y=height*.5
 		body.add_child(col)
 		body.floor_snap_length=.24
 		body.floor_max_angle=.91
@@ -69,6 +70,7 @@ func spawn(d,obj,root,playing):
 	add_child(body)
 	model.name="Art"
 	body.add_child(model)
+	if actor and obj.components.has("height"): model.scale*=height/1.75
 	if actor and entry.get("author")=="Kay Lousberg": model.rotation.y=PI
 	if obj.tint:
 		for mi in model.find_children("*","MeshInstance3D",true,false):

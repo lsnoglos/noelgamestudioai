@@ -222,6 +222,7 @@ func ask(text):
 	prompt=text
 	proposal={}
 	ai.model=model_path
+	app.tools.root=app.db.root
 	ai.ask(prompt,app.tools,app.db.data,app.idx,app.selected)
 
 func review(value):

@@ -76,7 +76,7 @@ static func check(d:Dictionary, playable=false) -> String:
 		var a=d.assets[k]
 		if not a is Dictionary or not safe_file(a.get("file")) or (d.get("mode","3D")=="3D" and (not a.get("role") in ROLES or a.file.get_extension()!="glb")) or not a.get("label") is String: return "Recurso inválido"
 	for k in d.audio:
-		if not k in SOUNDS or not d.audio[k] is Dictionary or not safe_file(d.audio[k].get("file")): return "Audio inválido"
+		if not k in SOUNDS or not d.audio[k] is Dictionary or not safe_file(d.audio[k].get("file")) or d.audio[k].file.get_extension().to_lower() not in ["wav","mp3","ogg"]: return "Audio inválido"
 	for r in d.rules:
 		if not r is Dictionary or not r.get("event") in TRIGGERS or not r.get("action") in ACTIONS or not r.get("sound") in SOUNDS: return "Regla inválida"
 	if d.get("mode","3D")=="2D": return preload("res://runtime/validate2.gd").check(d,playable)
