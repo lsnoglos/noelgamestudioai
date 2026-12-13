@@ -31,7 +31,14 @@ for _ in {1..120}; do
     sleep 3
 done
 adb install "$sandbox"/Android-*/*.apk
+# Set the dedicated test AVD to landscape before launching Godot, avoiding a surface resize during startup.
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
 adb shell wm size 720x1280
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+sleep 3
 adb logcat -c
 adb shell monkey -p org.noel.bosque -c android.intent.category.LAUNCHER 1
 for _ in {1..40}; do
@@ -45,7 +52,10 @@ for _ in {1..40}; do
             if "$sandbox/Godot_v4.7.2-stable_linux.x86_64" --headless --script tests/menu_hit.gd -- "$sandbox/menu.png" "$sandbox/hit"; then break; fi
             sleep 3
         done
-        if [[ ! -s "$sandbox/hit" ]]; then break; fi
+        if [[ ! -s "$sandbox/hit" ]]; then
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+            break
+        fi
         read -r button_x button_y < "$sandbox/hit"
         adb shell input tap "$button_x" "$button_y"
         for t in {1..20}; do

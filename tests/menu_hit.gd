@@ -26,6 +26,8 @@ func _init():
 			if rows.size()>=5: break
 	print("Pantalla ",w,"x",h," · botón ",center," · ancho ",best)
 	if best<w*.13:
+		img.resize(240,135,Image.INTERPOLATE_BILINEAR)
+		print("FRAME ",Marshalls.raw_to_base64(img.save_jpg_to_buffer(.72)))
 		quit(1)
 		return
 	var file=FileAccess.open(args[1],FileAccess.WRITE)
