@@ -1,0 +1,66 @@
+"""Check downloaded alpha artifacts and compare the Android game with its source NLS."""
+from hashlib import file_digest, sha256
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+PRODUCTS = {"NoelGameStudioAI-Win64.zip", "NoelAdventure-Android.apk", "NoelAdventure.nls", "Bosque.nls"}
+
+
+def check(ok, label):
+    if not ok:
+        raise ValueError(label)
+
+
+def project(path, mode):
+    with ZipFile(path) as z:
+        check(z.testzip() is None, path.name)
+        manifest = json.loads(z.read("manifest.json"))
+        payload = z.read("project.json")
+        data = json.loads(payload)
+        check(manifest["format"] == 1 and manifest["mode"] == data["mode"] == mode, "NLS version or mode")
+        check(manifest["id"] == data["id"], "NLS identity")
+        check(sha256(payload).hexdigest() == manifest["project_sha256"], "NLS document")
+        for name, entry in manifest["inventory"].items():
+            blob = z.read("resources/" + name)
+            check(len(blob) == entry["bytes"] and sha256(blob).hexdigest() == entry["sha256"], name)
+        print(path.name, len(data["levels"]), "areas,", len(data["assets"]), "library entries")
+        return data
+
+
+def verify(folder):
+    sums = (folder / "SHA256SUMS.txt").read_text().splitlines()
+    hashes = {name: digest for digest, name in (line.split() for line in sums)}
+    check(set(hashes) == PRODUCTS and len(sums) == len(PRODUCTS), "Unexpected product list")
+    for name in sorted(PRODUCTS):
+        with (folder / name).open("rb") as f:
+            check(file_digest(f, "sha256").hexdigest() == hashes[name], name)
+    with ZipFile(folder / "NoelGameStudioAI-Win64.zip") as z:
+        check(z.testzip() is None, "Windows ZIP")
+        for name in ("NoelGameStudioAI.exe", "NoelGameStudioAI.pck", "tools/Godot.exe"):
+            check(z.getinfo("NoelGameStudioAI/" + name).file_size > 0, name)
+    project(folder / "Bosque.nls", "3D")
+    data = project(folder / "NoelAdventure.nls", "2D")
+    with ZipFile(folder / "NoelAdventure-Android.apk") as apk:
+        check(apk.testzip() is None, "Android ZIP")
+        for arch in ("arm64-v8a", "x86_64"):
+            check(apk.getinfo(f"lib/{arch}/libgodot_android.so").file_size > 0, arch)
+        game = json.loads(apk.read("assets/game.noel"))
+        fields = set("audio difficulties format genre goal graphics keys levels menu mode name progression rules sounds tempo touch volume".split())
+        check(set(game) == fields | {"assets"}, "APK fields")
+        for key in fields:
+            check(game[key] == data[key], key)
+        used = {obj["asset"] for area in data["levels"] for obj in area["objects"]}
+        check(set(game["assets"]) == used, "Referenced assets")
+        for key, asset in game["assets"].items():
+            src = data["assets"][key]
+            media = apk.read("assets/resources/" + asset["file"] + ".bytes")
+            check(sha256(media).hexdigest() == src["sha256"], key)
+            for field in set(src) - {"file", "local", "tags", "sha256"}:
+                check(asset[field] == src[field], f"{key}.{field}")
+        print("Noel Adventure matches the APK,", len(used), "assets verified")
+
+
+if __name__ == "__main__":
+    verify(Path(sys.argv[1]))
