@@ -15,6 +15,8 @@ var road
 var audio=Audio.new()
 var motor
 var hud
+var overlay=preload("res://runtime/widgets.gd").new()
+var backdrop=preload("res://runtime/widgets.gd").new()
 var mode="menu"
 var preview=false
 var start_area=0
@@ -46,7 +48,9 @@ func setup(project,folder,level=0,_touch=false):
 	index=level if preview else int(drive.wallet.track)
 	hud=preload("res://runtime/race_ui.gd").new()
 	hud.game=self
+	add_child(backdrop)
 	add_child(hud)
+	add_child(overlay)
 	load_area(index)
 	set_mode("menu")
 
@@ -74,6 +78,8 @@ func inform(msg,duration=1.6):
 
 func set_mode(next):
 	mode=next
+	backdrop.build(data,root,next,Callable(),true)
+	overlay.build(data,root,next,command)
 	held.clear()
 	hud.buttons.clear()
 	hud.queue_redraw()
@@ -84,6 +90,7 @@ func set_mode(next):
 
 func command(job):
 	match job:
+		"inventory": inform("Inventario · %d"%items)
 		"start","restart","continue":
 			if job=="continue": index=int(drive.wallet.track)
 			if mode=="win" and job=="restart" and upcoming>=0:
@@ -189,6 +196,7 @@ func down(action):
 func _physics_process(dt):
 	if not road: return
 	ttl-=dt
+	if overlay.indicators: overlay.update_metrics({"Salud":drive.lives,"Vidas":drive.lives,"Dinero":drive.wallet.money,"Puntos":points,"Velocidad":roundi(drive.speed*3.6),"Distancia":int(drive.distance),"Nivel":drive.level()})
 	if mode=="play":
 		var active=held.values()
 		steer=float(down("right") or "right" in active)-float(down("left") or "left" in active)

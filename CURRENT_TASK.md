@@ -22,3 +22,5 @@ Quinto incremento · la comparación de ambos APK y proyectos NLS ahora pasa con
 Sexto incremento · Historia y Misiones tienen ediciones distintas. Progresión por áreas, objetivos y bifurcaciones, comparaciones, variables, timers y cadenas. Cámara ajustable e inclinación opcional. Linux pasa progression (12), race_scene (29), drive (32), canvas (17) y las regresiones de aventura y bosque. Se amplían las comprobaciones Windows y Web para carreras. Por verificar el paquete de distribución y el emulador.
 
 Séptimo incremento · añadido el arranque táctil del APK de carreras en el emulador API 33, con captura de orientación, inicio de Ciudad y prueba de dirección. La compilación de la versión debe instalar el mismo APK que se publicará.
+
+Octavo incremento · el diseñador añade textos, botones, paneles, fondos, PNG e indicadores a cinco pantallas. tests/menus.gd verifica cinco aspectos de edición, NLS y exportación. El arranque Web llegó a Ciudad, al Bosque de la aventura y a El vado en Chrome. La compilación Windows previa al cambio de menús pasó en Actions.

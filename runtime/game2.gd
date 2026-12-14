@@ -52,6 +52,7 @@ func setup(data,root,index=0,preview=false):
 	add_child(ui)
 	hud=preload("res://runtime/hud.gd").new()
 	hud.ui=d
+	hud.media_root=folder
 	hud.action.connect(command)
 	ui.add_child(hud)
 	hud.pad.touch=preview or OS.has_feature("mobile")
@@ -422,6 +423,7 @@ func _physics_process(dt):
 	if mode!="play": return
 	interact()
 	follow()
+	hud.widgets.update_metrics({"Salud":state.health,"Vidas":state.lives,"Puntos":state.score,"Distancia":int(state.flow.distance),"Dinero":state.flow.money,"Nivel":idx+1})
 	hud.status.text="Salud %d   ·   Vidas %d   ·   %d pts   ·   Ronda %d"%[state.health,state.lives,state.score,state.round_no]
 	hud.hint.visible=state.hint_time>0 and mode=="play"
 	hud.hint.text=state.notice

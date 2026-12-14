@@ -9,6 +9,9 @@ var ui:Dictionary
 var body:VBoxContainer
 var shade:ColorRect
 var choice=1
+var media_root=""
+var widgets=preload("res://runtime/widgets.gd").new()
+var backdrop=preload("res://runtime/widgets.gd").new()
 
 func skin(color,radius=9):
 	var style=StyleBoxFlat.new()
@@ -60,6 +63,7 @@ func _ready():
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	shade.color=Color(.01,.04,.08,.42)
+	add_child(backdrop)
 	card=PanelContainer.new()
 	add_child(card)
 	card.add_theme_stylebox_override("panel",skin(Color(.045,.085,.12,.96),18))
@@ -74,8 +78,13 @@ func _ready():
 	card.add_child(body)
 	resized.connect(center_card)
 	card.resized.connect(center_card)
+	add_child(widgets)
 
 func screen(mode,score):
+	if ui.menu.get("items"):
+		backdrop.build(ui,media_root,mode,Callable(),true)
+		widgets.build(ui,media_root,mode,func(job):action.emit(job))
+		widgets.update_metrics({"Puntos":score})
 	for c in body.get_children():
 		body.remove_child(c)
 		c.queue_free()

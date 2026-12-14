@@ -38,7 +38,7 @@ func pack(path,data,folder):
 	error="Error al empaquetar NLS"
 	if z.open(path)!=OK: return false
 	if not put(z,"project.json",payload): return false
-	for e in data.assets.values()+data.audio.values():
+	for e in data.assets.values()+data.audio.values()+data.menu.get("pictures",{}).values():
 		var file=e.sha256+"."+e.file.get_extension()
 		if meta.inventory.has(file): continue
 		var src=Library.resolve(e,folder)
@@ -111,7 +111,7 @@ func get_project(path,extract=true):
 	root=ProjectSettings.globalize_path("user://work/"+d.id)
 	if extract and DirAccess.make_dir_recursive_absolute(root+"/resources")!=OK: return fail("No se puede crear el espacio de trabajo")
 	var used={}
-	for e in d.assets.values()+d.audio.values():
+	for e in d.assets.values()+d.audio.values()+d.menu.get("pictures",{}).values():
 		var file=e.sha256+"."+e.file.get_extension()
 		var key="resources/"+file
 		var row=header.inventory.get(file)

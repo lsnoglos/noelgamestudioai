@@ -79,6 +79,8 @@ static func check(d:Dictionary, playable=false) -> String:
 		if not k in SOUNDS or not d.audio[k] is Dictionary or not safe_file(d.audio[k].get("file")) or d.audio[k].file.get_extension().to_lower() not in ["wav","mp3","ogg"]: return "Audio inválido"
 	for r in d.rules:
 		if not r is Dictionary or not r.get("event") in TRIGGERS or not r.get("action") in ACTIONS or not r.get("sound") in SOUNDS: return "Regla inválida"
+	invalid=preload("res://runtime/widgets.gd").validate(d)
+	if invalid: return invalid
 	invalid=preload("res://runtime/progression.gd").check(d,ACTIONS,SOUNDS)
 	if invalid: return invalid
 	if d.get("mode","3D")=="2D": return preload("res://runtime/validate2.gd").check(d,playable)

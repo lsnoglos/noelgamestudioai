@@ -101,6 +101,7 @@ func draw():
 		"Historia","Misiones": story.draw(self)
 		"Eventos": rules()
 		"Menús":
+			app.design.inspector(self)
 			for k in ["play","win","lose"]: line({"play":"Botón de inicio","win":"Victoria","lose":"Derrota"}[k],"menu",k,d.menu[k])
 			color_field("Acento","menu","accent",d.menu.accent)
 			section("Dificultad")

@@ -46,6 +46,7 @@ func setup(project:Dictionary,folder:String,level=0,touch=false):
 	add_child(audio)
 	hud=HUD.new()
 	hud.ui=data
+	hud.media_root=root
 	add_child(hud)
 	hud.pad.touch=touch or OS.has_feature("mobile")
 	hud.action.connect(command)
@@ -351,4 +352,5 @@ func _physics_process(dt):
 		if mode!="play": return
 	interact()
 	follow()
+	hud.widgets.update_metrics({"Salud":int(health),"Vidas":lives,"Puntos":score,"Distancia":int(flow.distance),"Dinero":flow.money,"Nivel":index+1})
 	hud.status.text="  Salud %d     Vidas %d     Sellos %d     Puntos %d    "%[health,lives,collected.size(),score]
