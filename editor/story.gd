@@ -10,6 +10,7 @@ var selected=0
 var draft={}
 var world_details=false
 var area_prompt=""
+var prompt_area=-1
 
 static func step(kind,area,title):
 	return {"id":M.uid(),"label":title,"type":kind,"area":area,"next":"","alt":"","optional":false,"metric":"puntos","key":"contador","target":100}
@@ -112,7 +113,9 @@ static func preview(a,flat):
 	var w=float(a.width)
 	var scale=minf(96.0/w,36.0/h)
 	var offset=Vector2((96-w*scale)*.5,(36-h*scale)*.5)
-	for o in a.objects:
+	var stride=maxi(1,ceili(a.objects.size()/800.0))
+	for i in range(0,a.objects.size(),stride):
+		var o=a.objects[i]
 		if o.hidden: continue
 		var role=o.role
 		var color=Color("86aa6b") if role in ["suelo","sólido","árbol","móvil"] else Color("c3a98d")
@@ -131,6 +134,9 @@ static func preview(a,flat):
 
 func areas(panel):
 	app=panel.app
+	if prompt_area!=app.idx:
+		area_prompt=""
+		prompt_area=app.idx
 	p.section("Mis mundos · "+str(p.d.levels.size()))
 	var list=ItemList.new()
 	list.custom_minimum_size.y=158
@@ -149,8 +155,12 @@ func areas(panel):
 	list.item_selected.connect(func(i):app.switch_level(i))
 	p.button("+ Nueva área" if not p.d.has("racing") else "+ Nuevo circuito",new_area_dialog,true).disabled=p.d.levels.size()>=100
 	var actions=UI.row(p.body)
-	UI.stretch(UI.action(actions,"↑",move_area.bind(-1))).disabled=app.idx==0
-	UI.stretch(UI.action(actions,"↓",move_area.bind(1))).disabled=app.idx==p.d.levels.size()-1
+	var up=UI.stretch(UI.action(actions,"↑",move_area.bind(-1)))
+	up.disabled=app.idx==0
+	up.tooltip_text="Mover el área antes de la anterior"
+	var down=UI.stretch(UI.action(actions,"↓",move_area.bind(1)))
+	down.disabled=app.idx==p.d.levels.size()-1
+	down.tooltip_text="Mover el área después de la siguiente"
 	UI.stretch(UI.action(actions,"Duplicar",duplicate_area)).disabled=p.d.levels.size()>=100
 	p.button("Eliminar área…",func():app.confirm("¿Eliminar "+app.area().name+"? Se puede deshacer.",remove_area)).disabled=p.d.levels.size()==1
 	p.section("Área seleccionada")
@@ -175,7 +185,11 @@ func area_ai(panel):
 	input.text_changed.connect(func():area_prompt=input.text)
 	if not FileAccess.file_exists(s.model_path):
 		p.text("Selecciona o descarga un modelo local para generar.")
-		p.button("Configurar modelo IA",app.navigate.bind("Asistente IA"))
+		var keys=s.models.keys()
+		var names=keys.map(func(k):return s.models[k].label)
+		UI.choice(p.body,names,s.models[s.selected_model].label,func(v):s.choose_catalog(keys[names.find(v)]))
+		p.button("Descargar modelo",func():s.download(s.models[s.selected_model],s.model_dir,s.choose_model))
+		p.button("Importar GGUF local",func():app.choose(FileDialog.FILE_MODE_OPEN_FILE,["*.gguf ; Modelo local"],s.choose_model))
 	else:
 		p.text("Modelo · "+s.model_path.get_file())
 		p.button("Generar propuesta",func():ask_area(s,area_prompt),true)
@@ -185,7 +199,7 @@ func area_ai(panel):
 		p.button("Cancelar IA",func():
 			s.cancel()
 			p.draw())
-		p.feedback()
+	p.feedback()
 
 func ask_area(s,request):
 	if request.strip_edges().is_empty(): return app.message("Describe primero qué quieres crear o cambiar")
@@ -224,7 +238,7 @@ func new_area_dialog():
 	idea.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
 	idea.custom_minimum_size.y=100
 	root.add_child(idea)
-	UI.label(root,"Si escribes una idea, podrás revisar una propuesta de IA sin alterar los demás mundos.",13,UI.DIM,true)
+	UI.label(root,"Si escribes una idea, podrás revisar una propuesta de IA sin alterar los demás mundos. Para que la IA elija la plantilla 2D, selecciona Vacía.",13,UI.DIM,true)
 	dlg.dialog_hide_on_ok=false
 	dlg.confirmed.connect(func():
 		draft.name=field.text.strip_edges().left(80)
@@ -232,6 +246,7 @@ func new_area_dialog():
 		if create_area():
 			dlg.hide()
 			if instruction.strip_edges():
+				prompt_area=app.idx
 				area_prompt=instruction
 				if FileAccess.file_exists(app.services.model_path): ask_area(app.services,instruction)
 				else:
@@ -245,7 +260,9 @@ func new_area_dialog():
 func create_area():
 	var copy=app.db.data.duplicate(true)
 	var i=copy.levels.size()
-	if i>=100: app.message("Máximo 100 áreas"); return false
+	if i>=100:
+		app.message("Máximo 100 áreas")
+		return false
 	var title=draft.get("name","Área "+str(i+1))
 	if title.is_empty(): title="Área "+str(i+1)
 	if copy.has("racing"):
@@ -256,7 +273,9 @@ func create_area():
 		copy.levels.append(a)
 		if app.flat:
 			if draft.theme!="Vacía":
-				if draft.width<1280 or draft.height<720: app.message("La plantilla requiere al menos 1280 × 720 px"); return false
+				if draft.width<1280 or draft.height<720:
+					app.message("La plantilla requiere al menos 1280 × 720 px")
+					return false
 				F.build(copy,i,draft.theme)
 		else:
 			a.width=draft.width
@@ -264,7 +283,9 @@ func create_area():
 			if draft.theme!="Vacía":
 				a.road=true
 				for pair in [["knight",0,0],["arco",0,-a.depth*.4]]:
-					if not copy.assets.has(pair[0]): app.message("La plantilla necesita el caballero y el portal"); return false
+					if not copy.assets.has(pair[0]):
+						app.message("La plantilla necesita el caballero y el portal")
+						return false
 					a.objects.append(M.instance(pair[0],copy.assets[pair[0]],pair[1],pair[2]))
 				if draft.theme=="Bosque" and copy.assets.has("cedro"):
 					for j in 12: a.objects.append(M.instance("cedro",copy.assets.cedro,(1 if j%2 else -1)*a.width*.31,(j-6)*a.depth/14))
