@@ -16,8 +16,12 @@ pi = math.pi
 def face(col, *points, group="Trim"):
     vertices, indices = groups.setdefault(group, ([], []))
     start = len(vertices)
+    a,b,c=points[:3]
+    u,v=([q[j]-a[j] for j in range(3)] for q in (b,c))
+    normal=[u[(j+1)%3]*v[(j+2)%3]-u[(j+2)%3]*v[(j+1)%3] for j in range(3)]
+    length=math.sqrt(sum(x*x for x in normal)) or 1
     for xyz in points:
-        vertices.append((*xyz, *bytes.fromhex(col), 255))
+        vertices.append((*xyz, *bytes.fromhex(col), 255, *(127*n/length for n in normal)))
     for i in range(1, len(points)-1):
         indices.extend([start, start+i, start+i+1])
 
@@ -61,8 +65,9 @@ def save(key,label,role,tags):
     for i,(name,(verts,idx)) in enumerate(groups.items()):
         pos=field(b''.join(struct.pack('<3f',*v[:3]) for v in verts),len(verts),5126,'VEC3',
                   min=list(map(min,zip(*verts)))[:3],max=list(map(max,zip(*verts)))[:3])
-        colors=field(bytes(x for v in verts for x in v[3:]),len(verts),5121,'VEC4',normalized=True)
-        attr={"POSITION":pos,"COLOR_0":colors}
+        colors=field(bytes(x for v in verts for x in v[3:7]),len(verts),5121,'VEC4',normalized=True)
+        normals=field(b''.join(struct.pack('<3f',*(x/127 for x in v[7:])) for v in verts),len(verts),5126,'VEC3')
+        attr={"POSITION":pos,"COLOR_0":colors,"NORMAL":normals}
         if name=="Paint":
             attr["TEXCOORD_0"]=field(b"".join(struct.pack("<ff",v[0]*.4+v[1],v[2]*.37+v[1]) for v in verts),len(verts),5126,"VEC2")
         ind=field(struct.pack('<%dH'%len(idx),*idx),len(idx),5123,'SCALAR')

@@ -40,7 +40,12 @@ func decode(path:String) -> Node3D:
 		bounds=b if not bounds.has_volume() else bounds.merge(b)
 		for i in part.mesh.get_surface_count():
 			var raw=part.mesh.surface_get_arrays(i)
-			if raw[Mesh.ARRAY_COLOR]!=null and header.get("materials",[]).is_empty():
+			if raw[Mesh.ARRAY_COLOR]!=null and header.get("asset") is Dictionary and header.asset.get("generator","")=="Noel Road Kit 1":
+				var surface=part.mesh.surface_get_material(i)
+				if surface is StandardMaterial3D:
+					surface.vertex_color_use_as_albedo=true
+					surface.vertex_color_is_srgb=true
+			elif raw[Mesh.ARRAY_COLOR]!=null and header.get("materials",[]).is_empty():
 				var mat=StandardMaterial3D.new()
 				mat.vertex_color_use_as_albedo=true
 				mat.vertex_color_is_srgb=true

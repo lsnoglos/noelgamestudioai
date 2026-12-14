@@ -1,0 +1,254 @@
+extends Node3D
+## Render a moving window along the road. Never instantiate kilometres of scenery.
+const Library=preload("res://runtime/library.gd")
+const Drive=preload("res://runtime/drive.gd")
+const Terrain=preload("res://runtime/terrain.gd")
+const SKY=["528bc9","509cdd","26a6da","793f60"]
+const HORIZON=["ffe2b3","fff0c7","ffeac4","ffad64"]
+var bank=Library.new()
+var drive
+var data
+var folder
+var area
+var hero
+var shadow
+var cam
+var road
+var chunk=-1000
+var props=[]
+var traffic={}
+var particles
+var time=0.0
+var shake=0.0
+var theme_index
+var last_scene=""
+var rust
+
+func model(key):
+	var item=bank.fetch(data.assets[key],folder)
+	if item:
+		add_child(item)
+		return item
+	var empty=Node3D.new()
+	add_child(empty)
+	push_warning("No se pudo leer la malla "+key)
+	return empty
+
+func build(doc,path,index,state):
+	data=doc
+	folder=path
+	area=doc.levels[index]
+	drive=state
+	theme_index=Drive.BIOMES.find(area.course.biome)
+	var sun=DirectionalLight3D.new()
+	sun.rotation_degrees=Vector3(-48,-34,0)
+	sun.light_energy=area.sun*.68
+	sun.light_color=Color("ffeed2")
+	sun.shadow_enabled=doc.graphics.shadows
+	sun.directional_shadow_max_distance=48
+	add_child(sun)
+	var env=Environment.new()
+	env.background_mode=Environment.BG_SKY
+	env.sky=Sky.new()
+	var sky=ProceduralSkyMaterial.new()
+	sky.sky_top_color=Color(SKY[theme_index])
+	sky.sky_horizon_color=Color(HORIZON[theme_index])
+	sky.sky_curve=.19
+	sky.sun_angle_max=9
+	env.sky.sky_material=sky
+	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color=Color("dce7ff")
+	env.ambient_light_energy=.69
+	env.fog_enabled=true
+	env.fog_density=.004
+	env.fog_light_color=Color(HORIZON[theme_index])
+	var world=WorldEnvironment.new()
+	world.environment=env
+	add_child(world)
+	cam=Camera3D.new()
+	cam.far=295
+	cam.current=true
+	add_child(cam)
+	road=MeshInstance3D.new()
+	add_child(road)
+	var asphalt=StandardMaterial3D.new()
+	asphalt.vertex_color_use_as_albedo=true
+	asphalt.vertex_color_is_srgb=true
+	asphalt.cull_mode=BaseMaterial3D.CULL_DISABLED
+	asphalt.roughness=.98
+	road.material_override=asphalt
+	for item in area.objects:
+		if item.hidden or item.role=="jugador": continue
+		for copy in range(ceili(220.0/area.depth)):
+			var node=model(item.asset)
+			node.scale=Vector3.ONE*item.scale
+			if item.tint:
+				for piece in node.find_children("*","MeshInstance3D",true,false): piece.material_override=Terrain.material(Color(item.tint))
+			props.append([node,item,copy])
+	hero=model(drive.car.asset)
+	hero.scale=Vector3.ONE*drive.car.scale
+	shadow=MeshInstance3D.new()
+	shadow.mesh=PlaneMesh.new()
+	shadow.mesh.size=Vector2(2.25,4.35)*drive.car.scale
+	shadow.material_override=Terrain.material(Color("181e29"))
+	add_child(shadow)
+	particles=CPUParticles3D.new()
+	particles.emitting=false
+	particles.one_shot=true
+	particles.explosiveness=.91
+	particles.amount=32
+	particles.lifetime=.54
+	particles.spread=75
+	particles.direction=Vector3.UP
+	particles.initial_velocity_min=2
+	particles.initial_velocity_max=8
+	particles.gravity=Vector3(0,-12,0)
+	particles.mesh=SphereMesh.new()
+	particles.mesh.radius=.078
+	particles.mesh.height=.156
+	add_child(particles)
+	refresh_car()
+	frame(0,"menu")
+
+func rust_map():
+	if rust: return rust
+	var img=Image.create(128,128,false,Image.FORMAT_RGB8)
+	var noise=FastNoiseLite.new()
+	noise.seed=1979
+	noise.frequency=.053
+	noise.fractal_octaves=5
+	for y in 128:
+		for x in 128:
+			var n=noise.get_noise_2d(x,y)
+			var c=Color.WHITE.darkened(clampf(n*.17,0,.13))
+			if n< -.16: c=Color("99401c").lerp(Color("3a1e19"),clampf((-n-.16)*2,0,1))
+			img.set_pixel(x,y,c)
+	img.generate_mipmaps()
+	rust=ImageTexture.create_from_image(img)
+	return rust
+
+func finish_car(node,col,parts):
+	for piece in node.find_children("*","MeshInstance3D",true,false):
+		if piece.name.begins_with("Sport"): piece.visible=parts[9]>0
+		if not piece.name.begins_with("Paint"): continue
+		var paint=Terrain.material(col,.22 if parts[7] else .8)
+		paint.metallic=.38 if parts[7] else .03
+		if parts[8]==0:
+			paint.albedo_color=col.lerp(Color("d8c7b3"),.37)
+			paint.albedo_texture=rust_map()
+		paint.cull_mode=BaseMaterial3D.CULL_DISABLED
+		piece.material_override=paint
+
+func refresh_car():
+	var parts=drive.wallet.parts
+	finish_car(hero,Color(Drive.COLORS[int(parts[6])]) if parts[6] else Color(drive.car.paint),parts)
+
+func point(x,y,s):
+	return Vector3(drive.curve(s)+x+area.road_x,y,-s)
+
+func ribbon(st,s,t,x0,x1,y,color):
+	st.set_color(color)
+	st.set_normal(Vector3.UP)
+	var pts=[point(x0,y,s),point(x1,y,s),point(x1,y,t),point(x0,y,t)]
+	for i in [0,1,2,0,2,3]: st.add_vertex(pts[i])
+
+func pavement():
+	var st=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ground=Color(area.ground)
+	var width=area.road_width*.5
+	for j in range(chunk-8,chunk+60):
+		var s=j*4.0
+		var t=s+4
+		ribbon(st,s,t,-180,180,-.045,ground)
+		if theme_index==2:
+			ribbon(st,s,t,width+4,180,-.01,Color("1899bd") if j%3 else Color("1a9cbb"))
+			ribbon(st,s,t,width+3.5,width+4.4,.005,Color("b6f3f1"))
+			ribbon(st,s,t,width+6,width+10,.005,Color("41cbbc"))
+		ribbon(st,s,t,-width,width,0,Color("3b424e") if j%3 else Color("39404c"))
+		for side in [-1,1]:
+			var x=side*width
+			ribbon(st,s,t,x,x+side*.46,.016,Color("f5ede0") if j%2 else Color("e95c39"))
+			ribbon(st,s,t,x-side*.41,x-side*.29,.017,Color("ffde77"))
+			if j%2==0: ribbon(st,s,t,side*1.94,side*2.08,.016,Color("fff8db"))
+		if absf(s-drive.course.length)<2.1:
+			for i in 24:
+				for k in 2:
+					var x=-width+i*width/12
+					ribbon(st,s+k*.55,s+k*.55+.55,x,x+width/12,.026,Color.WHITE if (i+k)%2 else Color.BLACK)
+	road.mesh=st.commit()
+
+func obstacle(o):
+	var node=model(o.asset)
+	if o.kind=="car":
+		finish_car(node,Color(Drive.COLORS[o.id%8]),[0,0,0,0,0,0,0,1,1,o.id%2])
+		if o.heart:
+			var heart=Label3D.new()
+			heart.text="♥"
+			heart.font_size=104
+			heart.pixel_size=.019
+			heart.outline_size=15
+			heart.modulate=Color("ff3055")
+			heart.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+			heart.position.y=3.05
+			node.add_child(heart)
+	traffic[o.id]=node
+	return node
+
+func effect(event):
+	if event=="impacto": shake=.48
+	if event in ["salto","caída","impacto"]:
+		var mat=Terrain.material(Color("ffad33") if event=="impacto" else Color("69e5ff"))
+		mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		particles.mesh.material=mat
+		particles.position=shadow.position+Vector3(0,.2,1.25)
+		particles.restart()
+		particles.emitting=true
+
+func frame(dt,mode):
+	time+=dt
+	var s=drive.distance
+	if s<chunk*4 or s>(chunk+14)*4:
+		chunk=floori(s/4.0)
+		pavement()
+	var pos=point(drive.lane,.05,s)
+	hero.position=pos+Vector3.UP*drive.jump_y
+	hero.rotation=Vector3(drive.vertical*.016,drive.angle(s)-drive.turn*.116,-drive.turn*.041)
+	shadow.position=pos-Vector3.UP*.016
+	shadow.rotation.y=hero.rotation.y
+	hero.visible=mode!="play" or drive.immune<=0 or int(drive.immune*12)%3!=0
+	for entry in props:
+		var node=entry[0]
+		var item=entry[1]
+		var at=fposmod(-item.z-s+19,area.depth)+s-19+entry[2]*area.depth
+		node.visible=at-s<186
+		if not node.visible: continue
+		node.position=point(item.x-area.road_x,item.y,at)
+		node.rotation.y=deg_to_rad(item.angle)+drive.angle(at)
+	var active={}
+	for o in drive.actors:
+		active[o.id]=true
+		var node=traffic[o.id] if traffic.has(o.id) else obstacle(o)
+		node.position=point(o.x,.052,s+o.z)
+		node.rotation.y=drive.angle(s+o.z)+(PI if o.kind=="car" else -PI*.5)
+		if o.kind=="dog": node.position.y+=absf(sin(time*13))*.11
+	for key in traffic.keys():
+		if not key in active:
+			traffic[key].queue_free()
+			traffic.erase(key)
+	if mode in ["menu","garage","settings","tracks","reset"]:
+		var orbit=time*.22 if mode=="garage" else .71+sin(time*.34)*.19
+		var r=9.5 if mode=="garage" else 8.75
+		cam.h_offset=0
+		cam.v_offset=0
+		cam.fov=68
+		cam.position=pos+Vector3(sin(orbit)*r,3.1,cos(orbit)*r)
+		cam.look_at(pos+Vector3(0,-2.97 if mode=="garage" else -.78,0))
+	else:
+		cam.fov=79+drive.speed*.1
+		var back=point(drive.lane*.78,5.9,s-10.7)
+		shake=maxf(0,shake-dt)
+		cam.position=back+Vector3(sin(time*89),cos(time*63),0)*shake*.36
+		cam.look_at(point(drive.lane*.48,1.2,s+10))
+		cam.h_offset=data.touch.get("camera_x",.5)*-4+2
+		cam.v_offset=(data.touch.get("camera_y",.65)-.65)*6

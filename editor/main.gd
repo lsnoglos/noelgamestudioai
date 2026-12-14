@@ -23,6 +23,7 @@ var selected=""
 var idx=0
 var game=null
 var active_view
+var frame_play
 var dock
 var palette
 var category="Todo"
@@ -62,6 +63,7 @@ func _ready():
 	if flat:
 		services.package="org.noel.adventure"
 		tools=preload("res://ai/tools2.gd").new()
+	if db.data.has("racing"): services.package="org.noel.racing"
 	services.app=self
 	add_child(services)
 	build_shell()
@@ -175,8 +177,16 @@ func build_shell():
 	active_view=SubViewportContainer.new()
 	active_view.stretch=true
 	active_view.custom_minimum_size=Vector2(360,235)
-	center.add_child(UI.stretch(active_view,true))
-	active_view.hide()
+	if db.data.has("racing"):
+		frame_play=AspectRatioContainer.new()
+		frame_play.ratio=9.0/16.0
+		center.add_child(UI.stretch(frame_play,true))
+		frame_play.add_child(active_view)
+		active_view.custom_minimum_size=Vector2(135,240)
+	else:
+		center.add_child(UI.stretch(active_view,true))
+		frame_play=active_view
+	frame_play.hide()
 	dock=PanelContainer.new()
 	dock.custom_minimum_size.y=153
 	work.add_child(dock)
@@ -307,6 +317,9 @@ func fill_palette(search=""):
 
 func _process(_dt):
 	game_stats.text="%d FPS   ·   %d objetos   ·   %d MB "%[Engine.get_frames_per_second(),area().objects.size(),OS.get_static_memory_usage()/1048576]
+	if game and db.data.has("racing") and page=="Pruebas" and is_instance_valid(panel.stats):
+		var v=game.drive
+		panel.stats.text="%s · %d km/h · %d m · %d vidas\n%s"%[game.mode,v.speed*3.6,v.distance,v.lives,", ".join(game.trace.slice(-5))]
 	if game and game.hero and page=="Pruebas" and is_instance_valid(panel.stats):
 		var states=game.enemies.map(func(f):return f.state)
 		panel.stats.text="%s\n%s\nSalud %d · Vidas %d\n%s\n%s"%[game.mode,game.hero.position.snapped(Vector2.ONE*.1) if flat else game.hero.position.snapped(Vector3.ONE*.1),game.health,game.lives,", ".join(states),", ".join(game.trace.slice(-5))]
@@ -616,12 +629,15 @@ func play(at=null):
 	var view=SubViewport.new()
 	view.own_world_3d=true
 	active_view.add_child(view)
-	game=preload("res://runtime/game2.gd").new() if flat else Game.new()
+	if db.data.has("racing"):
+		game=preload("res://runtime/race.gd").new()
+		game.preview=true
+	else: game=preload("res://runtime/game2.gd").new() if flat else Game.new()
 	view.add_child(game)
 	stage.hide()
 	design.hide()
 	layout_pad.hide()
-	active_view.show()
+	frame_play.show()
 	if flat:
 		layer_panel.hide()
 		tools_bar.hide()
@@ -639,6 +655,7 @@ func play(at=null):
 				obj2.y=clampf(at.y,0,area().height)
 	game.setup(simulation,db.root,idx,play_android)
 	navigate("Pruebas")
+	if db.data.has("racing"): return message("A/D girar · W acelerar · S frenar · Espacio saltar · Esc pausa")
 	message("A / D · Mayús correr · Espacio saltar · F pulso · I bolsa · Esc pausa" if flat else "WASD · Mayús correr · Espacio saltar · F o clic pulso · Botón derecho cámara · Esc pausa")
 
 func pause():
@@ -650,7 +667,7 @@ func stop():
 	game=null
 	active_view.remove_child(view)
 	view.queue_free()
-	active_view.hide()
+	frame_play.hide()
 	if flat:
 		layer_panel.show()
 		tools_bar.show()

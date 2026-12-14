@@ -11,4 +11,12 @@ func _init():
 			quit(1)
 			return
 		print(name," | ",db.data.mode," | ",db.data.assets.size()," recursos | ",FileAccess.get_sha256(target))
+	var race=preload("res://editor/racing.gd").create()
+	db.adopt(race)
+	var path=out.path_join("NoelRacing.nls")
+	if not db.save(path) or not db.open(path):
+		printerr(db.error)
+		quit(1)
+		return
+	print("NoelRacing | 3D | ",db.data.levels.size()," circuitos | ",FileAccess.get_sha256(path))
 	quit()

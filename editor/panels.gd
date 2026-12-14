@@ -28,6 +28,9 @@ func update(scope,key,value):
 	var field
 	match scope:
 		"area": field=area
+		"course": field=area.course
+		"vehicle": field=preload("res://runtime/drive.gd").player(area)
+		"drivetrain": field=preload("res://runtime/drive.gd").player(area).components
 		"object": field=obj
 		"components": field=obj.components
 		"animations": field=obj.animations
@@ -66,6 +69,10 @@ func draw():
 	if app.game and app.page!="Pruebas":
 		text("Partida en curso")
 		button("Detener para editar",app.stop)
+		return
+	if d.has("racing") and app.page in ["Personajes","Animaciones"]:
+		button("Opciones del vehículo",app.navigate.bind("Mundos"))
+		text("Usa el taller para el automóvil y Recursos 3D para incorporar modelos.")
 		return
 	if app.page=="Personajes":
 		var active=preload("res://editor/roster.gd").draw(self)
@@ -162,6 +169,7 @@ func draw():
 		"Configuración": settings_page()
 
 func world_options():
+	if d.has("racing"): return preload("res://editor/racing.gd").inspector(self)
 	line("Área","area","name",a.name)
 	number("Ancho (m)","area","width",a.width,10,2000,1)
 	number("Fondo (m)","area","depth",a.depth,10,2000,1)

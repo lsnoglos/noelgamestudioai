@@ -14,3 +14,5 @@ Linux · canvas 9 comprobaciones, studio2 43 y route2 con victoria, dos fases y 
 Segundo incremento · capas persistentes, filtros, atlas adicional, reparto, diagnósticos y perfiles Vulkan/CPU. En Linux pasaron canvas (17), studio2 (43) y acceptance (46). Comprobación gráfica con llvmpipe. Próximo bloque · vehículos, pistas y juego. Pendientes reglas, progresión, menús y validación de plataforma.
 
 Tercer incremento · 4 circuitos, 10 GLB originales, generación del kit, validación de datos y simulación reutilizable en drive.gd. tests/drive.gd pasa 32 comprobaciones. A continuación conectar la vista y el taller, registrar acciones, reexportar y verificar.
+
+Cuarto incremento · Noel Racing se abre desde Inicio y permite probar los cuatro circuitos, personalizar la mecánica y exportar con el servicio de la aplicación. Se inspeccionaron las vistas reales de menús, taller y pistas en Mesa. Pasaron 29 comprobaciones en race_scene. La primera comparación NLS/APK detectó redondeo de 1.1099999999999999 a 1.11 en Costa. Se unificó la precisión de salida y se repite la comprobación. Pendientes IA, herramientas generales y publicación.

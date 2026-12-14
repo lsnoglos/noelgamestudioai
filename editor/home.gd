@@ -52,6 +52,7 @@ func landing():
 	UI.section(left,"Plantillas y demostraciones")
 	UI.action(left,"Plataformas · plantilla",new2.bind(true))
 	UI.action(left,"Noel Adventure   /   2D",open.bind("res://examples/NoelAdventure.noel"))
+	UI.action(left,"Noel Racing   /   3D",func(): start(preload("res://editor/racing.gd").create(),"Mundos"),true)
 	UI.action(left,"Bosque abandonado   /   3D",open.bind("res://examples/Bosque.noel"))
 	UI.section(left,"Recursos y sistema")
 	for pair in [["Biblioteca 2D","Personajes"],["Biblioteca 3D","Recursos 3D"],["Modelos locales","Asistente IA"],["Configuración y hardware","Configuración"],["Dependencias","Configuración"]]:

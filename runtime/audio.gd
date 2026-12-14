@@ -1,7 +1,7 @@
 extends Node
 const Library=preload("res://runtime/library.gd")
-const MUSIC=["ambiente","fortaleza","jefe"]
-const THEMES={"fortaleza":[45,52,60,57,48,55,57,60,41,48,56,60,44,51,56,63],"jefe":[38,50,38,57,41,53,41,60,39,51,39,58,37,49,37,56],"cura":[67,71,74,79],"ambiente":[50,57,62,65,64,57,53,60,48,55,60,64,62,55,52,57],"salto":[62,69],"paso":[33],"pulso":[79,71,64],"impacto":[46,32],"premio":[76,83,88],"daño":[41,34],"victoria":[62,66,69,74,81],"derrota":[57,53,50,38]}
+const MUSIC=["ruta","motor","ambiente","fortaleza","jefe"]
+const THEMES={"motor":[32,32],"ruta":[40,47,52,55,59,64,59,55,38,45,50,54,57,62,57,54],"freno":[89,84,77],"perro":[55,41,55,39],"acelerar":[34,38,42,45],"fortaleza":[45,52,60,57,48,55,57,60,41,48,56,60,44,51,56,63],"jefe":[38,50,38,57,41,53,41,60,39,51,39,58,37,49,37,56],"cura":[67,71,74,79],"ambiente":[50,57,62,65,64,57,53,60,48,55,60,64,62,55,52,57],"salto":[62,69],"paso":[33],"pulso":[79,71,64],"impacto":[46,32],"premio":[76,83,88],"daño":[41,34],"victoria":[62,66,69,74,81],"derrota":[57,53,50,38]}
 static var samples={}
 var project={}
 var folder=""
@@ -23,7 +23,8 @@ static func synth(key:String,tempo:int) -> AudioStreamWAV:
 			var phase=t*TAU*hz
 			var q=float(i)/count
 			var sample=(sin(phase)+.26*sin(2*phase)+.15*sin(3.01*phase))*minf(q*24,1)*pow(1-q,2)
-			if track: sample+=.52*sin(phase*.5)*sin(PI*q)+.16*sin(phase*1.5)*sin(PI*q)
+			if key=="motor": sample=(.55*sin(phase)+.31*sin(phase*3)+.12*sin(phase*7))*minf(1,q*90)*minf(1,(1-q)*90)
+			elif track: sample+=.52*sin(phase*.5)*sin(PI*q)+.16*sin(phase*1.5)*sin(PI*q)
 			pcm.encode_s16(2*(j*count+i),int(sample*12100))
 	var wav=AudioStreamWAV.new()
 	wav.format=AudioStreamWAV.FORMAT_16_BITS
@@ -66,7 +67,7 @@ func play(key:String,pos=null):
 	player.stream=sound(key)
 	player.volume_db=linear_to_db(project.volume*(.37 if key in MUSIC else .93))
 	if key in MUSIC:
-		bg=player
+		if key!="motor": bg=player
 		player.finished.connect(player.play)
 	else: player.finished.connect(player.queue_free)
 	player.play()

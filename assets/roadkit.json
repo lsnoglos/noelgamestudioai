@@ -1,7 +1,7 @@
 {
   "classic": {
     "file": "classic.glb",
-    "sha256": "6a27e3ef900764e5fd81f0c048e60a694502b79592f88fe0e18c528e9eb98897",
+    "sha256": "6c62afc7a41ea6903bd4bb2919a65eb3f2ab8d0cf980d35d1e7979d368c897d7",
     "label": "Clásico 79",
     "role": "adorno",
     "tags": "coche automóvil vehículo conducible tráfico",
@@ -11,7 +11,7 @@
   },
   "coupe": {
     "file": "coupe.glb",
-    "sha256": "0dd1d87a9640d0f631f117f437f5aef05bffd688886f44a8dae8fdb424b52641",
+    "sha256": "3c266ecd495b7cae1c67ec41f83c803d9c68c8b3513bee2cff5625426cfba701",
     "label": "Cometa GT",
     "role": "adorno",
     "tags": "coche automóvil vehículo conducible tráfico",
@@ -21,7 +21,7 @@
   },
   "hotel": {
     "file": "hotel.glb",
-    "sha256": "1cf1cbad8ad0e2f85703a7637f2c1a45ca33b11a4e0576dc19c034cfed85afc1",
+    "sha256": "ff7bd838eb4d62e34f9733f1e6448fd529ee536ac327857a2c8f232c487e6041",
     "label": "Hotel Alameda",
     "role": "edificio",
     "tags": "ciudad ventanas edificio",
@@ -31,7 +31,7 @@
   },
   "tower": {
     "file": "tower.glb",
-    "sha256": "81a47a306670958158fbf1a4536be146f76854e82d50f7fce842c7c10ad0261b",
+    "sha256": "98aab75594d17628a896f26326ac1a7d6cd44bb6a72ff55d66af3e426d2322a7",
     "label": "Torre Pacífico",
     "role": "edificio",
     "tags": "ciudad ventanas edificio",
@@ -41,7 +41,7 @@
   },
   "lamp": {
     "file": "lamp.glb",
-    "sha256": "85d2a9b0595e4d89085243e8ad5676661708e0cb2b03915adfc840e7792d4dc1",
+    "sha256": "486ac2d0e3807e619f3ae994d49ebbc14e4e47461c49cb8d637f371c17ec7ea0",
     "label": "Farola",
     "role": "adorno",
     "tags": "alumbrado ciudad poste",
@@ -51,7 +51,7 @@
   },
   "volcan": {
     "file": "volcan.glb",
-    "sha256": "8f2c673d195299e8ddbfdd9edfcbb874d5c9ed9b7f97f0b45928d77d430aad2d",
+    "sha256": "f5347eae2f9a613b3dbde4a1e27f200d6bf95377e7f89b3ca765949115c6a079",
     "label": "Cono volcánico",
     "role": "adorno",
     "tags": "montaña roca paisaje",
@@ -61,7 +61,7 @@
   },
   "hill": {
     "file": "hill.glb",
-    "sha256": "be136d6ad07244acf878d423e09c7922d66c5a3b500a60406a41cccd94526939",
+    "sha256": "c44f36c49eb010ff7377c4364751ed4ca0ebe6eb17ffdc83bb4a15ed35b38a6b",
     "label": "Colina",
     "role": "adorno",
     "tags": "montaña roca paisaje",
@@ -71,7 +71,7 @@
   },
   "pup": {
     "file": "pup.glb",
-    "sha256": "ee58bbb42d5071bc2651e3c2934e3cd34f25f71879546e19879adf4756e9dc7b",
+    "sha256": "0d15e1cb092e4464aec358513c9c9af47b3e95a1834d0161d0a22081ef7e0549",
     "label": "Canela",
     "role": "adorno",
     "tags": "perro animal cruce",
@@ -81,7 +81,7 @@
   },
   "cone": {
     "file": "cone.glb",
-    "sha256": "f30caa66f2b79ed77d53c0ac3b30ea5c6ae69c009ae0765b4ebd23f4d3573956",
+    "sha256": "53f0da90b4e98a6c2cce08509bb3742f10c22f34665a9e75922382cda1115b54",
     "label": "Cono vial",
     "role": "adorno",
     "tags": "obstáculo carretera",

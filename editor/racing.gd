@@ -22,7 +22,7 @@ static func create(title="Noel Racing — De chatarra a leyenda"):
 	d.menu.lose="Game Over"
 	d.tempo=164
 	d.racing={"save_id":d.id,"traffic":["classic","coupe"],"dog":"pup","obstacle":"cone","lives":3,"fine":150,"reward":35,"workshop":true,"price":60,"charge":16.0,"hearts":.09,"auto":true}
-	for i in 4: circuit(d,Road.BIOMES[i],2400+500*i,.95+.08*i)
+	for i in 4: circuit(d,Road.BIOMES[i],2400+500*i,(95+8*i)/100.0)
 	return d
 
 static func car(d,a,asset,speed):
@@ -85,3 +85,40 @@ static func change(d,a,op):
 			for i in int(op.count): prop(d,a,op.asset,-11-i%3,a.depth*((i+.5)/op.count-.5))
 		_: return false
 	return true
+
+static func inspector(p):
+	var ui=preload("res://editor/ui.gd")
+	var a=p.a
+	var d=p.d
+	var app=p.app
+	var vehicle=Road.player(a)
+	p.section("Circuito · "+a.course.biome)
+	p.line("Nombre","area","name",a.name)
+	p.text("Este módulo se repite a lo largo del recorrido. Edita la decoración en planta o en 3D.")
+	for t in [["Recorrido (m)","length",200,50000,50],["Tráfico ×","traffic",.25,3,.05],["Curvas","bends",0,2,.05],["Semilla","seed",0,100000000,1]]:
+		p.number(t[0],"course",t[1],a.course[t[1]],t[2],t[3],t[4])
+	p.color_field("Terreno","area","ground",a.ground)
+	p.section("Vehículo de esta pista")
+	var cars=d.racing.traffic
+	var labels=cars.map(func(k):return d.assets[k].label)
+	ui.choice(p.body,labels,vehicle.label if vehicle else "",func(v):
+		var op={"tool":"race.vehicle","asset":cars[labels.find(v)],"top":vehicle.components.top if vehicle else 126}
+		var copy=d.duplicate(true)
+		change(copy,copy.levels[app.idx],op)
+		app.commit(copy,"Automóvil asignado"))
+	if vehicle:
+		p.color_field("Color base","vehicle","paint",vehicle.paint)
+		for k in Road.SETTINGS:
+			var label={"top":"Máxima (km/h)","acceleration":"Aceleración","braking":"Frenado","steer":"Manejo","engine":"Motor"}[k]
+			p.number(label,"drivetrain",k,vehicle.components[k],Road.SETTINGS[k][0],Road.SETTINGS[k][1],.1)
+	p.section("Economía y poderes")
+	for t in [["Vidas","lives",1,9,1],["Premio ($)","reward",1,10000,1],["Veterinario ($)","fine",0,10000,1],["Precio base ($)","price",1,10000,1],["Recarga (s)","charge",1,120,1],["Corazones","hearts",0,.5,.01]]:
+		p.number(t[0],"racing",t[1],d.racing[t[1]],t[2],t[3],t[4])
+	ui.check(p.body,"Acelerar al iniciar",d.racing.auto,func(v):p.update("racing","auto",v))
+	p.section("Añadir circuito")
+	for theme in Road.BIOMES:
+		p.button("+ "+theme,func():
+			var copy=d.duplicate(true)
+			circuit(copy,theme,a.course.length,a.course.traffic)
+			app.commit(copy,"Circuito añadido")
+			if app.db.data.levels.size()==copy.levels.size(): app.switch_level(copy.levels.size()-1))

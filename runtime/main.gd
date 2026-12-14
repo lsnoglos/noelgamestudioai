@@ -7,6 +7,12 @@ func _ready():
 		game2.setup(data,"res://")
 		print("Noel runtime | ",data.name," | ",game2.area.objects.size())
 		return
+	if data.has("racing"):
+		var race=preload("res://runtime/race.gd").new()
+		add_child(race)
+		race.setup(data,"res://")
+		print("Noel runtime | ",data.name," | Carreras 3D")
+		return
 	var game=preload("res://runtime/game.gd").new()
 	add_child(game)
 	game.setup(data,"res://")

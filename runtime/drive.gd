@@ -50,6 +50,7 @@ static func check(d,playable):
 	for key in r.traffic+[r.dog,r.obstacle]:
 		if not key is String or not d.assets.has(key): return "Falta un modelo de carretera"
 	for a in d.levels:
+		if a.depth<64 or a.objects.size()>800: return "Módulo de carretera de al menos 64 m y hasta 800 objetos"
 		if not ranges(a.get("course"),{"length":[200,50000],"traffic":[.25,3],"bends":[0,2],"seed":[0,1e8]}) or not a.course.get("biome") in BIOMES: return "Revisa el circuito "+a.name
 		var o=player(a)
 		if not o and not playable: continue

@@ -2,7 +2,7 @@ extends RefCounted
 ## Runtime-only staging area. Never recursively copy the editor or a project directory.
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
-const RUNTIME=["drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
+const RUNTIME=["race.gd","race_ui.gd","road.gd","drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
 const PLATFORMS={"Windows":["Windows Desktop","exe"],"Android":["Android","apk"],"Linux":["Linux","x86_64"],"Web":["Web","html"]}
 const PACK_FIELDS=["format","name","genre","goal","levels","difficulties","keys","touch","menu","graphics","rules","volume","tempo"]
 var error=""
@@ -92,7 +92,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 		if entry.get("sha256","") and FileAccess.get_sha256(work.path_join(rel+".bytes"))!=entry.sha256: return fail("Integridad incorrecta · "+entry.file)
 		credits.append(entry.file+" · "+entry.get("author","")+" · "+entry.license)
 		for key in ["url","source","sha256","tags","original","date","animations"]: entry.erase(key)
-	if not write("licenses/credits.txt","\n".join(credits)) or not write("game.noel",JSON.stringify(game)): return false
+	if not write("licenses/credits.txt","\n".join(credits)) or not write("game.noel",JSON.stringify(game,"",false,true)): return false
 	var cfg=ConfigFile.new()
 	cfg.set_value("","config_version",5)
 	cfg.set_value("application","config/name",d.name)
@@ -108,6 +108,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 	cfg.set_value("display","window/stretch/mode","canvas_items")
 	cfg.set_value("display","window/stretch/aspect","expand")
 	cfg.set_value("display","window/handheld/orientation",1 if d.graphics.height>d.graphics.width else 0)
+	if d.has("racing"): cfg.set_value("input_devices","sensors/enable_accelerometer",true)
 	cfg.set_value("application","run/max_fps",int(d.graphics.fps))
 	if cfg.save(work.path_join("project.godot"))!=OK: return fail("Error al configurar el motor")
 	var presets=ConfigFile.new()
