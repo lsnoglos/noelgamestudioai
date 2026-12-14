@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reproducible prerequisites on an Ubuntu x86_64 developer host with Android SDK.
-# Revalidate the complete distribution after the world-manager compile fix.
+# Exercise the complete distribution, including route capsules, on the release SHA.
 set -euo pipefail
 : "${ANDROID_HOME:?Android SDK required}" "${JAVA_HOME:?JDK required}"
 cache=$(realpath -m "$1")
@@ -20,7 +20,7 @@ python3 scripts/portable.py "$cache" "$out" --godot "$godot" --probe "$cache/har
 templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
 mkdir -p "$templates"
 unzip -qoj "$cache/Godot_v4.7.2-stable_export_templates.tpz" templates/android_debug.apk templates/version.txt -d "$templates"
-for test in studio2 route2 gltf acceptance inspect route canvas progression menus drive race_scene race_plan endurance capsules graphics models avenue wizard composition worlds; do
+for test in studio2 route2 gltf acceptance inspect route canvas progression menus drive journey route_ops stop_scene race_scene race_plan endurance capsules graphics models avenue wizard composition worlds; do
     timeout 150 "$godot" --headless --fixed-fps 60 --script "tests/$test.gd" 2>&1 | tee "$cache/$test.log"
     if grep -E 'ERROR:|^FAIL ' "$cache/$test.log"; then exit 1; fi
 done

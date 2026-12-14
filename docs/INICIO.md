@@ -16,8 +16,12 @@ Descomprime la carpeta completa en una ubicación de Windows x64 en la que tenga
 2. Pulsa **F5** y abre **Circuitos**. Ciudad, Campo, Costa y Volcanes tienen distinta longitud, tráfico y curvas. Para repetir una carrera conservando tu saldo entra desde Circuitos. **Nueva partida** te pide confirmar el reinicio si ya habías corrido.
 3. Usa **A y D** para girar y **S** para frenar. Si desactivas la aceleración automática pulsa **W** o **Gas**. El volante sigue la carretera y tú eliges la trayectoria lateral. Con el mando usa la palanca izquierda, los gatillos y el botón A. En móvil, en **Controles**, activa Inclinación y calibra sujetando el teléfono en tu postura habitual. También puedes usar las flechas.
 4. Pasa muy cerca de otro coche sin tocarlo para conseguir $35. El corazón también suma una vida. El nitrógeno se carga en 16 segundos al empezar y permite tres saltos con **Espacio** o **Saltar**. Frena o esquiva al perro para evitar el gasto veterinario de hasta $150. En **Taller** elige las mejoras según tu saldo.
-5. Toca el minimapa para ampliar el recorrido. **Esc** abre la pausa y guarda tu avance. Al volver con **Continuar**, el automóvil arranca parado y el tráfico se vuelve a generar. **Finalizar partida** cierra el recorrido y conserva el taller. Los ensayos en el editor y el juego instalado guardan partidas distintas.
+5. Toca el minimapa para ampliar el recorrido. **Esc** abre la pausa y guarda tu avance. Al volver con **Continuar**, se recuperan velocidad, energía, Turbo y saltos del último guardado y el tráfico se vuelve a generar. **Finalizar partida** cierra el recorrido y conserva el taller. Los ensayos en el editor y el juego instalado guardan partidas distintas.
 6. Para crear otra pista abre **Mundos**, elige uno de los cuatro ambientes y edita sus parámetros. Con un GGUF activo también puedes pedir «Añade un circuito costero de 3200 metros con tráfico 1.6, cuatro cedros y un Cometa GT de 165 km/h. Activa el taller con precio base de 90». Revisa el plan y confirma. Usa Ctrl+Z si quieres volver atrás.
+
+Con **Shift** o **Turbo** consigues tres impulsos. El coche vuelve gradualmente a su máxima habitual. Las mejoras de Aceleración de Alpha 6 se convierten en niveles de Turbo si se conserva el guardado. El nitrógeno continúa por separado. Evita a los peatones o pagarás hasta $300.
+
+Sigue los puntos amarillos hasta una bahía derecha. Usa el freno y detente dentro para visitar el restaurante. Elige el producto con el ratón, la pantalla táctil o las teclas 1 a 6. La barra original cubre el 90 % del circuito. En el editor abre **Cápsulas** y selecciona **Comercio** para cambiar precios y recuperación. Consulta [ejemplos con el asistente y capturas](RUTA.md).
 
 ## Jugar a las otras demostraciones
 

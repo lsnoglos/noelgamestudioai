@@ -97,15 +97,20 @@ jobs:
           src="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
           raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA"
           cat > "$RUNNER_TEMP/notes.md" <<EOF
-          ## Noel Racing · Ciudad bajo la lluvia
+          ## Noel Racing · Turbo y paradas de ruta
 
-          Extrae el ZIP completo en Windows x64 y abre NoelRacing.nls. Para jugar en Android instala el APK de prueba firmado para ARM64 y x86-64. Los tres archivos se verifican con SHA256SUMS.txt.
+          Extrae todo el ZIP y abre NoelRacing.nls en el editor para Windows x64. Para Android descarga el APK de depuración ARM64 o x86-64. Si Android indica una firma diferente, conserva la instalación antigua hasta tener una copia del progreso. Se migran las mejoras cuando el archivo de partida está disponible.
 
-          ![Ciudad de noche]($raw/docs/vistas/a4/ciudad.jpg)
+          Pulsa Shift en PC o Turbo en pantalla para impulsar el auto. Espacio y Saltar usan el nitrógeno. Sigue los puntos amarillos del mapa y mantén el freno dentro de la bahía derecha. La barra inicial cubre el 90 % del circuito. Pasa cerca de otros autos para ganar dinero antes de comer. Un atropello descuenta hasta 300 del saldo.
 
-          [Antes y después de cinco escenas]($src/docs/COMPARATIVA.md) · [Prueba de los dos Qwen y variantes NLS]($src/docs/QWEN.md) · [Guía del editor]($src/docs/INICIO.md) · [Resultados]($src/TEST_REPORT.md)
+          [Guía y capturas reales]($src/docs/RUTA.md) · [NLS editado por Qwen]($raw/docs/pruebas/NoelRacing-Ruta-Qwen3.nls) · [Operaciones y tokens]($src/docs/pruebas/ruta.json)
 
-          Incluye cápsulas por área, Graphics Studio, recetas opcionales de Blender y creación guiada. Los modelos de IA se descargan por separado. Se verificaron los tres destinos sobre el mismo código, la apertura del ZIP portátil y los controles táctiles en el emulador API 33. Pendientes las mediciones en teléfonos físicos y RTX 3070, la instalación de Blender en Windows y el diagnóstico de avisos al cerrar el renderizador Mesa.
+          ![Noel Racing con Turbo]($raw/docs/vistas/ruta/turbo.jpg)
+          ![Barra y menú]($raw/docs/vistas/ruta/menu.jpg)
+
+          La publicación exige Windows, Android y Web sobre el commit $GITHUB_SHA, apertura del portátil con tres NLS, prueba táctil de dirección y Turbo en el emulador API 33 y verificación de SHA256SUMS.txt. [Ejecuciones](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Resultados y límites]($src/TEST_REPORT.md)
+
+          Qwen3 8B local aplicó dos instrucciones con 401 tokens en total. Los modelos se instalan aparte. Sin mediciones en teléfonos físicos o RTX 3070. La captura de escritorio con Mesa mostró avisos de liberación de texturas al cerrar.
           EOF
           gh release create "v0.2.0-alpha.$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Noel Game Studio AI 0.2 · Alpha $GITHUB_RUN_NUMBER" \

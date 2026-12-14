@@ -12,6 +12,9 @@ func apply(job,key,value=null,uid=""):
 	var a=d.levels[index]
 	if not C.change(d,a,"install" if job=="reuse" else job,key,value,uid):
 		return app.message("Revisa los límites. Para quitar una dependencia, elimina primero las cápsulas que la utilizan.")
+	if job=="reuse" and uid:
+		var source=d.levels[app.idx].capsules.filter(func(entry):return entry.uid==uid)
+		if source: a.capsules[C.find(a,key)].options=source[0].get("options",{}).duplicate(true)
 	if job!="reuse": focused=a.capsules.back().uid if a.capsules and job!="configure" else uid
 	app.commit(d,C.spec(key).name+" · "+a.name)
 
@@ -44,6 +47,12 @@ func draw(p):
 	var info=C.spec(c.key)
 	var f=info.params.value
 	UI.number(p.body,f.name,c.value,f.minimum,f.maximum,f.step,func(v):apply("configure",c.key,v,c.uid))
+	for k in info.params:
+		if k=="value": continue
+		var field=info.params[k]
+		UI.number(p.body,field.name,c.get("options",{}).get(k,field.default),field.minimum,field.maximum,field.step,func(v):
+			var d=app.db.data.duplicate(true)
+			if C.tune(d.levels[app.idx],c.key,k,v,c.uid): app.commit(d,field.name))
 	var row=UI.row(p.body)
 	UI.action(row,"Duplicar",apply.bind("duplicate",c.key,null,c.uid))
 	UI.action(row,"Eliminar",apply.bind("remove",c.key,null,c.uid))
@@ -54,4 +63,4 @@ func draw(p):
 		for i in p.d.levels.size(): areas.append(str(i+1)+" · "+p.d.levels[i].name)
 		destination=clampi(destination,0,areas.size()-1)
 		UI.choice(p.body,areas,areas[destination],func(v):destination=areas.find(v))
-		p.button("Reutilizar en esta área",apply.bind("reuse",c.key,c.value))
+		p.button("Reutilizar en esta área",apply.bind("reuse",c.key,c.value,c.uid))

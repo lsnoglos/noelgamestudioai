@@ -6,13 +6,22 @@ const VERSION = 1
 const ROLES = ["jugador","enemigo","árbol","adorno","sólido","edificio","puente","colección","salud","salida"]
 const TRIGGERS = ["temporizador","colisión","misión","poder","adelantar","recoger","eliminar","daño","inicio","entrada","salud","salida"]
 const ACTIONS = ["variable","sumar","dinero","inventario","poder","misión","transición","puntos","curar","vidas","mensaje","sonido"]
-const SOUNDS = ["ruta","motor","freno","perro","acelerar","ambiente","salto","paso","pulso","impacto","premio","daño","victoria","derrota","fortaleza","jefe","cura"]
+const SOUNDS = ["ruta","motor","freno","perro","turbo","acelerar","ambiente","salto","paso","pulso","impacto","premio","daño","victoria","derrota","fortaleza","jefe","cura"]
 const ANIMS = {"idle":"Idle","walk":"Walking_A","run":"Running_A","jump":"Jump_Idle","cast":"Spellcast_Shoot","attack":"Unarmed_Melee_Attack_Punch_A","death":"Death_A","hit":"Hit_A"}
 const DIFFICULTIES = [
 	{"name":"Fácil","health":125,"lives":4,"speed":0.7,"damage":0.55,"hp":0.75,"cooldown":1.4,"points":0.8},
 	{"name":"Normal","health":100,"lives":3,"speed":1.0,"damage":1.0,"hp":1.0,"cooldown":1.0,"points":1.0},
 	{"name":"Difícil","health":85,"lives":2,"speed":1.2,"damage":1.4,"hp":1.35,"cooldown":0.8,"points":1.5}]
 const KEYS = {"forward":"W","back":"S","left":"A","right":"D","jump":"Space","sprint":"Shift","fire":"F","inventory":"I","pause":"Escape"}
+
+static func triggers(d):
+	if not d.has("racing"): return TRIGGERS
+	var result=TRIGGERS.duplicate()
+	var journey=preload("res://runtime/journey.gd")
+	for key in journey.PACK:
+		for event in journey.C.DEFINITIONS[key][9]:
+			if not event in result: result.append(event)
+	return result
 
 static func read(path:String) -> Dictionary:
 	if not FileAccess.file_exists(path): return {}
@@ -81,7 +90,7 @@ static func check(d:Dictionary, playable=false) -> String:
 	for k in d.audio:
 		if not k in SOUNDS or not d.audio[k] is Dictionary or not safe_file(d.audio[k].get("file")) or d.audio[k].file.get_extension().to_lower() not in ["wav","mp3","ogg"]: return "Audio inválido"
 	for r in d.rules:
-		if not r is Dictionary or not r.get("event") in TRIGGERS or not r.get("action") in ACTIONS or not r.get("sound") in SOUNDS: return "Regla inválida"
+		if not r is Dictionary or not r.get("event") in triggers(d) or not r.get("action") in ACTIONS or not r.get("sound") in SOUNDS: return "Regla inválida"
 	invalid=preload("res://runtime/widgets.gd").validate(d)
 	if invalid: return invalid
 	invalid=preload("res://runtime/progression.gd").check(d,ACTIONS,SOUNDS)

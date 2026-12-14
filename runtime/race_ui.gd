@@ -58,7 +58,7 @@ func button(id,title,x,y,width,height,accent=false):
 		draw_colored_polygon(PackedVector2Array([c+Vector2(11*sign_x,0),c+Vector2(-8*sign_x,11),c+Vector2(-8*sign_x,-11)]),tint)
 	else: label(title,x+6,y+height*.5+5,16,tint,width-12,HORIZONTAL_ALIGNMENT_CENTER,true)
 
-func map_path(course,box,progress=-1.0):
+func map_path(course,box,progress=-1.0,stops=[]):
 	var pts=PackedVector2Array()
 	var model=Drive.new()
 	model.course=course
@@ -70,10 +70,14 @@ func map_path(course,box,progress=-1.0):
 	draw_polyline(pts,Color("f2f7fe"),2,true)
 	draw_circle(pts[0],3,MINT)
 	draw_circle(pts[-1],3,RED)
+	for stop in stops:
+		var pos=pts[clampi(roundi(stop.at/course.length*119),0,119)]
+		draw_circle(pos,5,INK)
+		draw_circle(pos,3.8,Color("ffe048"))
 	if progress>=0:
 		var i=clampi(roundi(progress*119),0,119)
 		draw_circle(pts[i],6,INK)
-		draw_circle(pts[i],4,amber)
+		draw_circle(pts[i],4,MINT)
 
 func title(t):
 	panel(0,0,w,94,Color("081323eb"),0)
@@ -127,7 +131,7 @@ func tracks():
 		draw_line(Vector2(81,y+63),Vector2(79,y+103),amber,2)
 		label(a.name,154,y+33,20,Color.WHITE,206,0,true)
 		label("%.1f km     × %.2f tráfico"%[a.course.length/1000.0,a.course.traffic],155,y+56,13,SILVER)
-		map_path(a.course,Rect2(157,y+64,202,40))
+		map_path(a.course,Rect2(157,y+64,202,40),-1,Drive.Journey.layout(a))
 	if total>4:
 		button("prev","‹",16,638,56,49)
 		button("next","›",328,638,56,49)
@@ -142,10 +146,14 @@ func garage():
 		var x=22+i%2*183
 		var y=340+int(i/2)*56
 		var level=state.wallet.parts[i]
+		if i==1 and not "boost" in state.service.enabled:
+			panel(x,y,173,49)
+			label("Turbo sin instalar",x+9,y+29,14,SILVER)
+			continue
 		var full=level>=Drive.CAPS[i]
 		var available=state.wallet.money>=state.price(i) and not full
 		panel(x,y,173,49,Color("214a51" if available else "1b2d41"),8)
-		label(Drive.PARTS[i],x+10,y+20,14,Color.WHITE,150,0,true)
+		label(("Turbo  ·  %.1f s"%state.service.recharge(level)) if i==1 else ("Recarga N₂" if i==5 else Drive.PARTS[i]),x+10,y+20,14,Color.WHITE,150,0,true)
 		label("%d / %d"%[level,Drive.CAPS[i]],x+10,y+39,12,SILVER)
 		label("MÁX." if full else "$ %d"%state.price(i),x+68,y+39,13,MINT if full else amber,95,2,true)
 		buttons["buy/"+str(i)]=Rect2(x,y,173,49)
@@ -166,12 +174,12 @@ func settings():
 	center("Los botones siempre están disponibles.",494,14,SILVER)
 	var keys=game.data.keys
 	center("%s / %s   Girar     %s / %s   Acelerar y frenar"%[keys.left,keys.right,keys.forward,keys.back],526,13)
-	center("%s   Saltar     %s   Pausa"%[keys.jump,keys.pause],553,13)
+	center("%s   Saltar    %s   Turbo    %s   Pausa"%[keys.jump,keys.sprint,keys.pause],553,13)
 	button("back","Volver",32,595,336,50,true)
 
 func dashboard():
 	var f=clampf(state.distance/state.course.length,0,1)
-	panel(11,14,378,112,Color("071321e9"),15)
+	panel(11,14,378,130,Color("071321e9"),15)
 	label("%03d"%roundi(state.speed*3.6),24,58,35,Color.WHITE,88,0,true)
 	label("KM/H",108,57,11,SILVER)
 	label("$ %d"%state.wallet.money,156,45,20,amber,139,0,true)
@@ -182,14 +190,43 @@ func dashboard():
 	label("%.2f  /  %.1f km"%[state.distance/1000,state.course.length/1000.0],24,92,13,SILVER)
 	panel(24,102,149,6,Color("415067"),3)
 	if f>.01: panel(24,102,149*f,6,MINT,3)
-	map_path(state.course,Rect2(201,78,161,34),f)
-	buttons.map=Rect2(185,73,189,50)
-	if game.ttl>0: toast(136)
-	panel(26,566,348,42)
-	label("N₂",40,593,17,MINT,-1,0,true)
-	panel(79,584,207,7,Color("304459"),3)
-	if state.charge>.015: panel(79,584,207*state.charge,7,MINT,3)
-	label("%d / 3"%state.jumps,304,593,14,Color.WHITE,60,1,true)
+	var j=state.service
+	map_path(state.course,Rect2(201,78,161,34),f,j.stops)
+	buttons.map=Rect2(185,73,189,42)
+	if "energy" in j.enabled:
+		var tint=MINT if j.energy>35 else RED
+		label("ENERGÍA  %d %%"%ceili(j.energy),24,132,12,tint,115,0,true)
+		panel(142,123,225,7,Color("324258"),3)
+		if j.energy>=1: panel(142,123,225*j.energy*.01,7,tint,3)
+	if game.ttl>0: toast(151)
+	for stop in j.stops:
+		var dist=stop.at-state.distance
+		if stop.index==j.departed or dist< -10 or dist>maxf(156,state.brake_distance()+80): continue
+		var hint="Mantente a la derecha"
+		if dist<=state.brake_distance()+8: hint="¡Frena en la bahía derecha!"
+		if absf(dist)<10.6 and state.speed<=.1:
+			hint="Mantén el freno" if state.lane>=j.side+1.25 else "Gira más a la derecha"
+		var line=194 if game.ttl>0 else 151
+		panel(22,line,356,53,Color("101822ef"))
+		center(stop.name+"    ·    %d m"%maxi(0,roundi(dist)),line+21,15,Color("ffe04e"))
+		center(hint,line+42,14)
+		break
+	var turbo="boost" in j.enabled
+	var bw=103 if turbo else 199
+	panel(13,547,237 if turbo else 374,60)
+	var y=568 if turbo else 584
+	label("N₂",26,y,14,MINT,-1,0,true)
+	panel(83,y-9,bw,7,Color("304459"),3)
+	if state.charge>.015: panel(83,y-9,bw*state.charge,7,MINT,3)
+	label("%d / 3"%state.jumps,bw+92,y,13,Color.WHITE,46,1,true)
+	if turbo:
+		label("Turbo",26,595,14,amber,-1,0,true)
+		panel(83,586,bw,7,Color("304459"),3)
+		var fraction=j.boost_left/j.duration if j.boost_left>0 else j.boost_charge
+		if fraction>.015: panel(83,586,bw*fraction,7,amber,3)
+		label("%d / 3"%j.boost_count,195,595,13,Color.WHITE,46,1,true)
+		var wait=j.recharge(state.wallet.parts[1])*(1-j.boost_charge)
+		button("turbo","TURBO" if j.boost_count or j.boost_left>0 else "%.1f s"%wait,261,547,127,60,j.boost_count>0 and not j.boost_left)
 	var left=game.data.touch.left
 	var a=244 if left else 12
 	var b=12 if left else 244
@@ -198,6 +235,24 @@ func dashboard():
 	button("jump","Saltar",164,618,72,78,state.jumps>0)
 	button("backward","Freno",b,626,68,70)
 	button("forward","Gas",b+76,626,68,70,true)
+
+func food_menu():
+	var j=state.service
+	panel(10,323,380,386,Color("081423f4"),18)
+	center(j.stops[j.active].name,358,23,amber)
+	center("Energía %d %%    /    Saldo $%d"%[ceili(j.energy),state.wallet.money],385,16,MINT)
+	for i in j.menu.size():
+		var food=j.menu[i]
+		var x=21+(i%2)*183
+		var y=404+floori(i/2.0)*73
+		var ok=food.price<=state.wallet.money and j.energy<100
+		panel(x,y,174,64,Color("1e4148" if ok else "192a40"))
+		label("%d   %s"%[i+1,food.name],x+12,y+24,15,Color.WHITE if ok else SILVER,150,0,true)
+		label("$%d"%food.price,x+12,y+49,16,amber if ok else SILVER,74,0,true)
+		label("+%d %%"%food.gain,x+83,y+49,16,MINT,78,2,true)
+		buttons["meal/"+str(i)]=Rect2(x,y,174,64)
+	button("leave","Salir sin comprar",21,638,357,53)
+	if game.ttl>0: toast(274)
 
 func toast(y):
 	panel(15,y,370,37,Color("081323ec"))
@@ -217,17 +272,20 @@ func _draw():
 		"tracks": tracks()
 		"garage": garage()
 		"settings": settings()
+		"visit","departure": pass
+		"diner": food_menu()
 		"play": dashboard()
 		"map":
 			title("Mapa general")
 			panel(12,231,376,236)
 			center(game.data.levels[game.index].name,268,22)
-			map_path(state.course,Rect2(32,277,332,129),state.distance/state.course.length)
+			map_path(state.course,Rect2(32,277,332,129),state.distance/state.course.length,state.service.stops)
+			if state.service.stops: center("●  Restaurante   ·   Frena en la bahía derecha",415,13,Color("ffe048"))
 			center("%d m de %d m"%[state.distance,state.course.length],442,16,MINT)
 			button("play","Seguir",42,514,316,52,true)
 		_:
 			panel(14,122,372,481,Color("091523f0"),18)
-			center({"paused":"Pausa","win":"¡Meta alcanzada!","lose":game.data.menu.lose,"reset":"¿Nueva partida?"}.get(game.mode,"Carreras"),195,27,amber)
+			center({"paused":"Pausa","win":"¡Meta alcanzada!","lose":"Sin energía" if state.service.energy<=.000001 else game.data.menu.lose,"reset":"¿Nueva partida?"}.get(game.mode,"Carreras"),195,27,amber)
 			if game.mode=="reset":
 				center("Se reiniciarán el dinero y las mejoras.",249,15)
 				button("reset","Reiniciar progreso",38,333,324,52,true)
@@ -244,3 +302,4 @@ func _draw():
 					button("garage","Taller",38,415,324,50)
 				button("finish","Finalizar partida",38,480,324,50)
 	if game.ttl>0 and game.mode in ["garage","settings"]: toast(95)
+	if game.fade>0: draw_rect(Rect2(-size/unit,3*size/unit),Color(0,0,0,game.fade))

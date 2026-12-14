@@ -64,6 +64,12 @@ def verify(folder):
         if racing and data["graphics"].get("profile"):
             ids = {item["key"] for item in game["levels"][0]["capsules"]}
             check({"city", "rain", "wet", "reflections", "traffic", "garage", "ambience"} <= ids, "City dependencies")
+            services = {"boost", "energy", "shop", "stops", "walkers", "dust", "sequence"}
+            for area in game["levels"]:
+                active = {item["key"]:item["value"] for item in area["capsules"]}
+                check(services <= active.keys(), "Journey capsules in "+area["name"])
+                check((active["boost"], active["energy"], active["walkers"], active["shop"]) == (18, 90, 300, 1), "Default tuning")
+            check(game["racing"]["save_id"] == "0e88e098e0c4d3a4", "Alpha 6 save namespace")
             check("water" in {item["key"] for item in game["levels"][2]["capsules"]}, "Coast")
             check(all("assets/assets/"+key+"_hdr.png.bytes" in apk.namelist() for key in ("sky", "dusk")), "Environment")
             check(not any("blender" in k.lower() or k.endswith(".py") for k in apk.namelist()), "Editor dependencies")

@@ -77,6 +77,7 @@ static func circuit(d,theme,length_m,traffic):
 		C.install(d,a,"city",6)
 		C.install(d,a,"rain",.76)
 	if n==2: C.install(d,a,"water",1.35)
+	for key in Road.Journey.PACK: C.install(d,a,key)
 	d.levels.append(a)
 	return true
 
@@ -124,6 +125,6 @@ static func inspector(p):
 			var label={"top":"Máxima (km/h)","acceleration":"Aceleración","braking":"Frenado","steer":"Manejo","engine":"Motor"}[k]
 			p.number(label,"drivetrain",k,vehicle.components[k],Road.SETTINGS[k][0],Road.SETTINGS[k][1],.1)
 	p.section("Economía y poderes")
-	for t in [["Vidas","lives",1,9,1],["Premio ($)","reward",1,10000,1],["Veterinario ($)","fine",0,10000,1],["Precio base ($)","price",1,10000,1],["Recarga (s)","charge",1,120,1],["Corazones","hearts",0,.5,.01]]:
+	for t in [["Vidas","lives",1,9,1],["Premio ($)","reward",1,10000,1],["Veterinario ($)","fine",0,10000,1],["Precio base ($)","price",1,10000,1],["Recarga N₂ (s)","charge",1,120,1],["Corazones","hearts",0,.5,.01]]:
 		p.number(t[0],"racing",t[1],d.racing[t[1]],t[2],t[3],t[4])
 	ui.check(p.body,"Acelerar al iniciar",d.racing.auto,func(v):p.update("racing","auto",v))

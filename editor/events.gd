@@ -40,7 +40,7 @@ func draw(panel):
 		p.draw())
 	var r=p.d.rules[index]
 	p.section("Cuando ocurra")
-	UI.choice(p.body,M.TRIGGERS,r.event,func(v):change("",0,"event",v))
+	UI.choice(p.body,M.triggers(p.d),r.event,func(v):change("",0,"event",v))
 	UI.check(p.body,"Una sola vez",r.get("once",false),func(v):change("",0,"once",v))
 	if r.event=="temporizador": UI.number(p.body,"Cada (s)",r.get("interval",1),.1,86400,.1,func(v):change("",0,"interval",v))
 	p.section("Si se cumplen todas")
