@@ -59,3 +59,11 @@ En **Gráficos**, Equilibrado usa Compatibility. Avanzado y Cinematográfico sol
 ## Modelos y recursos
 
 En Windows abre **Modelos 3D** e instala Blender si quieres generar variantes. Es una descarga opcional. Elige una receta, color, escala, detalle y, donde corresponda, plantas o curva. **Crear GLB en la biblioteca** incorpora el resultado al proyecto. También puedes seleccionar un recurso con receta y crear una variante. Desde Asistente IA pide «Genera con Blender una torre azul de ocho plantas». Revisa la receta antes de confirmar. En **Mundos** puedes seleccionar un nuevo vehículo de carrera generado. Los modelos se guardan en el NLS. Los videojuegos no necesitan Blender ni Qwen.
+
+## Administrar mundos
+
+En **Mundos** se enumeran las áreas del proyecto y sus vistas esquemáticas (no son capturas del renderizador). Elige una para editarla, cambia su nombre o utiliza las flechas para reordenarla. Duplicar crea nuevos identificadores de objetos y capas. Eliminar conserva al menos un área y protege los destinos explícitos de historia, salidas y reglas. Las salidas con destino cero siguen el orden nuevo. Los cambios se pueden deshacer. El botón **Mostrar propiedades y ajustes** abre las opciones técnicas de la zona seleccionada.
+
+**Nueva área** abre un diálogo independiente con nombre, plantilla, dimensiones, recorrido y descripción opcional. En 2D, elige Vacía si quieres que Qwen seleccione la base jugable. En carreras puedes escoger uno de los cuatro circuitos. Después de crearla, escribe o revisa la descripción en **IA · Solo esta área**; el modelo se puede descargar o importar allí mismo. Genera una propuesta y aplícala después de revisarla. Las operaciones de esta sección no pueden cambiar otras áreas, las vidas generales, la economía ni la configuración global. Si el modelo no está instalado o el plan se rechaza, se conserva el área y puedes corregir la solicitud. La generación usa las plantillas y herramientas disponibles, no geometría ni géneros arbitrarios.
+
+En la lista de capas, un clic selecciona la capa sin cambiar de panel; doble clic abre sus propiedades. **Grupo…** asigna un nombre común a varias capas para controlar su visibilidad y bloqueo desde Capas. Los grupos de objetos son independientes y se crean con Mayús y Ctrl+G.
