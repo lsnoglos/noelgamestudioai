@@ -46,7 +46,7 @@ func run():
 	var count=app.area().objects.size()
 	app.stage.brush="stone"
 	app.stage.tool="Rectángulo"
-	app.stage.stroke=[Vector2(320,320),Vector2(384,352)]
+	app.stage.stroke=[Vector2(288,288),Vector2(416,352)]
 	app.stage.finish_stroke()
 	verify(app.area().objects.size()==count+6,"Rectángulo de mosaicos")
 	app.history(true)

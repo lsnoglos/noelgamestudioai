@@ -46,15 +46,20 @@ static func coord(l,o,scroll,seconds):
 	if l.repeat>0: pos.x=fposmod(pos.x-scroll.x+o.w,l.repeat)+scroll.x-o.w
 	return pos
 
-func paint(canvas,view,seconds,states={},selected=[],offset=Vector2.ZERO,scale=1.0):
+func paint(canvas,view,seconds,states={},selected=[],offset=Vector2.ZERO,scale=1.0,editing={}):
 	for l in layers:
 		if not l.visible: continue
+		var alpha=l.opacity
+		if editing:
+			var depth=absi(layers.find(l)-editing.layer)
+			if editing.mode=="Aislamiento" and depth: continue
+			if editing.mode=="Enfoque": alpha=1.0 if not depth else .5/(1+depth*.55)
 		for o in groups[l.id]:
 			if o.hidden: continue
 			var s=states.get(o.id,{})
 			if s.get("gone",false): continue
-			var p=s.get("p",coord(l,o,view.position,seconds))
-			var dim=Vector2(o.w,o.h)
+			var p=s.get("p",Vector2(o.x,o.y) if editing else coord(l,o,view.position,seconds))
+			var dim=s.get("dim",Vector2(o.w,o.h))
 			if not view.intersects(Rect2(p-dim*.5,dim)): continue
 			var e=entries[o.asset]
 			if not textures.has(e.file): continue
@@ -64,7 +69,7 @@ func paint(canvas,view,seconds,states={},selected=[],offset=Vector2.ZERO,scale=1
 			var idx=clip[count%clip.size()] if clip else count
 			if s.get("dead",false): idx=e.frames.size()-1
 			var col=Color(o.tint)
-			col.a*=l.opacity*s.get("fade",1.0)
+			col.a*=alpha*s.get("fade",1.0)
 			if s.get("hit",0)>0: col=col.lerp(Color("ff6655"),.72)
 			var flip=-1 if s.get("left",false) else 1
 			canvas.draw_set_transform(offset+p*scale,deg_to_rad(o.angle),Vector2(flip,1)*scale)

@@ -35,6 +35,9 @@ func world():
 		stage.grid=v
 		stage.queue_redraw())
 	UI.check(body,"Ajustar a la cuadrícula",stage.snap,func(v):stage.snap=v)
+	p.section("Tamaño del pincel · 0 usa el original")
+	UI.number(body,"Ancho",stage.tile_size.x,0,8192,1,func(v):stage.tile_size.x=v)
+	UI.number(body,"Alto",stage.tile_size.y,0,8192,1,func(v):stage.tile_size.y=v)
 	p.section("Nueva área")
 	for t in ["Vacía","Básico","Bosque","Fortaleza"]:
 		p.button("+ "+t,append.bind(t))

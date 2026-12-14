@@ -126,9 +126,21 @@ func build_shell():
 	level_select.item_selected.connect(switch_level)
 	row.add_child(level_select)
 	if flat:
-		UI.choice(row,["Seleccionar","Pincel","Rectángulo","Borrar"],"Seleccionar",func(v):
-			stage.tool=v
-			if v in ["Pincel","Rectángulo"]: message("Elige un mosaico de la biblioteca y pinta sobre el mapa"))
+		var tools_bar=UI.row(center)
+		var selection=ButtonGroup.new()
+		for tool in ["Seleccionar","Pincel","Rectángulo","Rellenar","Borrar"]:
+			var b=UI.action(tools_bar,tool,func():
+				stage.set_tool(tool)
+				if tool!="Seleccionar": message("Elige un recurso para pintar o arrastra sobre el mapa"))
+			b.toggle_mode=true
+			b.button_group=selection
+			b.button_pressed=tool=="Seleccionar"
+		UI.action(row,"Ajustar",func(): stage.fit_all())
+		var guide=UI.action(row,"Cuadrícula",func():
+			stage.grid=not stage.grid
+			stage.queue_redraw())
+		guide.toggle_mode=true
+		guide.button_pressed=true
 	else:
 		var views=["3D","2D","Cenital","Frente","Lado"]
 		UI.choice(row,views,"3D",func(v):
@@ -138,7 +150,7 @@ func build_shell():
 			stage.set_view(v))
 	UI.action(row,"Centrar",center_on)
 	UI.action(row,"Duplicar",duplicate_selected)
-	UI.action(row,"Borrar",delete_selected)
+	UI.action(row,"Eliminar",delete_selected)
 	UI.action(row,"Paneles",func():
 		dock.visible=not dock.visible
 		navigation.get_parent().get_parent().visible=dock.visible
@@ -205,12 +217,15 @@ func fill_palette(search=""):
 		tile.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		tile.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
 		tile.add_theme_font_size_override("font_size",12)
-		tile.tooltip_text=entry.role+" · "+entry.get("license","")+"\nArrastra al mundo o pulsa para colocar en el centro"
+		tile.tooltip_text=entry.role+" · "+entry.get("license","")+("\nArrastra o pulsa y elige una posición" if flat else "\nArrastra al mundo o pulsa para colocar en el centro")
 		tile.pressed.connect(func():
-			if flat and stage.tool in ["Pincel","Rectángulo"]:
+			if flat:
+				if stage.tool in ["Seleccionar","Borrar"]:
+					stage.set_tool("Seleccionar")
+					stage.pending=k
 				stage.brush=k
 				stage.queue_redraw()
-				message("Pincel · "+entry.label)
+				message("Coloca "+entry.label+" · clic derecho para cancelar")
 			else: place(k,stage.focus))
 		palette.add_child(tile)
 		if flat:
@@ -291,6 +306,8 @@ func switch_level(i):
 	if game: return
 	idx=i
 	if flat:
+		stage.set_tool("Seleccionar")
+		stage.manual_layer=false
 		stage.brush=""
 		stage.many=[]
 		stage.fit=true
@@ -346,15 +363,23 @@ func move_to(id,p):
 
 func place(k,p):
 	if game: return
-	p=stage.quantize(p)
 	if flat:
+		if not stage.inside(p): return message("Coloca el objeto dentro del área")
+		var i=stage.target_layer(k)
+		if not stage.writable(i): return message("Capa oculta o bloqueada")
+		p=stage.placement(k,p)
 		var copy=db.data.duplicate(true)
 		var made=F.add(copy,idx,k,p.x,p.y)
+		made.layer=area().layers[i].id
+		var reason=Model.check(copy)
+		if reason: return message(reason)
+		stage.active_layer=i
 		selected=made.id
 		stage.many=[selected]
 		commit(copy,"Objeto 2D añadido")
 		navigate("Propiedades")
 		return
+	p=stage.quantize(p)
 	var d=tools.plan(db.data,idx,{"ops":[{"tool":"objects.create","asset":k,"x":p.x,"z":p.y}]})
 	if not d: return message(tools.error)
 	selected=d.levels[idx].objects.back().id
@@ -463,7 +488,7 @@ func restore_view():
 	for value in view.values():
 		if not Model.number(value) or absf(value)>1e6: return
 	stage.focus=Vector2(view.x,view.y)
-	stage.zoom=clampf(view.zoom,.05,5) if flat else clampf(view.zoom,1,120)
+	stage.zoom=clampf(view.zoom,.001,5) if flat else clampf(view.zoom,1,120)
 	if flat: stage.fit=false
 	else:
 		stage.distance=clampf(view.get("distance",53),1,500)
