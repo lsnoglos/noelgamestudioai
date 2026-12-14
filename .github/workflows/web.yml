@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/web.yml', 'tests/web.py']
+    paths: ['.github/workflows/web.yml', 'tests/web.py', 'scripts/alpha.sh']
 permissions:
   contents: read
 jobs:
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Build and play the two projects in Chrome
+      - name: Build and play the three projects in Chrome
         run: |
           set -euo pipefail
           version=4.7.2-stable
@@ -30,9 +30,10 @@ jobs:
           unzip -qj "$RUNNER_TEMP/godot.tpz" templates/web_nothreads_release.zip templates/version.txt -d "$templates"
           python3 -m pip install --only-binary=:all: playwright==1.55.0
           "$godot" --headless --script scripts/projects.gd -- "$RUNNER_TEMP/games"
-          for title in NoelAdventure Bosque; do
+          for title in NoelAdventure Bosque NoelRacing; do
             mode=2D
             if [[ $title == Bosque ]]; then mode=3D; fi
+            if [[ $title == NoelRacing ]]; then mode=Race; fi
             "$godot" --headless --script scripts/export.gd -- Web "$RUNNER_TEMP/games" "$RUNNER_TEMP/games/$title.nls"
             mv "$RUNNER_TEMP"/games/Web-* "$RUNNER_TEMP/games/$title"
             python3 -u tests/web.py "$RUNNER_TEMP/games/$title" "$(command -v google-chrome)" "$mode"
@@ -45,3 +46,4 @@ jobs:
           path: |
             ${{ runner.temp }}/games/Bosque
             ${{ runner.temp }}/games/NoelAdventure
+            ${{ runner.temp }}/games/NoelRacing
