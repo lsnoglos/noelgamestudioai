@@ -12,6 +12,8 @@ func _init():
 			return
 		print(name," | ",db.data.mode," | ",db.data.assets.size()," recursos | ",FileAccess.get_sha256(target))
 	var race=preload("res://editor/racing.gd").create()
+	# Keep the public demo save namespace across releases. New projects keep their own ID.
+	race.racing.save_id="0e88e098e0c4d3a4"
 	db.adopt(race)
 	var path=out.path_join("NoelRacing.nls")
 	if not db.save(path) or not db.open(path):

@@ -2,12 +2,14 @@ extends RefCounted
 ## One-dimensional route distance and lateral road coordinates, in SI units.
 const V=preload("res://runtime/validate.gd")
 const BIOMES=["Ciudad","Campo","Costa","Volcanes"]
-const PARTS=["Velocidad","Aceleración","Frenado","Manejo","Motor","Recarga","Color","Pintura","Quitar óxido","Alerón"]
+const PARTS=["Velocidad","Turbo","Frenado","Manejo","Motor","Recarga","Color","Pintura","Quitar óxido","Alerón"]
 const CAPS=[12,10,10,10,10,8,7,1,1,1]
 const COLORS=["#4aafaf","#fa5739","#42c4fe","#efb426","#b097f9","#eae8db","#303c52","#8acf70"]
 const SETTINGS={"top":[45,260],"acceleration":[3,20],"braking":[8,50],"steer":[4,14],"engine":[.6,2]}
 const COSTS=[1.0,.8,.6,.9,1.3,1.1,.35,2.0,3.5,2.8]
 const C=preload("res://runtime/capsules.gd")
+const Journey=preload("res://runtime/journey.gd")
+var service=Journey.new()
 var cost_factor=1.0
 var config
 var course
@@ -74,14 +76,16 @@ func setup(d,save_path):
 		if not V.finite(data.parts[i],0,CAPS[i]) or int(data.parts[i])!=data.parts[i]: return
 	for k in wallet: wallet[k]=data[k]
 	var recent=data.get("checkpoint")
-	if ranges(recent,{"distance":[0,50000],"lives":[1,100000],"lane":[-5.25,5.25],"charge":[0,1],"jumps":[0,3],"elapsed":[0,1e7]}): checkpoint=recent
+	if ranges(recent,{"distance":[0,50000],"lives":[1,100000],"lane":[-1000,1000],"charge":[0,1],"jumps":[0,3],"elapsed":[0,1e7]}): checkpoint=recent
 	var options=data.get("controls")
 	if ranges(options,{"sensitivity":[.2,4],"dead":[0,.5],"zero":[-2,2]}) and options.get("auto") is bool and options.get("tilt") is bool:
 		for k in prefs: prefs[k]=options[k]
 
 func save():
 	if not path: return
+	# The ten slots are stable. Alpha 6 acceleration levels already occupy slot 1.
 	var data=wallet.duplicate(true)
+	data.power_version=2
 	data.controls=prefs
 	data.checkpoint=checkpoint
 	var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
@@ -92,30 +96,39 @@ func save():
 
 func suspend():
 	if finished or lives<=0: checkpoint={}
-	else: checkpoint={"distance":distance,"lane":lane,"lives":lives,"charge":charge,"jumps":jumps,"elapsed":elapsed}
+	else:
+		checkpoint={"distance":distance,"lane":lane,"lives":lives,"charge":charge,"jumps":jumps,"elapsed":elapsed,"speed":speed,"jump_y":jump_y,"vertical":vertical}
+		checkpoint.merge(service.snapshot())
 	save()
 
 func resume(a,index):
 	var recent=checkpoint
-	start(a,index)
+	start(a,index,0,false)
 	if recent and recent.distance<a.course.length:
 		distance=recent.distance
 		elapsed=recent.elapsed
-		lane=recent.lane
+		service.restore(recent)
+		lane=clampf(recent.lane,-5.25,service.limit(distance))
+		if service.active>=0 and (absf(distance-service.stops[service.active].at)>Journey.HALF_BAY or lane<=service.side): service.active=-1
+		if V.finite(recent.get("speed"),0,150): speed=recent.speed
+		if V.finite(recent.get("jump_y"),0,6) and V.finite(recent.get("vertical"),-15,15):
+			jump_y=recent.jump_y
+			vertical=recent.vertical
 		lives=int(recent.lives)
 		charge=recent.charge
 		jumps=int(recent.jumps)
 		immune=1.8
-		suspend()
+	suspend()
 
 func bind_area(a):
+	service.bind(a)
 	car=player(a).duplicate(true)
 	car.components.steer*=C.read(a,"drive",1)
 	course=a.course.duplicate()
 	course.traffic=clampf(course.traffic*C.read(a,"traffic",1),.25,3)
 	cost_factor=C.read(a,"garage",1)
 
-func start(a,index,seed_value=0):
+func start(a,index,seed_value=0,persist=true):
 	checkpoint={}
 	bind_area(a)
 	wallet.track=index
@@ -136,7 +149,7 @@ func start(a,index,seed_value=0):
 	actors=[]
 	events=[]
 	cooldown=.45
-	save()
+	if persist: save()
 
 func price(i):
 	return maxi(1,roundi(config.price*cost_factor*COSTS[i]*pow(1.68,wallet.parts[i])))
@@ -152,7 +165,24 @@ func level():
 	return mini(35,int(wallet.round)+int(distance/750)+int(elapsed/120)+int(wallet.parts[0]/3))
 
 func max_speed():
-	return (car.components.top+8*wallet.parts[0]+3*wallet.parts[4])/3.6
+	return (car.components.top+8*wallet.parts[0])/3.6
+
+func boost():
+	if finished or not service.boost(): return false
+	events.append("turbo")
+	return true
+
+func purchase(index):
+	if not service.purchase(wallet,index): return false
+	suspend()
+	return true
+
+func leave_stop():
+	if service.active<0: return
+	service.leave()
+	turn=0
+	immune=maxf(immune,2)
+	suspend()
 
 func curve(at):
 	var phase=fmod(course.seed*.07,TAU)
@@ -163,7 +193,7 @@ func angle(at):
 	return -atan((curve(at+1)-curve(at-1))*.5)
 
 func jump():
-	if jumps<=0 or jump_y>0 or vertical!=0 or finished: return false
+	if service.active>=0 or jumps<=0 or jump_y>0 or vertical!=0 or finished: return false
 	jumps-=1
 	vertical=10.8
 	events.append("salto")
@@ -215,18 +245,38 @@ func impact(o):
 			save()
 
 func advance(dt,steering,accelerate,brake):
-	if finished: return
+	if finished or service.active>=0: return
 	elapsed+=dt
 	immune=maxf(0,immune-dt)
 	var c=car.components
 	var parts=wallet.parts
-	var accel=(c.acceleration+parts[1]*1.1)*(c.engine+parts[4]*.045)
+	var boosting=service.boost_left>0 and not brake
+	var accel=c.acceleration*(c.engine+parts[4]*.045)
+	var limit=max_speed()
+	if boosting:
+		limit+=service.extra
+		accel=accel*1.75+service.extra/service.duration
+		accelerate=true
+	if service.tick(dt,parts[1]): events.append("turbo listo")
 	var stop=c.braking+parts[2]*2.4
-	speed=move_toward(speed,max_speed() if accelerate and not brake else 0.0,dt*(stop if brake else (accel if accelerate else 3.1)))
+	var rate=stop if brake else (accel if accelerate else 3.1)
+	if speed>limit and not brake: rate=maxf(5.0,service.extra/1.65)
+	speed=move_toward(speed,limit if accelerate and not brake else 0.0,dt*rate)
 	turn=move_toward(turn,clampf(steering,-1,1),dt*(7+parts[3]))
-	lane=clampf(lane+turn*dt*(c.steer+.41*parts[3]),-5.25,5.25)
-	distance+=speed*dt
-	wallet.metres+=speed*dt
+	var travelled=minf(speed*dt,course.length-distance)
+	distance+=travelled
+	wallet.metres+=travelled
+	lane=clampf(lane+turn*dt*(c.steer+.41*parts[3]),-5.25,service.limit(distance))
+	if service.consume(travelled):
+		finished=true
+		checkpoint={}
+		events.append("agotamiento")
+		save()
+		return
+	if service.parking(dt,distance,lane,speed,jump_y==0 and vertical==0,brake):
+		events.append("estacionado")
+		suspend()
+		return
 	if not jumps:
 		charge=minf(1,charge+dt*(1+parts[5]*.15)/config.charge)
 		if charge==1:

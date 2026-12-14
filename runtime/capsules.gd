@@ -19,12 +19,55 @@ const DEFINITIONS={
 	"traffic":["Tráfico","Multiplicador sobre la densidad del circuito","Flujo ×",.25,3,1,.05,["drive"],["tráfico"],["adelantar","colisión"],"Carreras"],
 	"garage":["Taller","Coste de mejoras de esta pista","Coste ×",.25,4,1,.05,["drive"],["vehículo"],["adelantar"],"Carreras"],
 	"motion":["Movimiento","Velocidad de los protagonistas a pie","Velocidad ×",.4,2,1,.05,[],["jugador"],["inicio"],"Aventura"],
+	"boost":["Turbo","Tres impulsos antes de recargar. Las mejoras acortan la espera.","Recarga base (s)",2,90,18,.5,["drive"],["escape","audio"],["turbo","turbo listo"],"Carreras"],
+	"energy":["Energía","Consumo por distancia. A cero termina la partida.","Autonomía (%)",50,200,90,1,["drive"],["indicador"],["agotamiento","recuperación"],"Carreras"],
+	"shop":["Comercio","Seis productos con precio y recuperación editables.","Precios ×",.1,5,1,.05,["energy"],["saldo","menú"],["compra","saldo insuficiente"],"Carreras"],
+	"sequence":["Cinemática","Tiempo del descenso y entrada en la visita.","Duración (s)",2,10,4.6,.1,["drive"],["cámara","conductor"],["entrada local","regreso"],"Carreras"],
+	"stops":["Restaurantes","Bahías a la derecha. La longitud y autonomía limitan la cantidad.","Paradas",1,16,3,1,["shop","sequence"],["fachada","barra","mapa"],["estacionado","salida local"],"Carreras"],
+	"walkers":["Peatones","Civiles en aceras y cruces con aviso.","Multa ($)",0,10000,300,1,["traffic"],["civil animado"],["cruce","peatón"],"Carreras"],
+	"dust":["Partículas de suelo","Polvo o agua al despegar y aterrizar.","Intensidad",.1,2,1,.1,["drive"],["partículas"],["salto","caída"],"Carreras"],
 	"combat":["Combate","Daño de los enemigos a pie","Daño ×",.1,3,1,.1,["motion"],["enemigo"],["daño","eliminar"],"Aventura"]
 }
 
+# Extra fields travel with a specific instance, including copies and area reuse.
+const OPTIONS={
+	"boost":{"duration":["Impulso (s)",1,10,3,.1],"extra":["Aumento (km/h)",10,140,54,1]},
+	"walkers":{"crossing":["Cruces (%)",0,100,30,1]},
+	"shop":{
+		"water":["Agua · $",0,10000,10,1],"water_gain":["Agua · %",1,100,10,1],
+		"drink":["Bebida · $",0,10000,25,1],"drink_gain":["Bebida · %",1,100,20,1],
+		"sandwich":["Sándwich · $",0,10000,45,1],"sandwich_gain":["Sándwich · %",1,100,30,1],
+		"burger":["Hamburguesa · $",0,10000,75,1],"burger_gain":["Hamburguesa · %",1,100,50,1],
+		"pizza":["Pizza · $",0,10000,95,1],"pizza_gain":["Pizza · %",1,100,75,1],
+		"lunch":["Almuerzo · $",0,10000,120,1],"lunch_gain":["Almuerzo · %",1,100,100,1]}
+}
+
+static func option(a,key,k):
+	var idx=find(a,key)
+	var fallback=OPTIONS[key][k][3]
+	return fallback if idx<0 else a.capsules[idx].get("options",{}).get(k,fallback)
+
+static func allowed(key,k,v):
+	if not k is String or not k in OPTIONS.get(key,{}): return false
+	var f=OPTIONS[key][k]
+	return V.finite(v,f[1],f[2]) and (f[4]!=1 or int(v)==v)
+
+static func tune(a,key,k,v,uid=""):
+	if not allowed(key,k,v): return false
+	var idx=find(a,key) if not uid else a.get("capsules",[]).map(func(c):return c.uid).find(uid)
+	if idx<0 or a.capsules[idx].key!=key: return false
+	var c=a.capsules[idx]
+	if not c.has("options"): c.options={}
+	c.options[k]=v
+	return true
+
 static func spec(key):
 	var t=DEFINITIONS[key]
-	return {"id":key,"version":1,"name":t[0],"description":t[1],"params":{"value":{"type":"integer" if t[6]==1 else "number","name":t[2],"minimum":t[3],"maximum":t[4],"default":t[5],"step":t[6]}},"dependencies":t[7],"resources":t[8],"events":t[9],"compatibility":t[10],"requirements":["Godot 4.7",t[10]],"operations":OPS}
+	var info={"id":key,"version":1,"name":t[0],"description":t[1],"params":{"value":{"type":"integer" if t[6]==1 else "number","name":t[2],"minimum":t[3],"maximum":t[4],"default":t[5],"step":t[6]}},"dependencies":t[7],"resources":t[8],"events":t[9],"compatibility":t[10],"requirements":["Godot 4.7",t[10]],"operations":OPS}
+	for k in OPTIONS.get(key,{}):
+		var f=OPTIONS[key][k]
+		info.params[k]={"type":"integer" if f[4]==1 else "number","name":f[0],"minimum":f[1],"maximum":f[2],"default":f[3],"step":f[4]}
+	return info
 
 static func supports(d,key):
 	if not key is String or not key in DEFINITIONS or d.get("mode","3D")!="3D": return false
@@ -50,8 +93,12 @@ static func check(d,a):
 	var ids={}
 	var ready={}
 	for entry in list:
-		if not entry is Dictionary or entry.size()!=4 or not V.string_keys(entry,["key","uid"],32) or not supports(d,entry.key) or entry.get("version")!=1: return "Cápsula desconocida o incompatible"
+		if not entry is Dictionary or entry.size()!=(5 if entry.has("options") else 4) or not V.string_keys(entry,["key","uid"],32) or not supports(d,entry.key) or entry.get("version")!=1: return "Cápsula desconocida o incompatible"
 		if entry.uid.length()!=16 or not entry.uid.is_valid_hex_number(false) or entry.uid in ids or not valid(entry.key,entry.get("value")): return "Parámetros de cápsula incorrectos"
+		var extra=entry.get("options",{})
+		if not extra is Dictionary: return "Opciones de cápsula incorrectas"
+		for k in extra:
+			if not allowed(entry.key,k,extra[k]): return "Parámetro adicional fuera de rango"
 		for dep in DEFINITIONS[entry.key][7]:
 			if not dep in ready: return "Se necesita "+DEFINITIONS[dep][0]+" antes de "+DEFINITIONS[entry.key][0]
 		ids[entry.uid]=true
@@ -86,7 +133,7 @@ static func change(d,a,op,key,v=null,uid=""):
 			if not valid(key,v): return false
 			a.capsules[pos].value=v
 		"duplicate":
-			var c=a.capsules[pos].duplicate()
+			var c=a.capsules[pos].duplicate(true)
 			c.uid=Crypto.new().generate_random_bytes(8).hex_encode()
 			a.capsules.append(c)
 		"remove": a.capsules.remove_at(pos)
