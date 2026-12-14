@@ -25,6 +25,11 @@ var game=null
 var active_view
 var dock
 var palette
+var category="Todo"
+var layer_list
+var side
+var tools_bar
+var layer_panel
 var filter
 var inspector
 var level_select
@@ -126,7 +131,7 @@ func build_shell():
 	level_select.item_selected.connect(switch_level)
 	row.add_child(level_select)
 	if flat:
-		var tools_bar=UI.row(center)
+		tools_bar=UI.row(center)
 		var selection=ButtonGroup.new()
 		for tool in ["Seleccionar","Pincel","Rectángulo","Rellenar","Borrar"]:
 			var b=UI.action(tools_bar,tool,func():
@@ -154,7 +159,7 @@ func build_shell():
 	UI.action(row,"Paneles",func():
 		dock.visible=not dock.visible
 		navigation.get_parent().get_parent().visible=dock.visible
-		inspector.get_parent().get_parent().visible=dock.visible)
+		side.visible=dock.visible)
 	stage=preload("res://editor/canvas2.gd").new() if flat else Stage.new()
 	stage.studio=self
 	stage.custom_minimum_size=Vector2(370,245)
@@ -179,20 +184,56 @@ func build_shell():
 	UI.stretch(lib,true)
 	var head=UI.row(lib)
 	UI.section(head,"Biblioteca")
+	if flat:
+		UI.choice(head,["Todo","Fondos","Decoración","Terrenos","Personajes","Objetos","Locales"],category,func(v):
+			category=v
+			fill_palette(filter.text))
 	filter=LineEdit.new()
 	filter.placeholder_text="Buscar · árbol, house, enemy…"
 	filter.text_changed.connect(fill_palette)
 	head.add_child(UI.stretch(filter))
 	if flat:
 		filter.placeholder_text="Buscar · enemigo, moneda, portal…"
-		UI.action(head,"+ Personaje o PNG",characters)
+		UI.action(head,"+ PNG",characters)
+		UI.action(head,"+ Cielos",func():
+			var copy=db.data.duplicate(true)
+			copy.assets.merge(Model.read("res://assets/skies.json"))
+			commit(copy,"Cielos y vegetación disponibles")).tooltip_text="Añadir recursos a proyectos anteriores"
+		UI.action(head,"Aplicar fondo",apply_background).tooltip_text="Selecciona un fondo en la biblioteca y ajústalo al área"
 	else: UI.action(head,"+ Importar GLB",import_dialog)
 	var scroll=ScrollContainer.new()
 	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	lib.add_child(UI.stretch(scroll,true))
 	scroll.custom_minimum_size.y=91
 	palette=UI.row(scroll)
-	inspector=UI.scroll_panel(main,292)
+	if flat:
+		side=VSplitContainer.new()
+		side.custom_minimum_size.x=292
+		main.add_child(side)
+		inspector=UI.scroll_panel(side,292)
+		inspector.get_parent().get_parent().size_flags_vertical=SIZE_EXPAND_FILL
+		layer_panel=PanelContainer.new()
+		layer_panel.custom_minimum_size.y=257
+		side.add_child(layer_panel)
+		var stack=UI.column(layer_panel)
+		var modes=UI.row(stack)
+		UI.section(modes,"Capas")
+		UI.choice(modes,["Normal","Enfoque","Aislamiento"],stage.mode,func(v):
+			stage.mode=v
+			stage.queue_redraw())
+		UI.action(modes,"Auto",func():
+			stage.manual_layer=false
+			message("Destino automático según el recurso")).tooltip_text="Elegir capa automáticamente al colocar"
+		layer_list=preload("res://editor/layer_list.gd").new()
+		stack.add_child(layer_list)
+		layer_list.setup(self)
+		var actions=UI.row(stack)
+		actions.add_theme_constant_override("separation",3)
+		for item in [["+","add","Crear"],["▣","duplicate","Duplicar con objetos"],["◉","visible","Mostrar u ocultar"],["▤","locked","Bloquear o desbloquear"],["Grupo","group","Agrupar y nombrar"],["×","remove","Eliminar"]]:
+			UI.action(actions,item[0],layer_action.bind(item[1])).tooltip_text=item[2]
+	else:
+		inspector=UI.scroll_panel(main,292)
+		side=inspector.get_parent().get_parent()
 	panel=Inspector.new()
 	panel.app=self
 	panel.body=inspector
@@ -203,12 +244,41 @@ func build_shell():
 	game_stats=UI.label(status_bar,"",12,UI.DIM)
 	navigate("Propiedades")
 
+func layer_action(action):
+	if game: return
+	var l=area().layers[stage.active_layer]
+	if action=="group": return navigate("Capas")
+	if action=="remove": return confirm("¿Eliminar la capa y sus objetos?",panel.options2.change.bind(action,0))
+	panel.options2.change(action,not l.get(action,false))
+
+func apply_background():
+	if game or not stage.brush or db.data.assets[stage.brush].role!="adorno": return message("Elige un fondo o adorno de la biblioteca")
+	var copy=db.data.duplicate(true)
+	var a=copy.levels[idx]
+	var i=stage.target_layer(stage.brush)
+	if not stage.writable(i): return message("Desbloquea la capa de destino y hazla visible")
+	a.objects=a.objects.filter(func(o):return not (o.layer==a.layers[i].id and o.get("backdrop",false) and not o.locked))
+	var o=F.add(copy,idx,stage.brush,a.width*.5,a.height*.5,a.width,a.height)
+	o.layer=a.layers[i].id
+	o.backdrop=true
+	stage.pending=""
+	stage.active_layer=i
+	commit(copy,"Fondo ajustado al escenario")
+
 func fill_palette(search=""):
 	UI.clear(palette)
 	var keys=db.data.assets.keys()
 	keys.sort_custom(func(a,b): return db.data.assets[a].role<db.data.assets[b].role)
 	for k in keys:
 		var entry=db.data.assets[k]
+		if flat and category!="Todo":
+			var cat="Objetos"
+			if entry.role=="adorno": cat="Fondos" if entry.layer<2 else "Decoración"
+			if entry.role in F.V.SOLID: cat="Terrenos"
+			if entry.role in F.V.ENEMIES or entry.role=="jugador": cat="Personajes"
+			if category=="Locales":
+				if not entry.get("local",false): continue
+			elif category!=cat: continue
 		if search and not search.to_lower() in (entry.label+" "+entry.role+" "+entry.get("tags","")+" "+k).to_lower(): continue
 		var tile=Tile.new()
 		tile.resource_key=k
@@ -299,6 +369,7 @@ func navigate(k):
 func select(id):
 	selected=id
 	stage.redraw()
+	if layer_list: layer_list.refresh()
 	if page not in ["Personajes","Animaciones","Propiedades"]: navigate("Propiedades")
 	else: panel.draw()
 
@@ -336,6 +407,7 @@ func refresh(rebuild=true):
 	for a in db.data.levels: level_select.add_item(a.name)
 	level_select.select(idx)
 	if rebuild: stage.refresh()
+	if layer_list: layer_list.refresh()
 	fill_palette(filter.text)
 	layout_pad.refresh()
 	panel.draw()
@@ -550,6 +622,9 @@ func play(at=null):
 	design.hide()
 	layout_pad.hide()
 	active_view.show()
+	if flat:
+		layer_panel.hide()
+		tools_bar.hide()
 	dock.hide()
 	level_select.disabled=true
 	for b in project_buttons+[play_button]: b.disabled=true
@@ -576,6 +651,9 @@ func stop():
 	active_view.remove_child(view)
 	view.queue_free()
 	active_view.hide()
+	if flat:
+		layer_panel.show()
+		tools_bar.show()
 	stage.show()
 	dock.show()
 	level_select.disabled=false

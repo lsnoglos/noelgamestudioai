@@ -26,3 +26,10 @@ func summarize():
 	else: lines.append("VRAM dedicada · %.1f GiB"%(info.dedicated/1073741824.0))
 	lines.append("CUDA · "+("%d.%d"%[int(info.cuda/1000),int(info.cuda/10)%100] if info.cuda else "sin detectar"))
 	return "\n".join(lines)
+
+static func recommended(info):
+	var free=info.get("nv_free",0)/1073741824.0
+	if free>=7: return 99
+	if free>=4: return 18
+	if free>=2.5: return 8
+	return 0

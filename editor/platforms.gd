@@ -21,6 +21,7 @@ static func create(title,w=4096,h=720,grid=32):
 	d.genre="Plataformas"
 	d.goal="Llega a la salida"
 	d.assets=M.read("res://assets/catalog2.json")
+	d.assets.merge(M.read("res://assets/skies.json"))
 	d.levels=[area("Área 1",w,h,grid)]
 	d.rules=[M.rule("eliminar","puntos",100),M.rule("recoger","puntos",10),M.rule("salud","curar",25)]
 	d.progression={"growth":.23,"cap":6}

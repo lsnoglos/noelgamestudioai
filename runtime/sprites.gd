@@ -42,6 +42,7 @@ func icon(e):
 	return part
 
 static func coord(l,o,scroll,seconds):
+	if o.get("backdrop",false): return Vector2(o.x,o.y)
 	var pos=Vector2(o.x,o.y)+scroll*(1.0-l.parallax)+Vector2(l.speed*seconds,0)
 	if l.repeat>0: pos.x=fposmod(pos.x-scroll.x+o.w,l.repeat)+scroll.x-o.w
 	return pos

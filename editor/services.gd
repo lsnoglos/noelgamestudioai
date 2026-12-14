@@ -50,6 +50,7 @@ func _ready():
 	selected_model=config.get_value("ai","choice",selected_model)
 	if not models.has(selected_model): selected_model=models.keys()[0]
 	provider_enabled=config.get_value("resources","online",true)
+	if not config.has_section_key("ai","options"): ai.config.gpu=hardware.recommended(hardware.sample())
 	ai.config.merge(config.get_value("ai","options",{}),true)
 	ai.executable=base.path_join("llama/llama-server.exe")
 	python=base.path_join("lab/venv/Scripts/python.exe")

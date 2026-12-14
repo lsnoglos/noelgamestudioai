@@ -100,8 +100,9 @@ static func check(d:Dictionary, playable=false) -> String:
 			if abs(o.x)>a.width/2.0 or abs(o.z)>a.depth/2.0 or o.scale<0.05 or o.scale>50 or abs(o.y)>500: return o.label+" fuera de límites"
 			for v in o.components.values():
 				if not number(v) or v<0 or v>100000: return "Parámetro inválido"
+			if not o.get("kind","") in ["","Jugador","Enemigo","Jefe","Aliado","NPC","Animal"]: return "Clase de personaje incorrecta"
 			if o.role=="jugador" and not o.get("hidden",false): players+=1
-		if playable and players!=1: return "Se necesita un jugador visible en "+a.name
+		if playable and players!=1: return "Área «%s» · %d jugadores, %d visibles. Deja uno visible. Revisa Personajes y la visibilidad."%[a.name,a.objects.filter(func(it):return it.role=="jugador").size(),players]
 	return ""
 
 static func number(n) -> bool:

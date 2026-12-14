@@ -30,6 +30,7 @@ static func check(d,playable):
 		var layers={}
 		for l in a.layers:
 			if not l is Dictionary or not V.string_keys(l,["name","id"]) or layers.has(l.id) or not l.get("visible") is bool or not l.get("locked") is bool or not V.finite(l.get("opacity"),0,1) or not V.finite(l.get("parallax"),0,2) or not V.finite(l.get("speed"),-500,500) or not V.finite(l.get("repeat"),0,100000): return "Capa incorrecta"
+			if not l.get("group","") is String: return "Grupo de capas inválido"
 			layers[l.id]=l
 		var players=0
 		for o in a.objects:
@@ -38,10 +39,11 @@ static func check(d,playable):
 			if not o.get("hidden") is bool or not o.get("locked") is bool or not o.get("components") is Dictionary or not o.tint.is_valid_html_color(): return "Propiedades incorrectas"
 			if not V.finite(o.get("x"),0,a.width) or not V.finite(o.get("y"),0,a.height) or not V.finite(o.get("angle"),-360,360): return "Posición fuera del área"
 			for key in ["w","h"]:
-				if not V.finite(o.get(key),1,8192): return "Dimensiones fuera de límites"
+				if not V.finite(o.get(key),1,100000 if o.role=="adorno" else 8192): return "Dimensiones fuera de límites"
 			if o.role!="adorno" and (layers[o.layer].parallax!=1 or layers[o.layer].speed!=0 or layers[o.layer].repeat!=0): return "El parallax y el desplazamiento requieren una capa decorativa"
 			for value in o.components.values():
 				if not V.finite(value,0,100000): return "Componente inválido"
+			if not o.get("kind","") in ["","Jugador","Enemigo","Jefe","Aliado","NPC","Animal"]: return "Clase de personaje incorrecta"
 			if o.role=="jugador" and not o.hidden and layers[o.layer].visible: players+=1
-		if playable and players!=1: return "Se necesita un jugador visible en "+a.name
+		if playable and players!=1: return "Área «%s» · %d jugadores, %d visibles. Deja uno visible. Revisa Personajes y la visibilidad."%[a.name,a.objects.filter(func(it):return it.role=="jugador").size(),players]
 	return ""

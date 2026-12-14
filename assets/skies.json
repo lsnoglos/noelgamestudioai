@@ -1,0 +1,170 @@
+{
+  "dawn": {
+    "author": "Noel Game Studio AI",
+    "file": "skies.png",
+    "fps": 1,
+    "frames": [
+      [
+        256,
+        0,
+        256,
+        144
+      ]
+    ],
+    "h": 720,
+    "label": "Cielo · Amanecer",
+    "layer": 0,
+    "license": "CC0-1.0",
+    "role": "adorno",
+    "sha256": "99fbf9a4fd17e1179d4507ee54c1e8b47e76f4b01298c4237bb0e54cc09986d4",
+    "tags": "fondo cielo Amanecer",
+    "w": 1280
+  },
+  "day": {
+    "author": "Noel Game Studio AI",
+    "file": "skies.png",
+    "fps": 1,
+    "frames": [
+      [
+        0,
+        0,
+        256,
+        144
+      ]
+    ],
+    "h": 720,
+    "label": "Cielo · Día",
+    "layer": 0,
+    "license": "CC0-1.0",
+    "role": "adorno",
+    "sha256": "99fbf9a4fd17e1179d4507ee54c1e8b47e76f4b01298c4237bb0e54cc09986d4",
+    "tags": "fondo cielo Día",
+    "w": 1280
+  },
+  "night": {
+    "author": "Noel Game Studio AI",
+    "file": "skies.png",
+    "fps": 1,
+    "frames": [
+      [
+        256,
+        144,
+        256,
+        144
+      ]
+    ],
+    "h": 720,
+    "label": "Cielo · Noche",
+    "layer": 0,
+    "license": "CC0-1.0",
+    "role": "adorno",
+    "sha256": "99fbf9a4fd17e1179d4507ee54c1e8b47e76f4b01298c4237bb0e54cc09986d4",
+    "tags": "fondo cielo Noche",
+    "w": 1280
+  },
+  "pine": {
+    "author": "Noel Game Studio AI",
+    "file": "skies.png",
+    "fps": 1,
+    "frames": [
+      [
+        96,
+        288,
+        96,
+        64
+      ]
+    ],
+    "h": 128,
+    "label": "Pino",
+    "layer": 4,
+    "license": "CC0-1.0",
+    "role": "adorno",
+    "sha256": "99fbf9a4fd17e1179d4507ee54c1e8b47e76f4b01298c4237bb0e54cc09986d4",
+    "tags": "vegetación montaña",
+    "w": 192
+  },
+  "snow": {
+    "author": "Noel Game Studio AI",
+    "file": "skies.png",
+    "fps": 1,
+    "frames": [
+      [
+        288,
+        288,
+        96,
+        64
+      ]
+    ],
+    "h": 320,
+    "label": "Nevado",
+    "layer": 1,
+    "license": "CC0-1.0",
+    "role": "adorno",
+    "sha256": "99fbf9a4fd17e1179d4507ee54c1e8b47e76f4b01298c4237bb0e54cc09986d4",
+    "tags": "vegetación montaña",
+    "w": 480
+  },
+  "sunset": {
+    "author": "Noel Game Studio AI",
+    "file": "skies.png",
+    "fps": 1,
+    "frames": [
+      [
+        0,
+        144,
+        256,
+        144
+      ]
+    ],
+    "h": 720,
+    "label": "Cielo · Atardecer",
+    "layer": 0,
+    "license": "CC0-1.0",
+    "role": "adorno",
+    "sha256": "99fbf9a4fd17e1179d4507ee54c1e8b47e76f4b01298c4237bb0e54cc09986d4",
+    "tags": "fondo cielo Atardecer",
+    "w": 1280
+  },
+  "tree": {
+    "author": "Noel Game Studio AI",
+    "file": "skies.png",
+    "fps": 1,
+    "frames": [
+      [
+        0,
+        288,
+        96,
+        64
+      ]
+    ],
+    "h": 128,
+    "label": "Árbol",
+    "layer": 4,
+    "license": "CC0-1.0",
+    "role": "adorno",
+    "sha256": "99fbf9a4fd17e1179d4507ee54c1e8b47e76f4b01298c4237bb0e54cc09986d4",
+    "tags": "vegetación montaña",
+    "w": 192
+  },
+  "volcano": {
+    "author": "Noel Game Studio AI",
+    "file": "skies.png",
+    "fps": 1,
+    "frames": [
+      [
+        192,
+        288,
+        96,
+        64
+      ]
+    ],
+    "h": 320,
+    "label": "Volcán",
+    "layer": 1,
+    "license": "CC0-1.0",
+    "role": "adorno",
+    "sha256": "99fbf9a4fd17e1179d4507ee54c1e8b47e76f4b01298c4237bb0e54cc09986d4",
+    "tags": "vegetación montaña",
+    "w": 480
+  }
+}

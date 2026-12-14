@@ -46,4 +46,35 @@ func run():
 	c.paint_at(Vector2(300,400))
 	c.finish_stroke()
 	verify(app.area().objects.filter(func(t):return t.asset=="stone").size()==10,"Relleno limitado a vecinos iguales")
+	app.navigate("Capas")
+	c.active_layer=0
+	var options=app.panel.options2
+	options.change("opacity",.23)
+	var before=app.db.data.duplicate(true)
+	for mode in ["Enfoque","Aislamiento","Normal"]:
+		c.mode=mode
+		c.queue_redraw()
+		await process_frame
+	verify(before==app.db.data and app.area().layers[0].opacity==.23,"Modos de capa no destructivos")
+	options.change("duplicate",0)
+	verify(app.area().layers.size()==14 and c.art.groups[app.area().layers[1].id].size()==1,"Duplicar capa con instancias propias")
+	var id=app.area().layers[1].id
+	options.change("move",3)
+	options.change("group","Paisaje")
+	options.change("group_locked",true)
+	verify(app.area().layers[4].id==id and not c.writable(4),"Orden y bloqueo de grupo")
+	options.change("group_locked",false)
+	options.change("remove",0)
+	verify(app.area().layers.size()==13 and not c.art.groups.has(id),"Eliminar capa e instancias")
+	c.manual_layer=false
+	c.brush="night"
+	app.apply_background()
+	verify(app.area().objects.back().w==12000 and app.area().objects.back().h==880,"Ajustar fondo en área extensa")
+	c._drop_data(c.screen(Vector2(400,300)),"frog")
+	var roster=preload("res://editor/roster.gd")
+	roster.edit(app,"Jefe",false)
+	verify(app.obj().role=="jefe" and app.obj().components.hp==260,"Rol de jefe individual")
+	roster.edit(app,"Animal",true)
+	verify(app.area().objects.filter(func(it):return it.get("kind")=="Animal").size()==2,"Aplicar plantilla a todos")
+	verify("0 jugadores" in F.M.check(app.db.data,true),"Diagnóstico de jugadores")
 	quit(1 if errors else 0)

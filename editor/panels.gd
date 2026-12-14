@@ -67,6 +67,9 @@ func draw():
 		text("Partida en curso")
 		button("Detener para editar",app.stop)
 		return
+	if app.page=="Personajes":
+		var active=preload("res://editor/roster.gd").draw(self)
+		if not active and not app.flat: return
 	if app.flat and app.page in ["Mundos","Capas","Propiedades","Personajes"]:
 		options2.draw(self)
 		return
@@ -372,7 +375,7 @@ func export_page():
 		UI.field(body,s.package,func(v):s.package=v)
 		text("Firma de depuración local. Instala las herramientas en Configuración.")
 	if s.platform=="Web": text("HTML y WebAssembly · requiere alojamiento HTTP y WebGL 2")
-	number("Ancho","graphics","width",d.graphics.width,800,3840,1)
+	number("Ancho","graphics","width",d.graphics.width,320,3840,1)
 	number("Alto","graphics","height",d.graphics.height,480,2160,1)
 	number("FPS","graphics","fps",d.graphics.fps,20,240,1)
 	if not app.flat: number("Distancia","graphics","distance",d.graphics.distance,25,500,1)
@@ -390,7 +393,20 @@ func settings_page():
 	var dir=DirAccess.open("user://")
 	text("RAM disponible %.1f GB\nDisco libre %.1f GB"%[mem.get("available",0)/1e9,dir.get_space_left()/1e9])
 	section("Procesamiento")
-	text("llama.cpp · CPU con 0 capas. Para uso híbrido aumenta las capas Vulkan. Se libera el modelo tras cada plan.")
+	text("0 capas usa la CPU. Híbrido reparte el modelo. GPU intenta cargar todas las capas con Vulkan. Reduce las capas si falta memoria.")
+	var available=["CPU","Híbrido","GPU"]
+	UI.choice(body,available,"CPU" if s.ai.config.gpu==0 else ("GPU" if s.ai.config.gpu>=99 else "Híbrido"),func(v):
+		s.ai.config.gpu=[0,18,99][available.find(v)]
+		s.settings()
+		draw())
+	button("Detectar configuración",func():
+		s.ai.config.gpu=s.hardware.recommended(s.hardware.sample())
+		s.ai.config.threads=clampi(OS.get_processor_count()-2,1,8)
+		s.settings()
+		draw())
+	text("Hilos limita el trabajo de CPU. Contexto es la memoria de la petición. Tokens limita la respuesta. Temperatura baja reduce variaciones. Razonar consume más tokens.")
+	text("Predeterminado · "+(s.model_path.get_file() if s.model_path else "ningún GGUF local"))
+	button("Elegir modelo predeterminado",app.navigate.bind("Asistente IA"))
 	for key in ["threads","gpu","context","tokens","temperature"]:
 		var ranges={"threads":["Hilos",1,64,1],"gpu":["Capas GPU",0,100,1],"context":["Contexto",1024,32768,512],"tokens":["Tokens",64,4096,32],"temperature":["Temperatura",0,1.8,.05]}[key]
 		UI.number(body,ranges[0],s.ai.config[key],ranges[1],ranges[2],ranges[3],func(v):

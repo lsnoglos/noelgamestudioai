@@ -54,35 +54,66 @@ func append(theme):
 	if app.db.data.levels.size()>i: app.switch_level(i)
 
 func change(key,value):
-	var copy=d.duplicate(true)
-	var list=copy.levels[app.idx].layers
-	if key=="move":
-		var dest=clampi(stage.active_layer+value,0,list.size()-1)
-		list.insert(dest,list.pop_at(stage.active_layer))
-		stage.active_layer=dest
-	elif key=="add":
-		stage.active_layer=list.size()
-		list.append(F.layer("Capa "+str(list.size()+1)))
-	else: list[stage.active_layer][key]=value
+	var copy=app.db.data.duplicate(true)
+	var area=copy.levels[app.idx]
+	var list=area.layers
+	var i=stage.active_layer
+	var current=list[i]
+	var target=i
+	match key:
+		"move":
+			target=clampi(i+value,0,list.size()-1)
+			list.insert(target,list.pop_at(i))
+		"add","duplicate":
+			target=i+1
+			var layer=F.layer("Capa "+str(list.size()+1))
+			if key=="duplicate":
+				layer=current.duplicate(true)
+				layer.id=F.M.uid()
+				layer.name+=" · copia"
+				layer.erase("slot")
+				var groups={}
+				for item in area.objects.duplicate():
+					if item.layer!=current.id: continue
+					var next=item.duplicate(true)
+					next.id=F.M.uid()
+					next.layer=layer.id
+					if next.get("group",""): next.group=groups.get_or_add(next.group,F.M.uid())
+					area.objects.append(next)
+			list.insert(target,layer)
+		"remove":
+			if list.size()==1 or current.locked: return app.message("Conserva una capa y desbloquéala antes de eliminar")
+			area.objects=area.objects.filter(func(item):return item.layer!=current.id)
+			list.remove_at(i)
+			target=mini(i,list.size()-1)
+		"group_visible","group_locked":
+			if not current.get("group",""): return
+			for layer in list:
+				if layer.get("group","")==current.group: layer[key.trim_prefix("group_")]=value
+		_: current[key]=value
+	var reason=F.M.check(copy)
+	if reason: return app.message(reason)
+	stage.active_layer=target
+	stage.manual_layer=true
 	app.commit(copy,"Capa actualizada")
 
 func layers():
-	p.text("De fondo a primer plano")
-	var labels=[]
-	for i in a.layers.size(): labels.append("%02d   %s"%[i+1,a.layers[i].name])
-	UI.choice(body,labels,labels[stage.active_layer],func(v):
-		stage.active_layer=labels.find(v)
-		p.draw())
 	var l=a.layers[stage.active_layer]
 	UI.field(body,l.name,func(v):change("name",v))
 	var h=UI.row(body)
-	UI.action(h,"Atrás",change.bind("move",-1))
-	UI.action(h,"Adelante",change.bind("move",1))
+	UI.action(h,"↓ Atrás",change.bind("move",-1))
+	UI.action(h,"↑ Adelante",change.bind("move",1))
 	UI.action(h,"+ Capa",change.bind("add",0),true)
-	UI.check(body,"Visible",l.visible,func(v):change("visible",v))
-	UI.check(body,"Bloquear",l.locked,func(v):change("locked",v))
+	var flags=UI.row(body)
+	UI.check(flags,"Visible",l.visible,func(v):change("visible",v))
+	UI.check(flags,"Bloquear",l.locked,func(v):change("locked",v))
 	for t in [["Opacidad","opacity",0,1,.05],["Parallax","parallax",0,2,.05],["Velocidad","speed",-500,500,1],["Repetición","repeat",0,100000,32]]:
 		UI.number(body,t[0],l[t[1]],t[2],t[3],t[4],func(v):change(t[1],v))
+	p.text("Grupo · escribe el mismo nombre en varias capas. Vacía para separar.")
+	UI.field(body,l.get("group",""),func(v):change("group",v.strip_edges().left(40)))
+	if l.get("group",""):
+		UI.check(body,"Mostrar grupo",l.visible,func(v):change("group_visible",v))
+		UI.check(body,"Bloquear grupo",l.locked,func(v):change("group_locked",v))
 	p.section("Instancias")
 	for obj in stage.art.groups[l.id]:
 		p.button(obj.label+"   ·   "+str(int(obj.x)),func():
@@ -100,6 +131,7 @@ func properties():
 			var entry=UI.choice(body,paths,paths[0],func(_s):pass)
 			p.button("Incorporar a este proyecto",func():
 				if not Shelf.include(app,paths[entry.selected]): app.message("No se pudo importar la plantilla"))
+		if not o or not preload("res://editor/roster.gd").kind(o): return
 	if stage.many.size()>1:
 		var h=UI.row(body)
 		UI.action(h,"Agrupar",stage.group_selection.bind(true))
