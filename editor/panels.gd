@@ -82,6 +82,7 @@ func draw():
 	if app.page=="Personajes":
 		var active=preload("res://editor/roster.gd").draw(self)
 		if not active and not app.flat: return
+	if app.page=="Mundos" and not story.areas(self): return
 	if app.flat and app.page in ["Mundos","Capas","Propiedades","Personajes"]:
 		options2.draw(self)
 		return
@@ -208,7 +209,6 @@ func world_options():
 		app.stage.names=v
 		app.stage.redraw())
 	UI.check(body,"Ajustar a 0,5 m",app.stage.snap,func(v):app.stage.snap=v)
-	story.areas(self)
 
 func new_area():
 	var copy=d.duplicate(true)
