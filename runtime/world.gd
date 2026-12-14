@@ -72,9 +72,7 @@ func spawn(d,obj,root,playing):
 	body.add_child(model)
 	if actor and obj.components.has("height"): model.scale*=height/1.75
 	if actor and entry.get("author")=="Kay Lousberg": model.rotation.y=PI
-	if obj.tint:
-		for mi in model.find_children("*","MeshInstance3D",true,false):
-			mi.material_override=Terrain.material(Color(obj.tint))
+	if obj.tint: Library.tint(model,Color(obj.tint))
 	for mi in model.find_children("*","MeshInstance3D",true,false):
 		mi.visibility_range_end=d.graphics.distance
 	nodes[obj.id]=body

@@ -1,4 +1,5 @@
 extends RefCounted
+const Capsules=preload("res://runtime/capsules.gd")
 const Model=preload("res://runtime/model.gd")
 const Racing=preload("res://editor/racing.gd")
 const RacePlan=preload("res://ai/racing.gd")
@@ -10,6 +11,9 @@ var error=""
 func _init():
 	var num={"type":"number"}
 	var txt={"type":"string","maxLength":180}
+	register("capsule.set","Instala o ajusta una cápsula y sus dependencias",{"key":{"enum":Capsules.DEFINITIONS.keys()},"value":num},capsule)
+	register("capsule.copy","Duplica la cápsula activa",{"key":{"enum":Capsules.DEFINITIONS.keys()}},capsule)
+	register("capsule.remove","Quita la última instancia de una cápsula",{"key":{"enum":Capsules.DEFINITIONS.keys()}},capsule,true)
 	register("objects.create","Añade un recurso del catálogo en metros",{"asset":txt,"x":num,"z":num},create)
 	register("objects.move","Mueve el ID indicado",{"id":txt,"x":num,"z":num},move)
 	register("objects.rotate","Giro en grados",{"id":txt,"angle":num},edit)
@@ -29,6 +33,9 @@ func _init():
 	register("race.traffic","Densidad de tráfico de 0.25 a 3",{"value":num},road_edit)
 	register("race.trees","Planta entre 1 y 30 árboles del catálogo",{"asset":txt,"count":{"type":"integer","minimum":1,"maximum":30}},road_edit)
 	register("race.workshop","Habilita mejoras con dinero y fija precio base de velocidad",{"price":{"type":"integer","minimum":1,"maximum":10000}},road_edit)
+
+func capsule(d,a,p,_o):
+	return Capsules.change(d,a,{"capsule.set":"install","capsule.copy":"duplicate","capsule.remove":"remove"}[p.tool],p.key,p.get("value"))
 
 func road_edit(d,a,p,_o):
 	if not d.has("racing"): return false

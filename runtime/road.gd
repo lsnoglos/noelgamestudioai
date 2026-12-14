@@ -97,8 +97,7 @@ func build(doc,path,index,state):
 		for copy in range(ceili(220.0/area.depth)):
 			var node=model(item.asset)
 			node.scale=Vector3.ONE*item.scale
-			if item.tint:
-				for piece in node.find_children("*","MeshInstance3D",true,false): piece.material_override=Terrain.material(Color(item.tint))
+			if item.tint: Library.tint(node,Color(item.tint))
 			props.append([node,item,copy])
 	hero=model(drive.car.asset)
 	hero.scale=Vector3.ONE*drive.car.scale
@@ -258,7 +257,7 @@ func frame(dt,mode):
 		cam.position=pos+Vector3(sin(orbit)*r,3.1,cos(orbit)*r)
 		cam.look_at(pos+Vector3(0,-2.97 if mode=="garage" else -.78,0))
 	else:
-		cam.fov=79+drive.speed*.1
+		cam.fov=preload("res://runtime/capsules.gd").read(area,"camera",79)+drive.speed*.1
 		var back=point(drive.lane*.78,5.9,s-10.7)
 		shake=maxf(0,shake-dt)
 		cam.position=back+Vector3(sin(time*89),cos(time*63),0)*shake*.36

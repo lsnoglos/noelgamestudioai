@@ -111,6 +111,7 @@ func build_shell():
 	navigation.add_theme_constant_override("separation",3)
 	UI.section(navigation,"   Espacio de trabajo")
 	var nav=NAV.duplicate()
+	if not flat: nav.insert(2,"Cápsulas")
 	if flat:
 		for k in ["Animaciones","Recursos 3D","Laboratorio 3D"]: nav.erase(k)
 		nav.insert(2,"Capas")

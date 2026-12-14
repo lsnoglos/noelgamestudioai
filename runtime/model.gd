@@ -91,6 +91,8 @@ static func check(d:Dictionary, playable=false) -> String:
 		for k in ["width","depth","river_z","river_width","road_x","road_width","sun"]:
 			if not number(a.get(k)): return "Dimensión inválida"
 		if min(a.width,a.depth)<10 or max(a.width,a.depth)>2000: return "Mapa de 10 a 2000 metros"
+		invalid=preload("res://runtime/capsules.gd").check(d,a)
+		if invalid: return invalid
 		invalid=Validate.check_area(a)
 		if invalid: return invalid
 		var players=0

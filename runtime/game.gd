@@ -100,6 +100,7 @@ func load_area(number):
 	world.bank=bank
 	add_child(world)
 	world.build(data,index,root,true)
+	camera.fov=preload("res://runtime/capsules.gd").read(data.levels[index],"camera",62)
 	enemies.clear()
 	items.clear()
 	collected.clear()
@@ -255,7 +256,7 @@ func chase(foe,dt):
 		if foe.next<=0:
 			foe.next=cfg.interval*difficulty.cooldown
 			Library.animate(body,foe.obj,"attack",false)
-			damage(cfg.damage*difficulty.damage)
+			damage(cfg.damage*difficulty.damage*preload("res://runtime/capsules.gd").read(world.area,"combat",1))
 	else:
 		var dest=hero.position if can_see else foe.start+Vector3.RIGHT*sin(elapsed*.65)*cfg.patrol
 		foe.state="persecución" if can_see else "patrulla"
@@ -336,7 +337,7 @@ func _physics_process(dt):
 		audio.play("salto")
 	jumping=false
 	var sprint=pad.held.get("sprint",false)
-	var step=Vector3(move.x,0,move.y).rotated(Vector3.UP,yaw)*(cfg.run if sprint else cfg.speed)
+	var step=Vector3(move.x,0,move.y).rotated(Vector3.UP,yaw)*(cfg.run if sprint else cfg.speed)*preload("res://runtime/capsules.gd").read(world.area,"motion",1)
 	walk(hero,step,dt)
 	if hero.position.y<-.48: damage(15)
 	if pad.held.get("fire",false): fire()

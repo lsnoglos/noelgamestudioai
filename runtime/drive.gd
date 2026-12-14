@@ -7,6 +7,8 @@ const CAPS=[12,10,10,10,10,8,7,1,1,1]
 const COLORS=["#4aafaf","#fa5739","#42c4fe","#efb426","#b097f9","#eae8db","#303c52","#8acf70"]
 const SETTINGS={"top":[45,260],"acceleration":[3,20],"braking":[8,50],"steer":[4,14],"engine":[.6,2]}
 const COSTS=[1.0,.8,.6,.9,1.3,1.1,.35,2.0,3.5,2.8]
+const C=preload("res://runtime/capsules.gd")
+var cost_factor=1.0
 var config
 var course
 var car
@@ -106,10 +108,16 @@ func resume(a,index):
 		immune=1.8
 		suspend()
 
+func bind_area(a):
+	car=player(a).duplicate(true)
+	car.components.steer*=C.read(a,"drive",1)
+	course=a.course.duplicate()
+	course.traffic=clampf(course.traffic*C.read(a,"traffic",1),.25,3)
+	cost_factor=C.read(a,"garage",1)
+
 func start(a,index,seed_value=0):
 	checkpoint={}
-	car=player(a)
-	course=a.course
+	bind_area(a)
 	wallet.track=index
 	wallet.runs+=1
 	rng.seed=int(seed_value) if seed_value else int(course.seed)+int(wallet.runs)*1237
@@ -131,7 +139,7 @@ func start(a,index,seed_value=0):
 	save()
 
 func price(i):
-	return maxi(1,roundi(config.price*COSTS[i]*pow(1.68,wallet.parts[i])))
+	return maxi(1,roundi(config.price*cost_factor*COSTS[i]*pow(1.68,wallet.parts[i])))
 
 func buy(i):
 	if not config.workshop or i<0 or i>=CAPS.size() or wallet.parts[i]>=CAPS[i] or wallet.money<price(i): return false

@@ -4,7 +4,7 @@ const F=preload("res://editor/platforms.gd")
 func _init():
 	super()
 	for k in tools.keys():
-		if k.begins_with("race."): tools.erase(k)
+		if k.begins_with("race.") or k.begins_with("capsule."): tools.erase(k)
 	for key in ["characters.auto_setup","objects.create","objects.move","objects.resize","world.resize","world.create_road","world.create_river"]: tools.erase(key)
 	var num={"type":"number"}
 	var txt={"type":"string"}

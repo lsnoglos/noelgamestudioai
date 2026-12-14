@@ -61,8 +61,7 @@ func load_area(number):
 		road.queue_free()
 	index=number
 	var a=data.levels[index]
-	drive.car=Drive.player(a)
-	drive.course=a.course
+	drive.bind_area(a)
 	drive.distance=0
 	drive.vertical=0
 	drive.jump_y=0

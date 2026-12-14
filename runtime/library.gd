@@ -87,3 +87,14 @@ static func animate(actor:Node,obj:Dictionary,state:String,loop=true):
 	anim.get_animation(key).loop_mode=Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 	anim.play(key,.12)
 	anim.advance(0)
+
+## Preserve each original surface, texture, shader and alpha. Override this instance only.
+static func tint(node:Node3D,color:Color):
+	for mi in node.find_children("*","MeshInstance3D",true,false):
+		if not mi.mesh: continue
+		for i in mi.mesh.get_surface_count():
+			var original=mi.mesh.surface_get_material(i)
+			if original and not original is BaseMaterial3D: continue
+			var mat=original.duplicate() if original else StandardMaterial3D.new()
+			mat.albedo_color=mat.albedo_color*color
+			mi.set_surface_override_material(i,mat)
