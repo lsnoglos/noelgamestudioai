@@ -1,0 +1,49 @@
+{
+  "model": "Qwen3-8B-Q4_K_M",
+  "runtime": "llama.cpp b13171 CPU",
+  "context": 4096,
+  "temperature": 0,
+  "threads": 6,
+  "source": "v0.2.0-alpha.7/NoelRacing.nls",
+  "sha256": "c63ba5e66a5311276ad71f982cc029df798518211eccb43447096002de2770d9",
+  "request": "Activa el multijugador LAN en Noel Racing para un máximo de cuatro jugadores con descubrimiento automático de partidas.",
+  "attempts": [
+    {
+      "status": "rejected_numeric_type",
+      "usage": {
+        "completion_tokens": 28.0,
+        "prompt_tokens": 126.0,
+        "total_tokens": 154.0,
+        "prompt_tokens_details": {
+          "cached_tokens": 0.0
+        }
+      }
+    },
+    {
+      "status": "accepted",
+      "usage": {
+        "completion_tokens": 28.0,
+        "prompt_tokens": 126.0,
+        "total_tokens": 154.0,
+        "prompt_tokens_details": {
+          "cached_tokens": 0.0
+        }
+      },
+      "result": {
+        "mode": "LAN",
+        "players": 4,
+        "discovery": true
+      },
+      "operations": [
+        {
+          "discovery": true,
+          "mode": "LAN",
+          "players": 4.0,
+          "tool": "lan.configure"
+        }
+      ]
+    }
+  ],
+  "project": "NoelRacing-LAN-Qwen3.nls",
+  "total_tokens": 308
+}

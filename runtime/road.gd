@@ -54,10 +54,10 @@ var bar
 var flames
 var boost_fx=0.0
 
-func prepare_exhaust():
-	flames=Node3D.new()
-	hero.add_child(flames)
-	flames.visible=false
+func make_exhaust(car):
+	var boosters=Node3D.new()
+	car.add_child(boosters)
+	boosters.visible=false
 	for side in [-1,1]:
 		for i in 2:
 			var plume=MeshInstance3D.new()
@@ -74,8 +74,41 @@ func prepare_exhaust():
 				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 				mat.albedo_color.a=.72
 			plume.material_override=mat
-			flames.add_child(plume)
-	flames.position.z=2.01
+			boosters.add_child(plume)
+	boosters.position.z=2.01
+	return boosters
+
+var opponents={}
+
+func show_rivals(s):
+	for view in opponents.values(): view[0].visible=false
+	for r in drive.rivals:
+		var ahead=r.at-s
+		if ahead< -10 or ahead>165: continue
+		if not opponents.has(r.slot):
+			var car=model(drive.car.asset)
+			car.scale=Vector3.ONE*drive.car.scale
+			bank.appearance(car,drive.car,data.graphics,folder)
+			var parts=[0,0,0,0,0,0,int(r.parts[0]),int(r.parts[1]),int(r.parts[2]),int(r.parts[3])]
+			var color=Color(Drive.COLORS[parts[6]]) if parts[6] else Color(["ffa134","27bff1","ec4674","7fe270"][r.slot%4])
+			finish_car(car,color,parts)
+			var exhaust=make_exhaust(car)
+			var label=Label3D.new()
+			label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+			label.modulate=Color("ffdf85")
+			label.font_size=46
+			label.outline_size=13
+			label.position.y=2.42
+			car.add_child(label)
+			opponents[r.slot]=[car,exhaust,label]
+		var entry=opponents[r.slot]
+		entry[0].visible=true
+		entry[0].position=point(r.lane,.05+r.jump,r.at)
+		entry[0].rotation=Vector3(r.tilt*.016,drive.angle(r.at)-r.turn*.116,-r.turn*.041)
+		entry[1].visible=r.boost
+		entry[1].scale.z=1+.19*sin(time*65)
+		entry[2].text=r.name+("   ·   P" if r.stop else "")
+		entry[2].pixel_size=clampf((ahead+13)*.00054,.008,.043)
 
 func buildings(s,exhibit):
 	for place in drive.service.stops:
@@ -237,7 +270,7 @@ func build(doc,path,index,state):
 	for group in batches.values():
 		for part in group.parts: part[0].instance_count=group.items.size()*ceili(220.0/area.depth)
 	hero=model(drive.car.asset)
-	if "boost" in drive.service.enabled: prepare_exhaust()
+	if "boost" in drive.service.enabled: flames=make_exhaust(hero)
 	bank.appearance(hero,drive.car,doc.graphics,path)
 	hero.scale=Vector3.ONE*drive.car.scale
 	if C.find(area,"light")>=0:
@@ -466,6 +499,7 @@ func frame(dt,mode):
 	shadow.position=pos-Vector3.UP*.016
 	shadow.rotation.y=hero.rotation.y
 	hero.visible=mode!="play" or drive.immune<=0 or int(drive.immune*12)%3!=0
+	show_rivals(s)
 	buildings(s,exhibit)
 	if flames:
 		flames.visible=mode=="play" and drive.service.boost_left>0

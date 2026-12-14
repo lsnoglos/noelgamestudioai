@@ -170,7 +170,7 @@ func finish_close(reason):
 func connected():
 	if not peer or hosting: return
 	me=api.get_unique_id()
-	ask.rpc_id(1,"hello",[Policy.PROTOCOL,code,nickname])
+	ask.rpc_id(1,0,"hello",[Policy.PROTOCOL,code,nickname])
 
 func joined(id):
 	if not hosting or not peer: return
@@ -210,11 +210,11 @@ func permit(id,commands):
 func send(kind,value=0):
 	if not peer or not me: return
 	if hosting: handle(1,kind,value)
-	else: ask.rpc_id(1,kind,value)
+	else: ask.rpc_id(1,epoch,kind,value)
 
 @rpc("any_peer","call_remote","reliable",0)
-func ask(kind,value):
-	if not hosting: return
+func ask(round_id,kind,value):
+	if not hosting or not round_id is int or (kind!="hello" and round_id!=epoch): return
 	var id=api.get_remote_sender_id()
 	if id in deadlines or not permit(id,true): return
 	handle(id,kind,value)
@@ -265,6 +265,7 @@ func reopen():
 
 func publish():
 	if not hosting: return
+	message=""
 	for id in members:
 		if id!=1: roster.rpc_id(id,Policy.PROTOCOL,code,epoch,phase,limit,selection,members)
 	changed.emit()

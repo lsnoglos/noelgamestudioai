@@ -16,7 +16,7 @@ var tick=0
 var complete=false
 var area_index=0
 
-static func fingerprint(d):
+static func signature(d):
 	var rules=d.racing.duplicate(true)
 	rules.erase("save_id")
 	var entries=["noel-drive-1",rules,d.rules]
@@ -25,7 +25,13 @@ static func fingerprint(d):
 		var options=[]
 		for item in a.get("capsules",[]): options.append([item.key,item.value,item.get("options",{})])
 		entries.append([a.name,a.course,a.road_width,vehicle.asset,vehicle.components,vehicle.paint,options])
-	return JSON.stringify(entries,"",true).sha256_text().left(24)
+	return entries
+
+static func fingerprint(d):
+	# NLS and game.noel decode numbers as floats, whereas a fresh scene can
+	# contain integers. Compare the same JSON representation on all platforms.
+	var canonical=JSON.parse_string(JSON.stringify(signature(d),"",true))
+	return JSON.stringify(canonical,"",true).sha256_text().left(24)
 
 func setup(data):
 	doc=data
