@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Reproducible prerequisites on an Ubuntu x86_64 developer host with Android SDK.
+# Revalidate the complete distribution after the world-manager compile fix.
 set -euo pipefail
 : "${ANDROID_HOME:?Android SDK required}" "${JAVA_HOME:?JDK required}"
 cache=$(realpath -m "$1")

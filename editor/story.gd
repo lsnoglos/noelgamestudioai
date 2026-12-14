@@ -300,7 +300,7 @@ func create_area():
 	return true
 
 # Remap explicit numbered destinations; implicit next-area links follow the new order.
-static func remap(d,indices):
+static func remap_area_references(d,indices):
 	for n in d.get("sequence",[]):
 		if not indices.has(int(n.area)): return false
 		n.area=indices[int(n.area)]
@@ -328,7 +328,7 @@ func move_area(delta):
 	var temp=copy.levels[origin]
 	copy.levels[origin]=copy.levels[dest]
 	copy.levels[dest]=temp
-	if not remap(copy,indices): return app.message("Revisa las referencias de Historia")
+	if not remap_area_references(copy,indices): return app.message("Revisa las referencias de Historia")
 	if M.check(copy): return app.message(M.check(copy))
 	app.commit(copy,"Orden de áreas actualizado")
 	app.switch_level(dest)
@@ -361,6 +361,6 @@ func remove_area():
 	for i in copy.levels.size():
 		if i!=index: indices[i]=i if i<index else i-1
 	copy.levels.remove_at(index)
-	if not remap(copy,indices): return app.message("Esta área tiene referencias en Historia, salidas o reglas. Cambia sus destinos antes de eliminarla.")
+	if not remap_area_references(copy,indices): return app.message("Esta área tiene referencias en Historia, salidas o reglas. Cambia sus destinos antes de eliminarla.")
 	app.commit(copy,"Área eliminada")
 	if app.db.data.levels.size()==copy.levels.size(): app.switch_level(mini(index,copy.levels.size()-1))
