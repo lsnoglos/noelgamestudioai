@@ -6,7 +6,7 @@ const TERMS={"boost":["turbo","impulso temporal"],"energy":["energía","energia"
 const NUM={"recarga":["boost","value"],"duración del turbo":["boost","duration"],"aumento":["boost","extra"],"autonomía":["energy","value"],"desgaste":["energy","value"],"multa":["walkers","value"],"cruces":["walkers","crossing"],"restaurantes":["stops","value"],"duración de la visita":["sequence","value"],"polvo":["dust","value"],"multiplicador":["shop","value"]}
 static func compact(d,prompt,scoped):
 	var q=prompt.to_lower().replace("penalización","multa").replace("autonomia","autonomía").replace("sandwich","sándwich")
-	if not d.has("racing") or "capsule." in q or "elimina" in q or "quita" in q: return {}
+	if not d.has("racing") or "game.rule" in q or "capsule." in q or "elimina" in q or "quita" in q: return {}
 	var fields={}
 	var choices={}
 	var links={}

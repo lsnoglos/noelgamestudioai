@@ -31,6 +31,8 @@ var held={}
 var braking=false
 var accelerating=false
 var steer=0.0
+var visit_clock=0.0
+var fade=0.0
 var origin_screen="menu"
 
 func setup(project,folder,level=0,_touch=false):
@@ -88,7 +90,54 @@ func set_mode(next):
 	if next=="play": audio.music("")
 	if next in ["win","lose"]: audio.music("")
 
+func enter_stop():
+	road.frame(0,"play")
+	road.begin_visit()
+	visit_clock=0
+	ttl=0
+	set_mode("visit")
+
+func order(index):
+	if mode!="diner": return
+	if index>=0:
+		if not drive.purchase(index):
+			if drive.service.energy<100 and index<drive.service.menu.size(): event("saldo insuficiente")
+			inform("Energía completa" if drive.service.energy>=100 else "Saldo insuficiente")
+			return
+		event("compra")
+		event("recuperación")
+		audio.play("premio")
+	visit_clock=0
+	ttl=0
+	set_mode("departure")
+
+func visit_step(dt):
+	visit_clock+=dt
+	if mode=="visit":
+		var progress=minf(1,visit_clock/drive.service.enabled.sequence)
+		road.visit_pose(progress)
+		if progress>=1:
+			road.inside()
+			event("entrada local")
+			set_mode("diner")
+	elif mode=="departure":
+		fade=minf(1,visit_clock/.32)
+		if visit_clock>=.45:
+			road.end_visit()
+			event("salida local")
+			drive.leave_stop()
+			event("regreso")
+			road.frame(0,"play")
+			set_mode("play")
+			inform("Regreso a la ruta   ·   Energía %d %%"%roundi(drive.service.energy))
+	hud.queue_redraw()
+
 func command(job):
+	if mode in ["visit","departure"]: return
+	if mode=="diner":
+		if job=="leave": order(-1)
+		elif job.begins_with("meal/") and job.get_slice("/",1).is_valid_int(): order(job.get_slice("/",1).to_int())
+		return
 	match job:
 		"inventory": inform("Inventario · %d"%items)
 		"start","restart","continue":
@@ -110,6 +159,7 @@ func command(job):
 			set_mode("play")
 			inform(" · ".join(flow.messages) if flow.messages else "Pasa cerca para ganar dinero")
 			flow.messages.clear()
+			if drive.service.active>=0: enter_stop()
 			event("inicio")
 			event("entrada")
 			print("Noel play | ",data.levels[index].name," | Carreras")
@@ -142,6 +192,8 @@ func command(job):
 			origin_screen=mode
 			set_mode(job)
 		"back": set_mode("paused" if origin_screen=="paused" else "menu")
+		"turbo":
+			if mode=="play" and drive.boost(): print("Noel racing | turbo · ",drive.service.boost_count)
 		"jump":
 			if mode=="play" and drive.jump(): print("Noel racing | salto")
 		"auto","tilt":
@@ -187,10 +239,17 @@ func _input(e):
 				if action in ["left","right"] and e is InputEventScreenTouch: print("Noel racing | dirección ",action)
 			elif action: command(action)
 	if e is InputEventKey and e.pressed and not e.echo:
+		if mode=="diner":
+			if e.keycode in [KEY_ESCAPE,KEY_ENTER]: order(-1)
+			elif e.keycode>=KEY_1 and e.keycode<=KEY_6: order(e.keycode-KEY_1)
+			return
 		if e.keycode==OS.find_keycode_from_string(data.keys.pause): command("pause" if mode in ["play","paused"] else "menu")
 		elif e.keycode==OS.find_keycode_from_string(data.keys.jump): command("jump")
+		elif e.keycode==OS.find_keycode_from_string(data.keys.sprint): command("turbo")
 		elif e.keycode==KEY_ENTER and mode!="play": command("start")
 	if e is InputEventJoypadButton and e.pressed:
+		if mode=="diner" and e.button_index==JOY_BUTTON_B: command("leave")
+		if e.button_index==JOY_BUTTON_X: command("turbo")
 		if e.button_index==JOY_BUTTON_A: command("jump" if mode=="play" else "start")
 		if e.button_index==JOY_BUTTON_START: command("pause")
 
@@ -200,6 +259,10 @@ func down(action):
 func _physics_process(dt):
 	if not road: return
 	ttl-=dt
+	if mode in ["visit","diner","departure"]:
+		visit_step(dt)
+		return
+	fade=maxf(0,fade-dt*3)
 	if overlay.indicators: overlay.update_metrics({"Salud":drive.lives,"Vidas":drive.lives,"Dinero":drive.wallet.money,"Puntos":points,"Velocidad":roundi(drive.speed*3.6),"Distancia":int(drive.distance),"Nivel":drive.level()})
 	if mode=="play":
 		var active=held.values()
@@ -236,6 +299,7 @@ func _physics_process(dt):
 			trace.append(event)
 			if trace.size()>40: trace.pop_front()
 			road.effect(event)
+			if event in ["turbo","turbo listo","agotamiento","salto","caída","estacionado","peatón","cruce"]: self.event(event)
 			if event=="premio": self.event("adelantar")
 			if event=="impacto": self.event("colisión")
 			if event=="carga": self.event("poder")
@@ -245,6 +309,11 @@ func _physics_process(dt):
 				"impacto":
 					if OS.has_feature("mobile"): Input.vibrate_handheld(165)
 					inform("Impacto   ·   %d vidas"%drive.lives)
+				"estacionado": enter_stop()
+				"agotamiento": set_mode("lose")
+				"turbo listo": inform("Turbo listo   ·   3 impulsos")
+				"cruce": inform("¡Atención! Peatón cruzando",2.15)
+				"peatón": inform("Peatón   ·   Multa $%d"%drive.fine_paid,2.3)
 				"perro": inform("Gasté $%d en el veterinario. ¡Más cuidado!"%drive.config.fine,2.5)
 				"victoria":
 					self.event("salida")
@@ -253,7 +322,8 @@ func _physics_process(dt):
 					set_mode("win")
 				"derrota": set_mode("lose")
 				"carga": inform("Nitrógeno listo   ·   3 saltos")
-			audio.play({"carga":"pulso","caída":"paso","vida":"cura"}.get(event,event))
+			var cue={"carga":"pulso","caída":"paso","vida":"cura","agotamiento":"derrota","peatón":"daño","cruce":"pulso","turbo listo":"pulso","estacionado":"cura"}.get(event,event)
+			if cue in Audio.THEMES: audio.play(cue)
 		drive.events.clear()
 		save_clock+=dt
 		if save_clock>8:

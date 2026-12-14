@@ -1,7 +1,7 @@
 extends Node
 const Library=preload("res://runtime/library.gd")
 const MUSIC=["ruta","motor","ambiente","fortaleza","jefe"]
-const THEMES={"motor":[32,32],"ruta":[40,47,52,55,59,64,59,55,38,45,50,54,57,62,57,54],"freno":[89,84,77],"perro":[55,41,55,39],"acelerar":[34,38,42,45],"fortaleza":[45,52,60,57,48,55,57,60,41,48,56,60,44,51,56,63],"jefe":[38,50,38,57,41,53,41,60,39,51,39,58,37,49,37,56],"cura":[67,71,74,79],"ambiente":[50,57,62,65,64,57,53,60,48,55,60,64,62,55,52,57],"salto":[62,69],"paso":[33],"pulso":[79,71,64],"impacto":[46,32],"premio":[76,83,88],"daño":[41,34],"victoria":[62,66,69,74,81],"derrota":[57,53,50,38]}
+const THEMES={"turbo":[39,46,54,63,70,78],"motor":[32,32],"ruta":[40,47,52,55,59,64,59,55,38,45,50,54,57,62,57,54],"freno":[89,84,77],"perro":[55,41,55,39],"acelerar":[34,38,42,45],"fortaleza":[45,52,60,57,48,55,57,60,41,48,56,60,44,51,56,63],"jefe":[38,50,38,57,41,53,41,60,39,51,39,58,37,49,37,56],"cura":[67,71,74,79],"ambiente":[50,57,62,65,64,57,53,60,48,55,60,64,62,55,52,57],"salto":[62,69],"paso":[33],"pulso":[79,71,64],"impacto":[46,32],"premio":[76,83,88],"daño":[41,34],"victoria":[62,66,69,74,81],"derrota":[57,53,50,38]}
 static var samples={}
 var project={}
 var folder=""
@@ -24,6 +24,9 @@ static func synth(key:String,tempo:int) -> AudioStreamWAV:
 			var q=float(i)/count
 			var sample=(sin(phase)+.26*sin(2*phase)+.15*sin(3.01*phase))*minf(q*24,1)*pow(1-q,2)
 			if key=="motor": sample=(.55*sin(phase)+.31*sin(phase*3)+.12*sin(phase*7))*minf(1,q*90)*minf(1,(1-q)*90)
+			elif key=="turbo":
+				var u=float(j+q)/notes.size()
+				sample=(sin(phase*(1+q*.17))*.45+sin(phase*7.1)*.12+sin(phase*phase)*.32)*sin(PI*minf(1,u+.18))*minf(1,32*q)
 			elif track: sample+=.52*sin(phase*.5)*sin(PI*q)+.16*sin(phase*1.5)*sin(PI*q)
 			pcm.encode_s16(2*(j*count+i),int(sample*12100))
 	var wav=AudioStreamWAV.new()

@@ -32,7 +32,7 @@ func _init():
 	register("characters.auto_setup","Valida el rig y configura clips, colisión y comportamiento",{"id":txt,"profile":{"enum":Setup.PROFILES.keys()},"height":num},setup_character)
 	register("game.objective","Objetivo del juego",{"text":txt},objective)
 	register("game.story","Historia",{"text":txt},story)
-	register("game.rule","Añade una regla",{"event":{"enum":Model.TRIGGERS},"action":{"enum":["puntos","vidas","curar"]},"value":num},rule)
+	register("game.rule","Añade una regla",{"event":{"enum":Model.triggers({"racing":true})},"action":{"enum":["puntos","vidas","curar"]},"value":num},rule)
 	register("objects.configure","Ajusta un parámetro existente",{"id":txt,"key":txt,"value":num},component)
 
 	register("race.circuit","Crea un circuito con ambiente, longitud de 200 a 50000 m y tráfico de 0.25 a 3",{"biome":{"enum":Racing.Road.BIOMES},"length":{"type":"integer","minimum":200,"maximum":50000},"traffic":num},road_edit)
@@ -79,9 +79,10 @@ func schema(d:Dictionary,prompt=""):
 		count_limit=clampi(words.get(value,value.to_int()),1,24)
 	for key in tools:
 		if area_scope>=0 and not key in AREA_OPS: continue
-		if key.begins_with("race.") and not d.has("racing"): continue
+		if (key.begins_with("race.") or key.begins_with("route.")) and not d.has("racing"): continue
 		if requested.size() and not key in requested: continue
 		var props=tools[key].params.duplicate(true)
+		if key=="game.rule": props.event={"enum":Model.triggers(d)}
 		var fields={"tool":{"const":key}}
 		fields.merge(props)
 		if fields.has("asset"): fields.asset={"enum":named if named and adding else d.assets.keys()}

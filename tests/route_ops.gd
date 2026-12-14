@@ -25,6 +25,10 @@ func _init():
 	order.ops[1].value=1
 	order.ops[1].field="script"
 	check(not t.plan(result,0,order),"Campo desconocido")
+	var a=local.levels[0]
+	var uid=a.capsules[C.find(a,"shop")].uid
+	check(C.change(local,a,"duplicate","shop",null,uid) and C.tune(a,"shop","water",11) and C.option(a,"shop","water")==11,"Duplicar y configurar precio")
+	check(C.change(local,a,"remove","shop") and C.option(a,"shop","water")==17,"Restaurar precio previo")
 	var car=F.Road.new()
 	car.setup(local,"")
 	C.install(local,local.levels[0],"walkers")

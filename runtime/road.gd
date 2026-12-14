@@ -45,6 +45,126 @@ var rust
 var showroom
 var headlight
 
+const Civil=preload("res://runtime/civil.gd")
+const Diner=preload("res://runtime/diner.gd")
+var facades={}
+var driver
+var door
+var bar
+var flames
+var boost_fx=0.0
+
+func prepare_exhaust():
+	flames=Node3D.new()
+	hero.add_child(flames)
+	flames.visible=false
+	for side in [-1,1]:
+		for i in 2:
+			var plume=MeshInstance3D.new()
+			plume.mesh=CylinderMesh.new()
+			plume.mesh.radial_segments=9
+			plume.mesh.top_radius=.004
+			plume.mesh.bottom_radius=.145 if i else .18
+			plume.mesh.height=.7 if i else 1.32
+			plume.rotation.x=PI*.5
+			plume.position=Vector3(side*.63,.37,plume.mesh.height*.5)
+			var mat=Terrain.material(Color("fff7ae" if i else "ff5922"))
+			mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+			if i==0:
+				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+				mat.albedo_color.a=.72
+			plume.material_override=mat
+			flames.add_child(plume)
+	flames.position.z=2.01
+
+func buildings(s,exhibit):
+	for place in drive.service.stops:
+		var at=place.at
+		var id=place.index
+		if at-s>190 or at-s< -48:
+			if facades.has(id):
+				facades[id].queue_free()
+				facades.erase(id)
+			continue
+		if not facades.has(id):
+			var node=Diner.new()
+			add_child(node)
+			node.position=point(drive.service.side+11.85,.045,at)
+			node.rotation.y=drive.angle(at)
+			node.exterior(place)
+			facades[id]=node
+		facades[id].visible=not exhibit
+
+func begin_visit():
+	hero.visible=true
+	flames.visible=false
+	cam.h_offset=0
+	cam.v_offset=0
+	driver=Civil.new()
+	add_child(driver)
+	driver.build(3)
+	# Additional hinged panel for cars with baked bodywork or no articulated doors.
+	door=Node3D.new()
+	hero.add_child(door)
+	door.position=Vector3(.95,.74,-.72)
+	for i in 3:
+		var m=MeshInstance3D.new()
+		m.mesh=BoxMesh.new()
+		m.mesh.size=Vector3(.096,[.56,.35,.055][i],1.28)
+		m.position=Vector3(0,[0,.454,.648][i],.64)
+		var col=Color(Drive.COLORS[int(drive.wallet.parts[6])]) if drive.wallet.parts[6] else Color(drive.car.paint)
+		var mat=Terrain.material([col,Color("263f56"),Color("b3bfc5")][i],.36)
+		if i==1:
+			mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color.a=.54
+		m.material_override=mat
+		door.add_child(m)
+	visit_pose(0)
+
+func visit_pose(t):
+	var right=hero.basis.x.normalized()
+	var back=hero.basis.z.normalized()
+	var car=hero.position
+	var front=facades[drive.service.active]
+	var opening=smoothstep(0,.17,t)*(1-smoothstep(.30,.45,t))
+	door.rotation.y=opening*1.24
+	door.visible=opening>.005
+	driver.visible=t>.115
+	var rise=smoothstep(.115,.244,t)
+	var foot=car+right*lerpf(.81,1.64,rise)+back*.41
+	var dest=front.position
+	var approach=dest-front.basis.x*1.12
+	var walk=clampf((t-.295)/.63,0,1)
+	var at=foot.lerp(approach,walk).lerp(dest+front.basis.x*.71,smoothstep(.925,1,t))
+	driver.position=at
+	driver.rotation.y=lerp_angle(hero.rotation.y-PI*.5,atan2(foot.x-approach.x,foot.z-approach.z),smoothstep(.25,.42,t))
+	driver.rotation.y=lerp_angle(driver.rotation.y,front.rotation.y-PI*.5,smoothstep(.86,.96,t))
+	driver.step((at-foot).length()*4.45+.34)
+	driver.body.rotation.x=-.38*(1-rise)
+	driver.body.position.y+=.035*rise
+	var pan=smoothstep(.27,.70,t)
+	var first=car+right*5.75+back*2.28+Vector3.UP*1.66
+	var last=at-front.basis.x*6.45+front.basis.z*3.39+Vector3.UP*2.42
+	cam.position=first.lerp(last,pan)+back*sin(PI*pan)*2.35
+	cam.fov=75+9*pan
+	cam.look_at(car.lerp(at,smoothstep(.08,.38,t))+Vector3.UP*(.88+.57*pan))
+
+func inside():
+	bar=Diner.new()
+	add_child(bar)
+	bar.position=Vector3(0,90,0)
+	bar.interior(drive.service.stops[drive.service.active],rig.env)
+	cam.environment=bar.environment
+	if rig.rain: rig.rain.visible=false
+	cam.position=bar.position+Vector3(0,2.36,6.47)
+	cam.fov=79
+	cam.look_at(bar.position+Vector3(0,-1.08,-1.1))
+
+func end_visit():
+	for node in [door,driver,bar]: node.queue_free()
+	cam.environment=null
+	if rig.rain: rig.rain.visible=true
+
 func model(key):
 	var item=bank.fetch(data.assets[key],folder)
 	if item:
@@ -117,6 +237,7 @@ func build(doc,path,index,state):
 	for group in batches.values():
 		for part in group.parts: part[0].instance_count=group.items.size()*ceili(220.0/area.depth)
 	hero=model(drive.car.asset)
+	if "boost" in drive.service.enabled: prepare_exhaust()
 	bank.appearance(hero,drive.car,doc.graphics,path)
 	hero.scale=Vector3.ONE*drive.car.scale
 	if C.find(area,"light")>=0:
@@ -203,11 +324,11 @@ func refresh_car():
 func point(x,y,s):
 	return Vector3(drive.curve(s)+x+area.road_x,y,-s)
 
-func ribbon(st,s,t,x0,x1,y,color,kind=2.0):
+func ribbon(st,s,t,x0,x1,y,color,kind=2.0,end0=null,end1=null):
 	st.set_uv2(Vector2(kind,0))
 	st.set_color(color)
 	st.set_normal(Vector3.UP)
-	var pts=[point(x0,y,s),point(x1,y,s),point(x1,y,t),point(x0,y,t)]
+	var pts=[point(x0,y,s),point(x1,y,s),point(x1 if end1==null else end1,y,t),point(x0 if end0==null else end0,y,t)]
 	for i in [0,1,2,0,2,3]:
 		st.set_uv(Vector2(x0 if i in [0,3] else x1,s if i<2 else t))
 		st.add_vertex(pts[i])
@@ -225,7 +346,9 @@ func pavement():
 		ribbon(st,s,t,-180,width+5 if water else 180,-.14,ground,0)
 		if water:
 			for k in 4:
-				ribbon(waves,s+k,s+k+1,width+3.5,180,-.015,Color.WHITE)
+				var near=1.0-smoothstep(24,45,drive.service.gap(s+k))
+				var far=1.0-smoothstep(24,45,drive.service.gap(s+k+1))
+				ribbon(waves,s+k,s+k+1,width+3.5+near*24,180,-.015,Color.WHITE,2,width+3.5+far*24,180)
 		elif theme_index==2:
 			ribbon(st,s,t,width+4,180,-.01,Color("1899bd") if j%3 else Color("1a9cbb"))
 			ribbon(st,s,t,width+3.5,width+4.4,.005,Color("b6f3f1"))
@@ -233,14 +356,28 @@ func pavement():
 		ribbon(st,s,t,-width,width,0,Color("3b424e") if j%3 else Color("39404c"),1)
 		for side in [-1,1]:
 			var x=side*width
-			if C.find(area,"city")>=0:
-				ribbon(st,s,t,x,x+side*6.4,.012,Color("888c9c"),3)
-				ribbon(st,s,t,x+side*.48,x+side*.59,.026,Color("35364a"))
-				if posmod(j,12)==2:
+			var city=C.find(area,"city")>=0
+			var offset=drive.service.extension(s) if side==1 else 0.0
+			var next=drive.service.extension(t) if side==1 else 0.0
+			var curb=x+offset
+			var to=x+next
+			if offset>0 or next>0:
+				ribbon(st,s,t,width,curb,0,Color("434b54"),1,width,to)
+				# Dashed separation at the entrance. Yellow rails identify the stopping zone.
+				if j%2==0: ribbon(st,s,t,width-.12,width,.019,Color("fff3b4"))
+				if drive.service.gap(s)<13:
+					ribbon(st,s,t,width+.26,width+.39,.021,Color("ffd433"))
+					if drive.service.gap(s)>9:
+						ribbon(st,s,s+.25,width+.3,curb,.023,Color("ffd433"))
+			if city or "walkers" in drive.service.enabled or offset or next:
+				var reach=23.0 if offset or next else (6.4 if city else 2.6)
+				ribbon(st,s,t,curb,curb+side*reach,.012,Color("888c9c"),3,to,to+side*reach)
+				ribbon(st,s,t,curb+side*.48,curb+side*.59,.026,Color("35364a"),2,to+side*.48,to+side*.59)
+				if city and posmod(j,12)==2 and drive.service.gap(s)>48:
 					for k in 7:
 						ribbon(st,s,t,side*(.2+k*.89),side*(.75+k*.89),.02,Color("d7dce6"))
-			ribbon(st,s,t,x,x+side*.46,.016,Color("f5ede0") if j%2 else Color("e95c39"))
-			ribbon(st,s,t,x-side*.41,x-side*.29,.017,Color("ffde77"))
+			ribbon(st,s,t,curb,curb+side*.46,.016,Color("f5ede0") if j%2 else Color("e95c39"),2,to,to+side*.46)
+			ribbon(st,s,t,curb-side*.41,curb-side*.29,.017,Color("ffde77"),2,to-side*.41,to-side*.29)
 			if j%2==0: ribbon(st,s,t,side*1.94,side*2.08,.016,Color("fff8db"))
 		if absf(s-drive.course.length)<2.1:
 			for i in 24:
@@ -251,6 +388,12 @@ func pavement():
 	if water: water.mesh=waves.commit()
 
 func obstacle(o):
+	if o.kind=="civil":
+		var person=Civil.new()
+		add_child(person)
+		person.build(o.id)
+		traffic[o.id]=person
+		return person
 	var node=model(o.asset)
 	if o.kind=="car":
 		finish_car(node,Color(Drive.COLORS[o.id%8]),[0,0,0,0,0,0,0,1,1,o.id%2])
@@ -268,10 +411,29 @@ func obstacle(o):
 func effect(event):
 	if event=="impacto": shake=.48
 	if event in ["salto","caída","impacto"]:
-		var mat=Terrain.material(Color("ffad33") if event=="impacto" else Color("69e5ff"))
+		var col=Color("ffad33") if event=="impacto" else Color("69e5ff")
+		var dust=event!="impacto" and "dust" in drive.service.enabled
+		if dust:
+			var wet=rig.rain!=null or C.read(area,"wet",0)>.2
+			col=Color("bee7ff") if wet else Color(["b7b2a8","c19a67","f7d6a6","978882"][theme_index])
+			particles.emission_shape=CPUParticles3D.EMISSION_SHAPE_BOX
+			particles.emission_box_extents=Vector3(.86,.025,1.6)
+			particles.initial_velocity_max=4 if event=="salto" else 6
+			particles.amount=roundi((36 if event=="salto" else 52)*drive.service.enabled.dust)
+			particles.color_ramp=Gradient.new()
+			particles.color_ramp.colors=PackedColorArray([Color(1,1,1,.76),Color(1,1,1,0)])
+		else:
+			particles.emission_shape=CPUParticles3D.EMISSION_SHAPE_POINT
+			particles.initial_velocity_max=8
+			particles.amount=32
+			particles.color_ramp=null
+		var mat=Terrain.material(col)
+		if dust:
+			mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.vertex_color_use_as_albedo=true
 		mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 		particles.mesh.material=mat
-		particles.position=shadow.position+Vector3(0,.2,1.25)
+		particles.position=point(drive.lane,.16,drive.distance)+Vector3(0,0,.15 if dust else 1.25)
 		particles.restart()
 		particles.emitting=true
 
@@ -304,22 +466,31 @@ func frame(dt,mode):
 	shadow.position=pos-Vector3.UP*.016
 	shadow.rotation.y=hero.rotation.y
 	hero.visible=mode!="play" or drive.immune<=0 or int(drive.immune*12)%3!=0
+	buildings(s,exhibit)
+	if flames:
+		flames.visible=mode=="play" and drive.service.boost_left>0
+		flames.scale.z=1+.19*sin(time*65)
+		boost_fx=move_toward(boost_fx,1 if flames.visible else 0,dt*3.5)
 	stream_props(s,exhibit)
 	for entry in props:
 		var node=entry[0]
 		var item=entry[1]
 		var at=fposmod(-item.z-s+19,area.depth)+s-19+entry[2]*area.depth
-		node.visible=not exhibit and at-s<minf(186,data.graphics.get("distance",186))
+		node.visible=not exhibit and not drive.service.reserved(item.x-area.road_x,at,18) and at-s<minf(186,data.graphics.get("distance",186))
 		if not node.visible: continue
 		node.position=point(item.x-area.road_x,item.y,at)
 		node.rotation.y=deg_to_rad(item.angle)+drive.angle(at)
 	var active={}
-	for o in drive.actors:
+	for o in drive.actors+drive.civilians:
 		active[o.id]=true
 		var node=traffic[o.id] if traffic.has(o.id) else obstacle(o)
-		node.visible=not exhibit
+		node.visible=not exhibit and (o.kind!="civil" or o.z<120 or o.cross!=0)
+		if not node.visible: continue
 		node.position=point(o.x,.052,s+o.z)
 		node.rotation.y=drive.angle(s+o.z)+(PI if o.kind=="car" else -PI*.5)
+		if o.kind=="civil":
+			node.rotation.y=-PI*.5*o.cross if o.cross else drive.angle(s+o.z)+(PI if o.direction<0 else 0)
+			node.step(o.walk)
 		if o.kind=="dog": node.position.y+=absf(sin(time*13))*.11
 	for key in traffic.keys():
 		if not key in active:
@@ -334,8 +505,8 @@ func frame(dt,mode):
 		cam.position=pos+Vector3(sin(orbit)*r,3.1,cos(orbit)*r)
 		cam.look_at(pos+Vector3(0,-2.97 if mode=="garage" else -.78,0))
 	else:
-		cam.fov=preload("res://runtime/capsules.gd").read(area,"camera",79)+drive.speed*.1
-		var back=point(drive.lane*.78,5.9,s-10.7)
+		cam.fov=preload("res://runtime/capsules.gd").read(area,"camera",79)+drive.speed*.1+boost_fx*9.0
+		var back=point(drive.lane*.78,5.9,s-10.7-boost_fx*1.15)
 		shake=maxf(0,shake-dt)
 		cam.position=back+Vector3(sin(time*89),cos(time*63),0)*shake*.36
 		cam.look_at(point(drive.lane*.48,1.2,s+10))
@@ -379,6 +550,9 @@ func stream_props(s,exhibit):
 			for item in group.items:
 				var at=fposmod(-item.z-s+19,area.depth)+s-19
 				while at-s<limit:
+					if drive.service.reserved(item.x-area.road_x,at,18):
+						at+=area.depth
+						continue
 					var basis=Basis(Vector3.UP,deg_to_rad(item.angle)+drive.angle(at)).scaled(Vector3.ONE*item.scale)
 					var xform=Transform3D(basis,point(item.x-area.road_x,item.y,at))
 					for part in group.parts: part[0].set_instance_transform(count,xform*part[1])

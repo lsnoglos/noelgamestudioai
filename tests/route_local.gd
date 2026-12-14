@@ -8,6 +8,9 @@ const REQUESTS=[
 func _init(): run.call_deferred()
 func run():
 	var args=OS.get_cmdline_user_args()
+	if args.size()==3 and args[0]=="export":
+		await export_web(args[1],args[2])
+		return
 	var path=args[3].path_join("Copia6.nls")
 	if DirAccess.copy_absolute(args[2],path)!=OK: quit(1); return
 	var resume=args.size()>4 and args[4]=="resume"
@@ -43,7 +46,28 @@ func run():
 		if not ok: quit(1); return
 		home.queue_free()
 		for f in 6: await process_frame
-	quit(0)
+	await export_web(path,args[3])
+
+func export_web(path,out):
+	var home=load("res://editor/home.tscn").instantiate()
+	root.add_child(home)
+	home.open(path)
+	var app=home.current
+	if not app or not verify(app.db,1): quit(1); return
+	app.navigate("Exportar")
+	var s=app.services
+	s.platform="Web"
+	s.export_game(out)
+	while s.worker: await process_frame
+	var ok=s.output!="" and FileAccess.file_exists(s.output)
+	for line in s.build.log:
+		if "SCRIPT ERROR" in line or "Parse Error" in line:
+			print(line)
+			ok=false
+	print("PASS " if ok else "FAIL ","Exportación Web del NLS editado · ",s.info)
+	home.queue_free()
+	for frame in 5: await process_frame
+	quit(0 if ok else 1)
 
 func verify(db,i):
 	var ok=db.data.levels.size()==4 and db.data.memory.back().request==REQUESTS[i]

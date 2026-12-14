@@ -160,6 +160,7 @@ func price(i):
 	return maxi(1,roundi(config.price*cost_factor*COSTS[i]*pow(1.68,wallet.parts[i])))
 
 func buy(i):
+	if i==1 and not "boost" in service.enabled: return false
 	if not config.workshop or i<0 or i>=CAPS.size() or wallet.parts[i]>=CAPS[i] or wallet.money<price(i): return false
 	wallet.money-=price(i)
 	wallet.parts[i]+=1
