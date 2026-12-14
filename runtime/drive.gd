@@ -26,7 +26,10 @@ var jumps=0
 var charge=0.0
 var immune=0.0
 var lives=3
+var civilians=[]
+var street_rng=RandomNumberGenerator.new()
 var actors=[]
+var fine_paid=0
 var cooldown=0.0
 var serial=0
 var events=[]
@@ -122,6 +125,7 @@ func resume(a,index):
 
 func bind_area(a):
 	service.bind(a)
+	civilians.clear()
 	car=player(a).duplicate(true)
 	car.components.steer*=C.read(a,"drive",1)
 	course=a.course.duplicate()
@@ -134,6 +138,7 @@ func start(a,index,seed_value=0,persist=true):
 	wallet.track=index
 	wallet.runs+=1
 	rng.seed=int(seed_value) if seed_value else int(course.seed)+int(wallet.runs)*1237
+	street_rng.seed=rng.seed+28443
 	lane=clampf(car.x,-5.2,5.2)
 	distance=0.0
 	elapsed=0.0
@@ -228,8 +233,53 @@ func spawn():
 	if pair: cooldown+=.48
 	elif actors.back().kind!="car": cooldown+=1.65
 
+func brake_distance():
+	return speed*speed/(2*(car.components.braking+wallet.parts[2]*2.4))
+
+# Keep pedestrian scheduling independent of traffic and the stream of bonus cars.
+func add_civil(x,ahead,will_cross):
+	serial+=1
+	var o={"id":serial,"kind":"civil","x":x,"z":ahead,"walk":0.0,"direction":1 if serial%2 else -1,"pending":will_cross,"cross":0,"charged":false}
+	civilians.append(o)
+	return o
+
+func walk(dt):
+	if not "walkers" in service.enabled: return
+	if distance>=service.next_actor:
+		var at=distance+202
+		service.next_actor=distance+street_rng.randf_range(29,53)
+		if at<course.length and service.gap(at)>77:
+			add_civil((service.side+1.18)*(-1 if street_rng.randf()<.5 else 1),202,street_rng.randf()<service.cross_rate)
+	for o in civilians.duplicate():
+		var prev=o.z
+		o.z-=speed*dt
+		if o.pending and speed>5 and o.z<=maxf(30,speed*2.65):
+			o.pending=false
+			if o.z>=maxf(23,speed*2.25):
+				o.cross=-signf(o.x)
+				events.append("cruce")
+		if o.cross:
+			o.x+=o.cross*3.35*dt
+			o.walk+=dt*13
+			if o.x*o.cross>=service.side+1.18: o.cross=0
+		else:
+			o.z+=o.direction*dt*1.25
+			o.walk+=dt*7
+		if o.z< -15 or service.gap(distance+o.z)<46 or o.z>225:
+			civilians.erase(o)
+		elif o.z<=2.34 and prev>=-2.34 and absf(lane-o.x)<1.25 and jump_y<1.7 and speed>.1:
+			impact(o)
+			civilians.erase(o)
+
 func impact(o):
-	if o.kind=="dog":
+	if o.kind=="civil":
+		if o.charged: return
+		o.charged=true
+		fine_paid=mini(wallet.money,int(service.enabled.walkers))
+		wallet.money-=fine_paid
+		events.append("peatón")
+		save()
+	elif o.kind=="dog":
 		wallet.money=maxi(0,wallet.money-int(config.fine))
 		events.append("perro")
 		save()
@@ -289,6 +339,7 @@ func advance(dt,steering,accelerate,brake):
 			vertical=0.0
 			jump_y=0.0
 			events.append("caída")
+	walk(dt)
 	cooldown-=dt
 	if cooldown<=0 and speed>1:
 		if actors.is_empty() or actors.back().z<60 and actors.back().kind=="car": spawn()

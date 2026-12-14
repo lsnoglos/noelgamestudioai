@@ -1,4 +1,5 @@
 extends RefCounted
+const Route=preload("res://ai/route_plan.gd")
 const Capsules=preload("res://runtime/capsules.gd")
 const Model=preload("res://runtime/model.gd")
 const Racing=preload("res://editor/racing.gd")
@@ -11,6 +12,10 @@ var error=""
 func _init():
 	var num={"type":"number"}
 	var txt={"type":"string","maxLength":180}
+	var scope={"enum":["here","all"]}
+	var codes={"enum":Route.J.PACK}
+	register("route.install","Combina cápsulas de ruta y resuelve dependencias",{"keys":{"type":"array","maxItems":Route.J.PACK.size(),"items":codes},"scope":scope},Route.apply)
+	register("route.set","Configura parámetros del viaje",{"key":codes,"field":txt,"value":num,"scope":scope},Route.apply)
 	register("capsule.set","Instala o ajusta una cápsula y sus dependencias",{"key":{"enum":Capsules.DEFINITIONS.keys()},"value":num},capsule)
 	register("capsule.copy","Duplica la cápsula activa",{"key":{"enum":Capsules.DEFINITIONS.keys()}},capsule)
 	register("capsule.remove","Quita la última instancia de una cápsula",{"key":{"enum":Capsules.DEFINITIONS.keys()}},capsule,true)
@@ -46,6 +51,8 @@ func road_edit(d,a,p,_o):
 
 func compact(d,index,prompt):
 	if "blender" in prompt.to_lower() or "model.generate" in prompt: return preload("res://editor/model_studio.gd").compact()
+	var route=Route.compact(d,prompt,area_scope>=0)
+	if route: return route
 	var blend=preload("res://ai/composer.gd").compact(d,index,prompt)
 	if blend: return blend
 	return RacePlan.compact(d,index,prompt,self)
@@ -96,12 +103,13 @@ func context(d,index,selection):
 
 # Scoped editing is selected by the world manager, never by model instructions.
 var area_scope=-1
-const AREA_OPS=["area.build","sprite.place","tiles.paint","layer.add","layer.set","objects.create","objects.move","objects.rotate","objects.resize","objects.delete","objects.configure","behavior.assign","music.assign","capsule.set","capsule.copy","capsule.remove","world.resize","world.create_road","world.create_river","characters.auto_setup","race.vehicle","race.paint","race.traffic","race.trees"]
+const AREA_OPS=["route.install","route.set","area.build","sprite.place","tiles.paint","layer.add","layer.set","objects.create","objects.move","objects.rotate","objects.resize","objects.delete","objects.configure","behavior.assign","music.assign","capsule.set","capsule.copy","capsule.remove","world.resize","world.create_road","world.create_river","characters.auto_setup","race.vehicle","race.paint","race.traffic","race.trees"]
 
 func plan_area(d,index,proposal):
 	if not proposal is Dictionary or not proposal.get("ops") is Array: return reject("Propuesta de área inválida")
 	for op in proposal.ops:
 		if not op is Dictionary or not op.get("tool") in AREA_OPS: return reject("La herramienta afecta al proyecto, no solo al área")
+		if op.get("scope")=="all": return reject("El plan modifica otras áreas")
 		if op.has("area") and op.area!=index+1: return reject("El plan intenta modificar otra área")
 	var next=plan(d,index,proposal)
 	if not next: return {}

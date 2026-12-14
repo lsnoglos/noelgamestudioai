@@ -3,6 +3,6 @@
 Rama feature/roadside-capsules desde 7f3af9c, Godot 4.7.2 y NLS 1.
 
 1. Siete contratos nuevos por área y opciones tipadas. Energía por distancia, Turbo de tres usos, estacionamiento y compras con el saldo real, persistencia de los poderes y migración in situ de la segunda mejora. La muestra mantiene el identificador público de guardado de Alpha 6. Pasaron journey (24), drive (33) y capsules (36).
-2. Pendiente · controles, efectos, bahías, civiles y visita con barra interior.
-3. Pendiente · instrucciones de Qwen aplicadas al NLS publicado y exportación.
+2. Las cuatro áreas ya utilizan las cápsulas. Civiles con aviso, multa única y circulación independiente. Pasaron route_ops (8) y endurance con 125 comidas y 97 victorias en 7262,4 s simulados. Pendiente escena, controles y efectos.
+3. Qwen3 8B Q4_K_M en CPU sobre copia NLS Alpha 6, route.install 132+35 tokens y cinco route.set 183+51. Se verificó la reapertura de las dos versiones en las cuatro áreas. Pendiente exportar la edición final.
 4. Pendiente · regresión consolidada, plataformas y publicación.

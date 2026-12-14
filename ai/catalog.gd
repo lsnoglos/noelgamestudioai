@@ -39,9 +39,14 @@ static func lookup(d,tools,query,limit=16):
 	if d.get("mode")=="3D":
 		var c=preload("res://runtime/capsules.gd")
 		features.capsules={}
-		for k in preload("res://ai/composer.gd").relevant(d,query):
+		var relevant=preload("res://ai/composer.gd").relevant(d,query)
+		if d.has("racing"):
+			var terms=preload("res://ai/route_plan.gd").TERMS
+			for id in terms:
+				if id in q or terms[id].any(func(t):return t in q): relevant.append(id)
+		for k in relevant:
 			var spec=c.spec(k)
-			features.capsules[k]=[spec.description,spec.params.value,spec.dependencies]
+			features.capsules[k]=[spec.description,spec.params if k in c.OPTIONS else spec.params.value,spec.dependencies]
 	if d.has("racing"):
 		features.templates=preload("res://runtime/drive.gd").BIOMES
 		features.vehicles=d.racing.traffic

@@ -1,10 +1,11 @@
 extends SceneTree
-## Fixed-step driving using only steering input. The test buys parts with its own earnings.
+## Fixed-step driving using steering, braking and a meal. The test buys parts with its own earnings.
 const F=preload("res://editor/racing.gd")
 const Drive=preload("res://runtime/drive.gd")
 var pairs=0
 var passed=0
 var hits=0
+var meals=0
 var wins=0
 var best=0
 var spent=0
@@ -40,7 +41,20 @@ func _init():
 		d.start(doc.levels[i],i)
 		target=0.0
 		while not d.finished and d.elapsed<240:
-			d.advance(1.0/60,steering(d),true,false)
+			if d.service.active>=0:
+				for item in range(5,-1,-1):
+					if d.purchase(item):
+						meals+=1
+						break
+				d.leave_stop()
+			var turn=steering(d)
+			var brake=false
+			for place in d.service.stops:
+				var gap=place.at-d.distance
+				if place.index!=d.service.departed and d.service.energy<55 and d.wallet.money>=25 and gap>=-7 and gap<115:
+					turn=1
+					brake=gap<=d.brake_distance()+.4
+			d.advance(1.0/60,turn,true,brake)
 			frames+=1
 			best=maxi(best,d.level())
 			for e in d.events:
@@ -54,6 +68,7 @@ func _init():
 		for k in [0,3,1,4,5,2,8,7,6,9]:
 			var cost=d.price(k)
 			if d.buy(k): spent+=cost
-	var ok=frames>=7200*60 and completed.min()>=5 and wins==d.wallet.round-1 and best==35 and pairs>0 and spent>0 and passed>0 and d.wallet.money>=0
+	print("Comidas ",meals)
+	var ok=meals>0 and frames>=7200*60 and completed.min()>=5 and wins==d.wallet.round-1 and best==35 and pairs>0 and spent>0 and passed>0 and d.wallet.money>=0
 	print("PASS " if ok else "FAIL ","Simulación · %.1f s · %.1f km · %d intentos · victorias %s · nivel %d · %d parejas · %d premios · %d impactos · $%d invertidos · mejoras %s"%[frames/60.0,d.wallet.metres/1000.0,d.wallet.runs,completed,best,pairs,passed,hits,spent,d.wallet.parts])
 	quit(0 if ok else 1)
