@@ -171,7 +171,9 @@ func _input(e):
 		held.erase(id)
 		if e.pressed:
 			var action=hud.hit(e.position)
-			if action in ["left","right","forward","backward"]: held[id]=action
+			if action in ["left","right","forward","backward"]:
+				held[id]=action
+				if action in ["left","right"] and e is InputEventScreenTouch: print("Noel racing | dirección ",action)
 			elif action: command(action)
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode==OS.find_keycode_from_string(data.keys.pause): command("pause" if mode in ["play","paused"] else "menu")

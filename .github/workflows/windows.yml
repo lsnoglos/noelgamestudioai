@@ -8,6 +8,7 @@ on:
       - 'runtime/**'
       - 'exporters/**'
       - 'scripts/smoke-windows.ps1'
+      - 'scripts/alpha.sh'
 permissions:
   contents: read
 jobs:

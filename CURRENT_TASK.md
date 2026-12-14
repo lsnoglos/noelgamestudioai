@@ -20,3 +20,5 @@ Cuarto incremento · Noel Racing se abre desde Inicio y permite probar los cuatr
 Quinto incremento · la comparación de ambos APK y proyectos NLS ahora pasa con apksigner v2 y v3, ARM64 y x86_64. tests/creative_race.gd con Qwen3-8B Q4_K_M real en CPU pasó en la repetición con el catálogo corregido. El plan confirmado creó Costa de 3200 m, tráfico 1,6, cuatro cedros, Cometa GT a 165 km/h y precio 90. La reapertura y deshacer funcionaron. Esta variante de prueba se conserva separada del juego original.
 
 Sexto incremento · Historia y Misiones tienen ediciones distintas. Progresión por áreas, objetivos y bifurcaciones, comparaciones, variables, timers y cadenas. Cámara ajustable e inclinación opcional. Linux pasa progression (12), race_scene (29), drive (32), canvas (17) y las regresiones de aventura y bosque. Se amplían las comprobaciones Windows y Web para carreras. Por verificar el paquete de distribución y el emulador.
+
+Séptimo incremento · añadido el arranque táctil del APK de carreras en el emulador API 33, con captura de orientación, inicio de Ciudad y prueba de dirección. La compilación de la versión debe instalar el mismo APK que se publicará.

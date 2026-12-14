@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Use the same disposable API 33 emulator, after the landscape regression.
+set -euo pipefail
+apk="$1"
+work="$2"
+trap 'adb logcat -d | grep -E "Noel |godot|FATAL EXCEPTION|AndroidRuntime" | tail -60 || true' ERR
+adb shell settings put system user_rotation 0
+adb shell wm size 720x1280
+adb install "$apk"
+adb logcat -c
+adb shell monkey -p org.noel.racing -c android.intent.category.LAUNCHER 1
+wait_for_log() {
+    for _ in {1..55}; do
+        sleep 2
+        adb logcat -d >"$work/racing.log"
+        if grep -E 'SCRIPT ERROR|Program linking failed|FATAL EXCEPTION' "$work/racing.log"; then return 1; fi
+        if grep -F "$1" "$work/racing.log"; then return 0; fi
+    done
+    return 1
+}
+wait_for_log 'Noel runtime | Noel Racing'
+sleep 5
+adb exec-out screencap -p > "$work/portrait.png"
+python3 - "$work/portrait.png" <<'PY'
+from pathlib import Path
+import struct, sys
+w,h=struct.unpack('>II',Path(sys.argv[1]).read_bytes()[16:24])
+print("Android display",w,h)
+assert h>w
+PY
+# Continuar starts a first run when no profile exists.
+adb shell input tap 201 920
+wait_for_log "Noel play | Ciudad | Carreras"
+adb shell input swipe 80 1160 80 1160 700
+wait_for_log 'Noel racing | dirección'
+adb shell pidof org.noel.racing
+adb exec-out screencap -p > "$work/playing.png"
+if [[ -n "${RUNNER_TEMP:-}" ]]; then
+    mkdir -p "$RUNNER_TEMP/race-check"
+    cp "$work/portrait.png" "$work/playing.png" "$RUNNER_TEMP/race-check/"
+    grep 'Noel ' "$work/racing.log" > "$RUNNER_TEMP/race-check/launch.txt"
+fi

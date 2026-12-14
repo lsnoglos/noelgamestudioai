@@ -29,12 +29,16 @@ if [[ -z "${1:-}" ]]; then
     "$sandbox/Godot_v4.7.2-stable_linux.x86_64" --headless --script scripts/export.gd -- Android "$sandbox" "$sandbox/Bosque.nls"
     apk=("$sandbox"/Android-*/*.apk)
     godot="$sandbox/Godot_v4.7.2-stable_linux.x86_64"
+    mkdir -p "$sandbox/race"
+    "$godot" --headless --script scripts/export.gd -- Android "$sandbox/race" "$sandbox/NoelRacing.nls"
+    race=("$sandbox"/race/Android-*/*.apk)
     package=org.noel.bosque
     expected="Noel runtime | Bosque abandonado | 469"
     play="Noel play | El vado | Normal"
 else
     apk=("$1")
     godot="${GODOT_BIN:-godot}"
+    race=("${2:-}")
     package=org.noel.adventure
     expected="Noel runtime | Noel Adventure |"
     play="Noel play | Bosque de la aventura | Normal"
@@ -88,6 +92,10 @@ for _ in {1..40}; do
                 fi
                 if grep -E 'SCRIPT ERROR|Program linking failed|FATAL EXCEPTION' "$sandbox/device.log"; then exit 1; fi
                 adb shell pidof "$package"
+                if [[ -n "${race[0]}" ]]; then
+                    adb shell am force-stop "$package"
+                    bash scripts/android-race.sh "${race[0]}" "$sandbox"
+                fi
                 exit 0
             fi
         done

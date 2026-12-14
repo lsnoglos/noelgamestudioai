@@ -12,7 +12,7 @@ func _init():
 		quit(1)
 		return
 	var exporter=preload("res://exporters/build.gd").new()
-	var ok=exporter.build(db.data,db.root,args[0],args[1],"org.noel.adventure" if db.data.mode=="2D" else "org.noel.bosque")
+	var ok=exporter.build(db.data,db.root,args[0],args[1],"org.noel.adventure" if db.data.mode=="2D" else ("org.noel.racing" if db.data.has("racing") else "org.noel.bosque"))
 	for line in exporter.log: print(line)
 	print("Proyecto temporal: ",exporter.work)
 	quit(0 if ok else 1)
