@@ -94,7 +94,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS.txt
+          src="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
+          raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA"
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          ## Noel Racing · Ciudad bajo la lluvia
+
+          Extrae el ZIP completo en Windows x64 y abre NoelRacing.nls. Para jugar en Android instala el APK de prueba firmado para ARM64 y x86-64. Los tres archivos se verifican con SHA256SUMS.txt.
+
+          ![Ciudad de noche]($raw/docs/vistas/a4/ciudad.jpg)
+
+          [Antes y después de cinco escenas]($src/docs/COMPARATIVA.md) · [Prueba de los dos Qwen y variantes NLS]($src/docs/QWEN.md) · [Guía del editor]($src/docs/INICIO.md) · [Resultados]($src/TEST_REPORT.md)
+
+          Incluye cápsulas por área, Graphics Studio, recetas opcionales de Blender y creación guiada. Los modelos de IA se descargan por separado. Se verificaron los tres destinos sobre el mismo código, la apertura del ZIP portátil y los controles táctiles en el emulador API 33. Pendientes las mediciones en teléfonos físicos y RTX 3070, la instalación de Blender en Windows y el diagnóstico de avisos al cerrar el renderizador Mesa.
+          EOF
           gh release create "v0.2.0-alpha.$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Noel Game Studio AI 0.2 · Alpha $GITHUB_RUN_NUMBER" \
-            --notes "Noel Racing — De chatarra a leyenda. Extrae el ZIP completo en Windows x64 y abre NoelRacing.nls para editar las cuatro pistas. Para jugar en Android basta el APK firmado para pruebas, con ARM64 y x86-64. Se comprobó el arranque táctil en emulador API 33. Pendientes los sensores, vibración y rendimiento en teléfono físico. La IA es opcional. Las sumas SHA-256 cubren los tres archivos. Consulta la guía incluida y TEST_REPORT.md en main." \
+            --notes-file "$RUNNER_TEMP/notes.md" \
             NoelGameStudioAI-Win64.zip NoelRacing.nls NoelRacing-Android.apk SHA256SUMS.txt

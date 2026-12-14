@@ -1,4 +1,14 @@
-# Estado de implementación · Noel Racing y autoría 2D
+# Estado de implementación · evolución gráfica
+
+Godot 4.7.2 y NLS 1. [Guía](docs/INICIO.md) · [Comparativa](docs/COMPARATIVA.md) · [Qwen](docs/QWEN.md)
+
+Los proyectos nuevos 3D pueden usar 17 cápsulas versionadas por área, mapas PNG por instancia y cinco perfiles. La plantilla Racing usa diez GLB del catálogo de Blender y las cápsulas compartidas. El asistente combina plantillas y recursos registrados. Se mantienen las herramientas independientes de personajes, eventos, audio, misiones y controles. Estas últimas aún no se exponen todas como cápsulas individuales. Las operaciones 2D siguen usando su registro especializado.
+
+Hay 14 tipos de receta y detalle configurable durante la generación. El generador de vehículos incluye geometría básica de asiento y tablero detrás de cristales tintados. Las variantes se crean antes de exportar. No hay cambio dinámico de mallas LOD, importación libre de HDRI, Terrain3D ni generación de cualquier género desde texto. Los cielos son dos panoramas CC0 y la opción procedural. El editor usa Compatibility, y el juego exportado puede solicitar Forward+ o Mobile. El perfil Equilibrado de Racing conserva Compatibility. La evidencia visual corresponde a esa opción.
+
+---
+
+## Entrega anterior · Noel Racing y autoría 2D
 
 Corte del 14 de diciembre de 2026. Godot 4.7.2 y NLS 1. Se conservan los recorridos anteriores. La nueva plantilla permite editar, probar y exportar un juego de conducción vertical. Consulta las [pruebas](TEST_REPORT.md) y la [guía de uso](docs/INICIO.md).
 

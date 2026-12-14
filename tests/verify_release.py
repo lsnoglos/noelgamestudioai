@@ -61,6 +61,15 @@ def verify(folder):
             fields = (fields - {"progression", "sounds"}) | {"racing"}
             check([x["course"]["biome"] for x in game["levels"]] == ["Ciudad", "Campo", "Costa", "Volcanes"], "Circuit order")
             check(game["graphics"]["height"] > game["graphics"]["width"], "Portrait display")
+        if racing and data["graphics"].get("profile"):
+            ids = {item["key"] for item in game["levels"][0]["capsules"]}
+            check({"city", "rain", "wet", "reflections", "traffic", "garage", "ambience"} <= ids, "City dependencies")
+            check("water" in {item["key"] for item in game["levels"][2]["capsules"]}, "Coast")
+            check(all("assets/assets/"+key+"_hdr.png.bytes" in apk.namelist() for key in ("sky", "dusk")), "Environment")
+            check(not any("blender" in k.lower() or k.endswith(".py") for k in apk.namelist()), "Editor dependencies")
+            with ZipFile(folder / "NoelGameStudioAI-Win64.zip") as bundle:
+                for item in ("noel_model.py", "BLENDER-COPYING.txt"):
+                    check(bundle.getinfo("NoelGameStudioAI/tools/" + item).file_size > 0, item)
         check(set(game) == fields | {"assets"}, "APK fields")
         for key in fields:
             check(game[key] == data[key], key)

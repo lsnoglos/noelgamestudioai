@@ -1,4 +1,14 @@
-# Informe de pruebas · Noel Racing
+# Pruebas de evolución gráfica · 14 de diciembre de 2026
+
+En Linux x86-64, Godot 4.7.2 ejecutó los 19 programas de scripts/alpha.sh con 264 comprobaciones PASS individuales. Las rutas de Adventure y Bosque acabaron con 2080 y 650 puntos. La simulación de carreras recorrió 446,4 km en 7236,3 segundos simulados y completó las mejoras. Las pruebas nuevas cubrieron cápsulas (29), perfiles y PBR (11), modelos (12), generación urbana (6), guía (9) y composición (6). El PCK local abrió los tres proyectos. Se compararon ambos APK de la prueba de edición con sus proyectos, incluyendo clásico a 126 km/h, deportivo a 159 km/h y desplazamiento de la fachada de −16 a −19 m. Se verificaron las firmas y ambas arquitecturas.
+
+Además se probó Blender 4.3.2 desde el servicio de edición y la recuperación de un GLB generado. El exportador gLTF avisó que Draco no estaba instalado. Los GLB se generaron sin esa compresión. Qwen3 eligió la plantilla Racing y el deportivo desde Inicio con 251 tokens de entrada y 60 de salida. La prueba de modificación con los dos modelos, sus consumos y archivos están en [Qwen](docs/QWEN.md). Ver [mediciones y capturas](docs/COMPARATIVA.md).
+
+No hay mediciones en RTX 3070, teléfono físico ni instalación del ZIP de Blender para Windows. La vista de Compatibility usa reflejos del entorno y aproximaciones de luz en charcos. Las capturas de Mesa notifican texturas pendientes al salir. Los resultados de plataforma y la descarga requieren validación en la publicación.
+
+---
+
+## Entrega anterior · Noel Racing
 
 14 de diciembre de 2026. En Linux con Godot 4.7.2 pasaron los 13 programas de prueba de la compilación. Los que imprimen comprobaciones individuales registraron 188 resultados PASS. Los recorridos de Adventure y Bosque terminaron con 2080 y 650 puntos. La conducción automatizada completó 446,4 km en 7236,3 segundos simulados. Se compararon los dos APK de carreras con sus NLS mediante apksigner, aapt y lectura de los campos y recursos. Las pruebas de inferencia real con Qwen3 8B y Qwen2.5 Coder 7B en CPU validaron Costa, cuatro cedros, Cometa GT, precio del taller, reapertura y deshacer.
 
