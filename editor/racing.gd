@@ -128,10 +128,3 @@ static func inspector(p):
 	for t in [["Vidas","lives",1,9,1],["Premio ($)","reward",1,10000,1],["Veterinario ($)","fine",0,10000,1],["Precio base ($)","price",1,10000,1],["Recarga (s)","charge",1,120,1],["Corazones","hearts",0,.5,.01]]:
 		p.number(t[0],"racing",t[1],d.racing[t[1]],t[2],t[3],t[4])
 	ui.check(p.body,"Acelerar al iniciar",d.racing.auto,func(v):p.update("racing","auto",v))
-	p.section("Añadir circuito")
-	for theme in Road.BIOMES:
-		p.button("+ "+theme,func():
-			var copy=d.duplicate(true)
-			circuit(copy,theme,a.course.length,a.course.traffic)
-			app.commit(copy,"Circuito añadido")
-			if app.db.data.levels.size()==copy.levels.size(): app.switch_level(copy.levels.size()-1))
