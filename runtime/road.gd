@@ -42,6 +42,8 @@ static func heart_texture():
 	return heart_icon
 
 var rust
+var showroom
+var headlight
 
 func model(key):
 	var item=bank.fetch(data.assets[key],folder)
@@ -106,18 +108,41 @@ func build(doc,path,index,state):
 		add_child(water)
 	for item in area.objects:
 		if item.hidden or item.role=="jugador": continue
+		if batch(item): continue
 		for copy in range(ceili(220.0/area.depth)):
 			var node=model(item.asset)
 			node.scale=Vector3.ONE*item.scale
 			bank.appearance(node,item,doc.graphics,path)
 			props.append([node,item,copy])
+	for group in batches.values():
+		for part in group.parts: part[0].instance_count=group.items.size()*ceili(220.0/area.depth)
 	hero=model(drive.car.asset)
 	bank.appearance(hero,drive.car,doc.graphics,path)
 	hero.scale=Vector3.ONE*drive.car.scale
+	if C.find(area,"light")>=0:
+		headlight=SpotLight3D.new()
+		headlight.position=Vector3(0,.8,-1.95)
+		headlight.rotation_degrees.x=-8
+		headlight.spot_range=25
+		headlight.spot_angle=38
+		headlight.spot_attenuation=1.3
+		headlight.light_color=Color("fff4d3")
+		headlight.light_energy=11
+		hero.add_child(headlight)
 	shadow=MeshInstance3D.new()
 	shadow.mesh=PlaneMesh.new()
-	shadow.mesh.size=Vector2(2.25,4.35)*drive.car.scale
-	shadow.material_override=Terrain.material(Color("181e29"))
+	shadow.mesh.size=Vector2(3.56,5.93)*drive.car.scale
+	var shade=StandardMaterial3D.new()
+	shade.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	var blob=GradientTexture2D.new()
+	blob.gradient=Gradient.new()
+	blob.gradient.colors=PackedColorArray([Color("040812ef"),Color("04081200")])
+	blob.fill=GradientTexture2D.FILL_RADIAL
+	blob.fill_from=Vector2(.5,.5)
+	blob.fill_to=Vector2(1,.5)
+	shade.albedo_texture=blob
+	shadow.material_override=shade
 	add_child(shadow)
 	particles=CPUParticles3D.new()
 	particles.emitting=false
@@ -148,7 +173,7 @@ func rust_map():
 		for x in 128:
 			var n=noise.get_noise_2d(x,y)
 			var c=Color.WHITE.darkened(clampf(n*.17,0,.13))
-			if n< -.16: c=Color("99401c").lerp(Color("3a1e19"),clampf((-n-.16)*2,0,1))
+			if n< -.285: c=Color("99401c").lerp(Color("3a1e19"),clampf((-n-.16)*2,0,1))
 			img.set_pixel(x,y,c)
 	img.generate_mipmaps()
 	rust=ImageTexture.create_from_image(img)
@@ -158,11 +183,16 @@ func finish_car(node,col,parts):
 	for piece in node.find_children("*","MeshInstance3D",true,false):
 		if piece.name.begins_with("Sport"): piece.visible=parts[9]>0
 		if not piece.name.begins_with("Paint"): continue
-		var paint=Terrain.material(col,.22 if parts[7] else .8)
-		paint.metallic=.38 if parts[7] else .03
+		var source=piece.get_surface_override_material(0)
+		if not source: source=piece.mesh.surface_get_material(0)
+		if source and not source is BaseMaterial3D: continue
+		var paint=source.duplicate() if source else Terrain.material(col,.35)
+		paint.albedo_color=col
+		if not paint.roughness_texture: paint.roughness=.17 if parts[7] else .37
+		if not paint.metallic_texture: paint.metallic=.67 if parts[7] else .32
 		if parts[8]==0:
 			paint.albedo_color=col.lerp(Color("d8c7b3"),.37)
-			paint.albedo_texture=rust_map()
+			if not paint.albedo_texture: paint.albedo_texture=rust_map()
 		paint.cull_mode=BaseMaterial3D.CULL_DISABLED
 		piece.material_override=paint
 
@@ -256,16 +286,30 @@ func frame(dt,mode):
 		chunk=floori(s/4.0)
 		pavement()
 	var pos=point(drive.lane,.05,s)
+	var exhibit=mode=="garage" and C.find(area,"garage")>=0
+	if exhibit and not showroom:
+		showroom=preload("res://runtime/showroom.gd").new()
+		add_child(showroom)
+		showroom.setup(rig.env)
+	if showroom:
+		showroom.visible=exhibit
+		showroom.position=pos
+		cam.environment=showroom.environment if exhibit else null
+		road.visible=not exhibit
+		if water: water.visible=not exhibit
+		if rig.rain: rig.rain.visible=not exhibit
+	if headlight: headlight.visible=not exhibit and rig.dark>.3
 	hero.position=pos+Vector3.UP*drive.jump_y
 	hero.rotation=Vector3(drive.vertical*.016,drive.angle(s)-drive.turn*.116,-drive.turn*.041)
 	shadow.position=pos-Vector3.UP*.016
 	shadow.rotation.y=hero.rotation.y
 	hero.visible=mode!="play" or drive.immune<=0 or int(drive.immune*12)%3!=0
+	stream_props(s,exhibit)
 	for entry in props:
 		var node=entry[0]
 		var item=entry[1]
 		var at=fposmod(-item.z-s+19,area.depth)+s-19+entry[2]*area.depth
-		node.visible=at-s<186
+		node.visible=not exhibit and at-s<minf(186,data.graphics.get("distance",186))
 		if not node.visible: continue
 		node.position=point(item.x-area.road_x,item.y,at)
 		node.rotation.y=deg_to_rad(item.angle)+drive.angle(at)
@@ -273,6 +317,7 @@ func frame(dt,mode):
 	for o in drive.actors:
 		active[o.id]=true
 		var node=traffic[o.id] if traffic.has(o.id) else obstacle(o)
+		node.visible=not exhibit
 		node.position=point(o.x,.052,s+o.z)
 		node.rotation.y=drive.angle(s+o.z)+(PI if o.kind=="car" else -PI*.5)
 		if o.kind=="dog": node.position.y+=absf(sin(time*13))*.11
@@ -296,3 +341,47 @@ func frame(dt,mode):
 		cam.look_at(point(drive.lane*.48,1.2,s+10))
 		cam.h_offset=data.touch.get("camera_x",.5)*-4+2
 		cam.v_offset=(data.touch.get("camera_y",.65)-.65)*6
+
+# Repeated, unmodified procedural models share one instanced draw per material.
+# Imported rigs and custom PBR/tinted instances keep their own scene.
+var batches={}
+func batch(item):
+	if item.tint or item.has("pbr") or not data.assets[item.asset].has("recipe"): return false
+	if not item.asset in batches:
+		var first=bank.fetch(data.assets[item.asset],folder)
+		if not first: return false
+		if bank.animator(first):
+			first.free()
+			return false
+		var parts=[]
+		for p in first.find_children("*","MeshInstance3D",true,false):
+			var local=p.transform
+			var parent=p.get_parent()
+			while parent!=first:
+				if parent is Node3D: local=parent.transform*local
+				parent=parent.get_parent()
+			var inst=MultiMeshInstance3D.new()
+			inst.multimesh=MultiMesh.new()
+			inst.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+			inst.multimesh.mesh=p.mesh
+			add_child(inst)
+			parts.append([inst.multimesh,first.transform*local])
+		first.free()
+		batches[item.asset]={"parts":parts,"items":[]}
+	batches[item.asset].items.append(item)
+	return true
+
+func stream_props(s,exhibit):
+	var limit=minf(data.graphics.distance,186)
+	for group in batches.values():
+		var count=0
+		if not exhibit:
+			for item in group.items:
+				var at=fposmod(-item.z-s+19,area.depth)+s-19
+				while at-s<limit:
+					var basis=Basis(Vector3.UP,deg_to_rad(item.angle)+drive.angle(at)).scaled(Vector3.ONE*item.scale)
+					var xform=Transform3D(basis,point(item.x-area.road_x,item.y,at))
+					for part in group.parts: part[0].set_instance_transform(count,xform*part[1])
+					count+=1
+					at+=area.depth
+		for part in group.parts: part[0].visible_instance_count=count

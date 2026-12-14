@@ -65,7 +65,7 @@ static func build(parent:Node3D,a:Dictionary):
 	rng.seed=304
 	var poses=[]
 	var colors=[]
-	if a.road and preload("res://runtime/capsules.gd").find(a,"surface")>=0:
+	if (a.road or preload("res://runtime/capsules.gd").find(a,"city")>=0) and preload("res://runtime/capsules.gd").find(a,"surface")>=0:
 		for pair in banks:
 			if pair[1]>pair[0]: slab(parent,Vector3(a.road_x,.002,(pair[0]+pair[1])*.5),Vector3(a.road_width,.012,pair[1]-pair[0]),preload("res://runtime/surfaces.gd").asphalt(a,true))
 	elif a.road:

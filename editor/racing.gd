@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared by Home, the inspector, NLS builder and the local model's registry.
 const M=preload("res://runtime/model.gd")
 const Road=preload("res://runtime/drive.gd")
+const C=preload("res://runtime/capsules.gd")
 const LAND=["#667580","#78a650","#e4c792","#5b4650"]
 
 static func create(title="Noel Racing — De chatarra a leyenda"):
@@ -12,12 +13,12 @@ static func create(title="Noel Racing — De chatarra a leyenda"):
 	d.assets=M.read("res://assets/roadkit.json")
 	var kit=M.read("res://assets/kit.json")
 	for key in ["cedro","roble","ceiba","ambar","cabana","roca","mata"]: d.assets[key]=kit[key]
+	d.assets.merge(M.read("res://assets/avenue.json"),true)
 	d.levels=[]
 	d.rules=[]
 	d.graphics.width=720
 	d.graphics.height=1280
-	d.graphics.distance=230
-	d.graphics.shadows=false
+	preload("res://runtime/quality.gd").profile(d.graphics,"Equilibrado")
 	d.menu.accent="#ffcc55"
 	d.menu.lose="Game Over"
 	d.tempo=164
@@ -69,6 +70,13 @@ static func circuit(d,theme,length_m,traffic):
 				prop(d,a,["cedro","roble","ceiba","ambar","roca"][posmod(3*i+side,5)] if n!=3 else "roca",(10+i%4)*side,z,.68+(i%3)*.37)
 				if n==1 and i%3==1: prop(d,a,"cabana",21*side,z,1.22)
 				if i%3==0: prop(d,a,"volcan" if n==3 else "hill",46*side,z,.8+posmod(i+side,3)*.29)
+	for key in ["drive","garage","traffic","surface","reflections"]: C.install(d,a,key)
+	C.install(d,a,"light",[21,14.6,10.0,17.59][n])
+	C.install(d,a,"fog",[.004,.0023,.0021,.005][n])
+	if n==0:
+		C.install(d,a,"city",6)
+		C.install(d,a,"rain",.76)
+	if n==2: C.install(d,a,"water",1.35)
 	d.levels.append(a)
 	return true
 

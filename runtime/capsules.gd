@@ -67,10 +67,12 @@ static func install(d,a,key,v=null):
 		if not install(d,a,dep): return false
 	var pos=find(a,key)
 	if pos>=0:
-		if v!=null: a.capsules[pos].value=v
+		if v==null or a.capsules[pos].value==v: return true
+		a.capsules[pos].value=v
 	else:
 		if a.capsules.size()>=64: return false
 		a.capsules.append({"uid":Crypto.new().generate_random_bytes(8).hex_encode(),"key":key,"version":1,"value":t[5] if v==null else v})
+	if key in ["city","forest"]: populate(d,a,key)
 	return true
 
 static func change(d,a,op,key,v=null,uid=""):
@@ -88,4 +90,35 @@ static func change(d,a,op,key,v=null,uid=""):
 			c.uid=Crypto.new().generate_random_bytes(8).hex_encode()
 			a.capsules.append(c)
 		"remove": a.capsules.remove_at(pos)
+	if key in ["city","forest"] and op!="duplicate": populate(d,a,key)
 	return check(d,a)==""
+
+## Materialize editable instances on changes. Runtime reads the saved layout only.
+static func populate(d,a,key):
+	var m=load("res://runtime/model.gd")
+	var n=int(read(a,key,0))
+	a.objects=a.objects.filter(func(o):return o.get("generator","")!=key or o.locked)
+	if n==0: return
+	var catalog=m.read("res://assets/avenue.json")
+	var built=a.objects.any(func(o):return o.role=="edificio" and o.get("asset") in ["hotel","tower"])
+	var dz=a.depth/n
+	for i in n:
+		var z=(i+.5)*dz-a.depth/2
+		for side in [-1,1]:
+			if key=="forest" and side!=(1 if i%2 else -1): continue
+			var layout={}
+			if key=="forest": layout["cedro" if i%3 else "roble"]=a.road_width*.5+3+i%4
+			else:
+				layout["tower" if i%3 else "hotel"]=a.road_width*.5+(22 if built else 9)
+				if not built: layout["lamp"]=a.road_width*.5+1.9
+			for kind in layout:
+				var asset=kind
+				if asset in d.assets and d.assets[asset].sha256!=catalog[kind].sha256: asset="avenue_"+kind
+				if not asset in d.assets: d.assets[asset]=catalog[kind].duplicate(true)
+				var x=a.road_x+side*minf(layout[kind],a.width*.45)
+				var obj=m.instance(asset,d.assets[asset],x,z)
+				obj.generator=key
+				obj.angle=(0 if side<0 else 180) if kind=="lamp" else -90*side
+				if kind in ["tower","hotel"]:
+					obj.scale=minf(dz/14.0,1.18+(i%3)*.14 if built else .92)
+				if obj.scale>=.05: a.objects.append(obj)

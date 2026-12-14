@@ -45,5 +45,7 @@ func run():
 	app.db.data.graphics.exposure=-12
 	test(F.M.check(app.db.data)!="","Rechazar exposición inválida")
 	home.queue_free()
-	for i in 6: await process_frame
+	for i in 12:
+		OS.delay_msec(16)
+		await process_frame
 	quit(1 if n else 0)

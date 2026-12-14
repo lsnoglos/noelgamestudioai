@@ -53,7 +53,7 @@ func setup(d,a,environment,light,playing):
 	env.reflected_light_source=Environment.REFLECTION_SOURCE_SKY if C.read(a,"reflections",1)>0 else Environment.REFLECTION_SOURCE_DISABLED
 	env.background_mode=Environment.BG_SKY
 	env.sky=Sky.new()
-	env.sky.radiance_size=Sky.RADIANCE_SIZE_128
+	env.sky.radiance_size=Sky.RADIANCE_SIZE_64 if not forward else Sky.RADIANCE_SIZE_128
 	sun.shadow_enabled=settings.shadows
 	sun.shadow_bias=.042
 	sun.shadow_normal_bias=1.35
@@ -80,17 +80,17 @@ func update_sun():
 			var sky=PanoramaSkyMaterial.new()
 			sky.panorama=textures[key]
 			env.sky.sky_material=sky
-	env.background_energy_multiplier=lerpf(1.52 if name=="Nubes" else .74,.064,dark)*C.read(area,"reflections",1)
+	env.background_energy_multiplier=lerpf(.91 if name=="Nubes" else .64,.126,dark)*C.read(area,"reflections",1)
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color=Color("c4dbff").lerp(Color("f8c693"),dusk).lerp(Color("819bdf"),dark)
-	env.ambient_light_energy=lerpf(.56,.44,dark)
+	env.ambient_light_energy=lerpf(.38,.39,dark)
 	env.fog_enabled=true
 	env.fog_density=C.read(area,"fog",.0038)
 	env.fog_light_color=Color("c5ddfa").lerp(Color("ffc593"),dusk).lerp(Color("29376d"),dark)
 	env.fog_sky_affect=.23
 	sun.rotation_degrees=Vector3(-maxf(18,absf(phase)*55),-54+(hour-15)*6,0)
 	sun.light_color=Color("fff1d5").lerp(Color("ffae64"),dusk).lerp(Color("829eff"),dark)
-	sun.light_energy=area.sun*lerpf(1.05,.32,dark)
+	sun.light_energy=area.sun*lerpf(.76,.23,dark)
 
 func precipitation():
 	rain=CPUParticles3D.new()
