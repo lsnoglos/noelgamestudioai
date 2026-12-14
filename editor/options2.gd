@@ -24,7 +24,6 @@ func draw(panel):
 		"Propiedades","Personajes": properties()
 
 func world():
-	p.line("Área","area","name",a.name)
 	p.number("Ancho (px)","area","width",a.width,256,100000,1)
 	p.number("Alto (px)","area","height",a.height,256,50000,1)
 	p.number("Cuadrícula","area","grid",a.grid,1,512,1)
@@ -38,7 +37,6 @@ func world():
 	p.section("Tamaño del pincel · 0 usa el original")
 	UI.number(body,"Ancho",stage.tile_size.x,0,8192,1,func(v):stage.tile_size.x=v)
 	UI.number(body,"Alto",stage.tile_size.y,0,8192,1,func(v):stage.tile_size.y=v)
-	p.story.areas(p)
 	p.section("Rondas")
 	p.number("Incremento","progression","growth",d.progression.growth,0,1,.01)
 	p.number("Límite","progression","cap",d.progression.cap,1,100,1)
@@ -99,7 +97,8 @@ func layers():
 	UI.check(flags,"Bloquear",l.locked,func(v):change("locked",v))
 	for t in [["Opacidad","opacity",0,1,.05],["Parallax","parallax",0,2,.05],["Velocidad","speed",-500,500,1],["Repetición","repeat",0,100000,32]]:
 		UI.number(body,t[0],l[t[1]],t[2],t[3],t[4],func(v):change(t[1],v))
-	p.text("Grupo · escribe el mismo nombre en varias capas. Vacía para separar.")
+	p.section("Grupo de capas")
+	p.text("La capa seleccionada es "+l.name+". Escribe el mismo nombre de grupo en otras capas para controlarlas juntas; deja vacío para separarla. Ctrl+G agrupa objetos seleccionados, no capas.")
 	UI.field(body,l.get("group",""),func(v):change("group",v.strip_edges().left(40)))
 	if l.get("group",""):
 		UI.check(body,"Mostrar grupo",l.visible,func(v):change("group_visible",v))
