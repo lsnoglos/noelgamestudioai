@@ -106,7 +106,6 @@ static func inspector(p):
 	var app=p.app
 	var vehicle=Road.player(a)
 	p.section("Circuito · "+a.course.biome)
-	p.line("Nombre","area","name",a.name)
 	p.text("Este módulo se repite a lo largo del recorrido. Edita la decoración en planta o en 3D.")
 	for t in [["Recorrido (m)","length",200,50000,50],["Tráfico ×","traffic",.25,3,.05],["Curvas","bends",0,2,.05],["Semilla","seed",0,100000000,1]]:
 		p.number(t[0],"course",t[1],a.course[t[1]],t[2],t[3],t[4])
@@ -128,10 +127,3 @@ static func inspector(p):
 	for t in [["Vidas","lives",1,9,1],["Premio ($)","reward",1,10000,1],["Veterinario ($)","fine",0,10000,1],["Precio base ($)","price",1,10000,1],["Recarga (s)","charge",1,120,1],["Corazones","hearts",0,.5,.01]]:
 		p.number(t[0],"racing",t[1],d.racing[t[1]],t[2],t[3],t[4])
 	ui.check(p.body,"Acelerar al iniciar",d.racing.auto,func(v):p.update("racing","auto",v))
-	p.section("Añadir circuito")
-	for theme in Road.BIOMES:
-		p.button("+ "+theme,func():
-			var copy=d.duplicate(true)
-			circuit(copy,theme,a.course.length,a.course.traffic)
-			app.commit(copy,"Circuito añadido")
-			if app.db.data.levels.size()==copy.levels.size(): app.switch_level(copy.levels.size()-1))

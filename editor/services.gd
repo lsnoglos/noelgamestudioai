@@ -24,6 +24,7 @@ var info=""
 var agent_log=""
 var prompt=""
 var proposal={}
+var area_only=false
 var revision=-1
 var level=-1
 var worker:Thread
@@ -232,8 +233,8 @@ func remove_model():
 	app.panel.draw()
 	report("Modelo enviado a la papelera")
 
-func ask(text):
-	if pid>0 or app.game: return report("Termina la otra operación antes de generar")
+func ask(text,only_area=false):
+	if pid>0 or app.game or worker or target or ai.pid>0: return report("Termina la otra operación antes de generar")
 	if not model_path: return report("Descarga o selecciona un GGUF")
 	if ai.config.gpu>0:
 		var mem=hardware.sample()
@@ -241,18 +242,23 @@ func ask(text):
 	if not text.strip_edges(): return
 	revision=app.db.revision
 	level=app.idx
+	area_only=only_area
 	prompt=text
 	proposal={}
 	ai.model=model_path
 	app.tools.root=app.db.root
+	app.tools.area_scope=level if area_only else -1
 	ai.ask(prompt,app.tools,app.db.data,app.idx,app.selected)
+	app.tools.area_scope=-1
 
 func review(value):
 	if revision!=app.db.revision or level!=app.idx:
 		agent_log="El proyecto cambió. Genera una propuesta nueva."
 		return
 	var next={}
-	if not app.flat and is_model(value):
+	if area_only:
+		next=app.tools.plan_area(app.db.data,level,value)
+	elif not app.flat and is_model(value):
 		if Studio.valid(value.ops[0].get("recipe")): next={"valid":true}
 		else:
 			agent_log="Parámetros de modelo no admitidos"
@@ -264,15 +270,15 @@ func review(value):
 	proposal=value
 	agent_log="Revisar antes de aplicar\n"+JSON.stringify(value.ops,"  ")
 	if ai.usage: agent_log+="\nTokens · %d de entrada y %d de salida"%[ai.usage.get("prompt_tokens",0),ai.usage.get("completion_tokens",0)]
-	if app.page=="Asistente IA": app.panel.draw()
+	if app.page=="Asistente IA" or (area_only and app.page=="Mundos"): app.panel.draw()
 
 func accept():
 	if not proposal or app.game or app.idx!=level or app.db.revision!=revision: return report("Propuesta caducada")
-	if not app.flat and is_model(proposal):
+	if not area_only and not app.flat and is_model(proposal):
 		generate_model(proposal.ops[0].recipe,prompt)
 		proposal={}
 		return
-	var d=app.tools.plan(app.db.data,level,proposal)
+	var d=app.tools.plan_area(app.db.data,level,proposal) if area_only else app.tools.plan(app.db.data,level,proposal)
 	if not d: return report(app.tools.error)
 	d.memory.append({"request":prompt.left(400),"actions":proposal.ops.map(func(o): return o.tool)})
 	if d.memory.size()>40: d.memory.pop_front()
@@ -376,7 +382,7 @@ func _process(_dt):
 	if is_instance_valid(progress):
 		var text=info
 		if target: text="Descargando · %.1f MB"%((offset+request.get_downloaded_bytes())/1048576.0)
-		if app.page=="Asistente IA" and agent_log: text=agent_log
+		if (app.page=="Asistente IA" or (area_only and app.page=="Mundos")) and agent_log: text=agent_log
 		if worker: text="Compilando "+platform+"…"
 		progress.text=text.right(900)
 

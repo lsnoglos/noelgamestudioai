@@ -30,7 +30,8 @@ func choose(row):
 	app.stage.active_layer=get_item_metadata(row)
 	app.stage.manual_layer=true
 	app.stage.queue_redraw()
-	app.navigate("Capas")
+	if app.page=="Capas": app.panel.draw()
+	else: app.message("Capa activa · "+app.area().layers[app.stage.active_layer].name+" · Doble clic para propiedades")
 
 func _get_drag_data(at):
 	var row=get_item_at_position(at,true)

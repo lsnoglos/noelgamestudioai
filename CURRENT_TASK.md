@@ -12,3 +12,11 @@ Base comprobada · [Alpha 3](https://github.com/lsnoglos/noelgamestudioai/releas
 ## Continuidad
 
 Consulta TEST_REPORT.md y docs/QWEN.md. Para otra entrega, perfilar sesiones largas en Android ARM64 y Windows con RTX 3070, medir la calidad Cinematográfico, probar la descarga opcional de Blender en el portátil y aislar los avisos de cierre de los renderizadores de software. Las extensiones de NLS están descritas en docs/NLS.md.
+
+## Mejora de usabilidad de Mundos · rama ux-improvements
+
+- Se reemplazó el formulario permanente por una lista de áreas con miniaturas esquemáticas, selección, edición de nombre y propiedades plegables. Nueva área/circuito usa un diálogo separado.
+- Duplicación, reordenación y eliminación usan el documento validado y el historial; los destinos explícitos se remapean o bloquean cuando se intenta eliminar una referencia.
+- El asistente local se puede usar desde Mundos. Su plan se valida contra el área actual y se rechazan cambios de alcance global o a otras áreas. En 2D una base vacía permite seleccionar una sola plantilla con extras.
+- Se aclararon las acciones de capas y el grupo nombrado. Se añadió tests/worlds.gd al conjunto de pruebas de distribución y Windows.
+- Pendiente de resultados de CI y comprobación visual en Windows; no afirmar aprobación hasta consultar las ejecuciones.
