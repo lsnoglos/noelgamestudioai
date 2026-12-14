@@ -106,7 +106,6 @@ static func inspector(p):
 	var app=p.app
 	var vehicle=Road.player(a)
 	p.section("Circuito · "+a.course.biome)
-	p.line("Nombre","area","name",a.name)
 	p.text("Este módulo se repite a lo largo del recorrido. Edita la decoración en planta o en 3D.")
 	for t in [["Recorrido (m)","length",200,50000,50],["Tráfico ×","traffic",.25,3,.05],["Curvas","bends",0,2,.05],["Semilla","seed",0,100000000,1]]:
 		p.number(t[0],"course",t[1],a.course[t[1]],t[2],t[3],t[4])
