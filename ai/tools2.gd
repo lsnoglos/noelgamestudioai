@@ -3,6 +3,8 @@ extends "res://ai/tools.gd"
 const F=preload("res://editor/platforms.gd")
 func _init():
 	super()
+	for k in tools.keys():
+		if k.begins_with("race."): tools.erase(k)
 	for key in ["characters.auto_setup","objects.create","objects.move","objects.resize","world.resize","world.create_road","world.create_river"]: tools.erase(key)
 	var num={"type":"number"}
 	var txt={"type":"string"}
@@ -32,7 +34,7 @@ func context(d,index,selection):
 				landmarks.append([o.id,o.role,o.x,o.y])
 		areas.append([i+1,a.name,a.width,a.height,a.objects.size(),landmarks.slice(0,10)])
 	var choices={}
-	for k in d.assets: choices[k]=d.assets[k].role
+	for k in d.assets.keys().slice(0,16): choices[k]=d.assets[k].role
 	var hints={}
 	for k in tools: hints[k]=tools[k].params.keys()
 	return {"areas":areas.slice(0,8),"actual":index+1,"selected":selection,"assets":choices,"layers":d.levels[index].layers.map(func(l):return l.name),"tools":hints,"recent":d.memory.slice(-2),"goal":d.goal.left(240),"lives":d.difficulties[mini(1,d.difficulties.size()-1)].lives}

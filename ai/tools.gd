@@ -1,5 +1,7 @@
 extends RefCounted
 const Model=preload("res://runtime/model.gd")
+const Racing=preload("res://editor/racing.gd")
+const RacePlan=preload("res://ai/racing.gd")
 const Setup=preload("res://editor/character3.gd")
 var root=""
 var tools={}
@@ -22,6 +24,20 @@ func _init():
 	register("game.rule","Añade una regla",{"event":{"enum":Model.TRIGGERS},"action":{"enum":["puntos","vidas","curar"]},"value":num},rule)
 	register("objects.configure","Ajusta un parámetro existente",{"id":txt,"key":txt,"value":num},component)
 
+	register("race.circuit","Crea un circuito con ambiente, longitud de 200 a 50000 m y tráfico de 0.25 a 3",{"biome":{"enum":Racing.Road.BIOMES},"length":{"type":"integer","minimum":200,"maximum":50000},"traffic":num},road_edit)
+	register("race.vehicle","Elige un vehículo conducible del catálogo y velocidad máxima entre 45 y 260 km/h",{"asset":txt,"top":{"type":"integer","minimum":45,"maximum":260}},road_edit)
+	register("race.traffic","Densidad de tráfico de 0.25 a 3",{"value":num},road_edit)
+	register("race.trees","Planta entre 1 y 30 árboles del catálogo",{"asset":txt,"count":{"type":"integer","minimum":1,"maximum":30}},road_edit)
+	register("race.workshop","Habilita mejoras con dinero y fija precio base de velocidad",{"price":{"type":"integer","minimum":1,"maximum":10000}},road_edit)
+
+func road_edit(d,a,p,_o):
+	if not d.has("racing"): return false
+	if p.tool=="race.vehicle" and (not p.asset in d.racing.traffic or Racing.Road.player(a).get("locked",false)): return false
+	return Racing.change(d,a,p)
+
+func compact(d,index,prompt):
+	return RacePlan.compact(d,index,prompt,self)
+
 func register(id,description,params,fn,destructive=false):
 	tools[id]={"mode":"3D","requires":["project"],"description":description,"params":params,"run":fn,"destructive":destructive,"permission":"confirm","result":"proyecto validado","error":"límites, tipos o dependencia no válidos"}
 
@@ -43,6 +59,7 @@ func schema(d:Dictionary,prompt=""):
 		var value=match_count.get_string(1)
 		count_limit=clampi(words.get(value,value.to_int()),1,24)
 	for key in tools:
+		if key.begins_with("race.") and not d.has("racing"): continue
 		if requested.size() and not key in requested: continue
 		var props=tools[key].params.duplicate(true)
 		var fields={"tool":{"const":key}}
@@ -58,9 +75,10 @@ func context(d,index,selection):
 		if obj.id==selection or (active.size()<8 and obj.role not in ["árbol","adorno","sólido"]):
 			active.append([obj.id,obj.asset,obj.x,obj.z,obj.components])
 	var inventory={}
-	for key in d.assets: inventory[key]=d.assets[key].role
+	for key in d.assets.keys().slice(0,16): inventory[key]=d.assets[key].role
 	var catalog={}
-	for key in tools: catalog[key]=tools[key].params.keys()
+	for key in tools:
+		if not key.begins_with("race.") or d.has("racing"): catalog[key]=tools[key].params.keys()
 	return {"area":[area.name,area.width,area.depth],"selected":selection,"objects":active,"assets":inventory,"goal":d.goal,"story":d.story.left(350),"recent":d.memory.slice(-3),"tools":catalog}
 
 func reject(msg):
@@ -98,6 +116,7 @@ func plan(d,index,proposal):
 		if op.has("id") and (obj.is_empty() or obj.locked): return reject("Objeto bloqueado o inexistente")
 		if obj and next.get("mode")=="2D" and area.layers.any(func(l):return l.id==obj.layer and l.locked): return reject("Capa bloqueada")
 		if not t.run.call(next,area,op,obj): return reject(error if error else "Revisa los datos de "+op.tool)
+		if op.tool=="race.circuit": area=next.levels.back()
 		error=Model.check(next)
 		if error: return {}
 	return next

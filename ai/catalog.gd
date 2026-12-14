@@ -1,0 +1,55 @@
+extends RefCounted
+## Short read-only projections of the project's registries. No paths or executable code.
+const M=preload("res://runtime/model.gd")
+static func lookup(d,tools,query,limit=16):
+	var q=query.to_lower()
+	var words=q.replace(","," ").replace("."," ").split(" ",false)
+	var ranked=[]
+	for k in d.assets:
+		var e=d.assets[k]
+		var tags=(k+" "+e.label+" "+e.role+" "+e.get("tags","")).to_lower()
+		var score=0
+		for term in words:
+			if term.length()<3: continue
+			if term==k or term==e.label.to_lower(): score+=12
+			elif term in tags: score+=4
+			elif term.trim_suffix("s").trim_suffix("e") in tags: score+=1
+		if score>0 or ranked.size()<limit: ranked.append([score,k])
+	ranked.sort_custom(func(a,b):return a[0]>b[0])
+	var assets={}
+	for pair in ranked.slice(0,limit):
+		var k=pair[1]
+		var e=d.assets[k]
+		var row=[e.label,e.role,e.get("tags","").left(55)]
+		if e.has("w"): row.append([e.w,e.h])
+		if e.get("clips"): row.append(e.clips.keys().slice(0,8))
+		assets[k]=row
+	var items={}
+	for name in tools:
+		if name.begins_with("race.") and not d.has("racing"): continue
+		var spec=tools[name]
+		if Array(words).any(func(w):return w.length()>3 and (w in name or w in spec.description.to_lower())):
+			items[name]=spec.description
+	var features={}
+	if "audio" in q or "sonido" in q or "música" in q: features.audio=M.SOUNDS
+	if "control" in q or "tecla" in q: features.controls=d.keys
+	if "evento" in q or "regla" in q: features.events=[M.TRIGGERS,M.ACTIONS]
+	if "menú" in q or "menu" in q: features.menu=d.menu.keys()
+	if "export" in q or "apk" in q: features.export=["Windows","Android ARM64","Web"]
+	if d.has("racing"):
+		features.templates=preload("res://runtime/drive.gd").BIOMES
+		features.vehicles=d.racing.traffic
+		features.upgrades=preload("res://runtime/drive.gd").PARTS
+	elif d.get("mode")=="2D": features.templates=["Vacía","Básico","Bosque","Fortaleza"]
+	return {"assets":assets,"matches":items,"features":features}
+
+static func inspect_project(d,index,selection,tools,request):
+	var result=lookup(d,tools,request)
+	var a=d.levels[index]
+	result.scene=[a.name,a.width,a.get("height",a.get("depth"))]
+	result.objects=[]
+	for o in a.objects:
+		if o.id==selection or result.objects.size()<6 and o.role in ["jugador","enemigo","jefe","salida","patrulla"]:
+			result.objects.append([o.id,o.asset,o.role,o.components,o.get("animations",{}).keys()])
+	result.recent=d.memory.slice(-2)
+	return result
