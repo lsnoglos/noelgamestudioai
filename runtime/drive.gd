@@ -26,6 +26,7 @@ var jumps=0
 var charge=0.0
 var immune=0.0
 var lives=3
+var rivals=[]
 var civilians=[]
 var street_rng=RandomNumberGenerator.new()
 var actors=[]
@@ -259,18 +260,21 @@ func walk(dt):
 			if o.z>=maxf(23,speed*2.25):
 				o.cross=-signf(o.x)
 				events.append("cruce")
-		if o.cross:
-			o.x+=o.cross*3.35*dt
-			o.walk+=dt*13
-			if o.x*o.cross>=service.side+1.18: o.cross=0
-		else:
-			o.z+=o.direction*dt*1.25
-			o.walk+=dt*7
+		gait(o,dt,service.side)
 		if o.z< -15 or service.gap(distance+o.z)<46 or o.z>225:
 			civilians.erase(o)
 		elif o.z<=2.34 and prev>=-2.34 and absf(lane-o.x)<1.25 and jump_y<1.7 and speed>.1:
 			impact(o)
 			civilians.erase(o)
+
+static func gait(o,dt,edge):
+	if o.cross:
+		o.x+=o.cross*3.35*dt
+		o.walk+=dt*13
+		if o.x*o.cross>=edge+1.18: o.cross=0
+	else:
+		o.z+=o.direction*dt*1.25
+		o.walk+=dt*7
 
 func impact(o):
 	if o.kind=="civil":
@@ -295,7 +299,7 @@ func impact(o):
 			events.append("derrota")
 			save()
 
-func advance(dt,steering,accelerate,brake):
+func advance(dt,steering,accelerate,brake,shared=false):
 	if finished or service.active>=0: return
 	elapsed+=dt
 	immune=maxf(0,immune-dt)
@@ -340,6 +344,7 @@ func advance(dt,steering,accelerate,brake):
 			vertical=0.0
 			jump_y=0.0
 			events.append("caída")
+	if shared: return
 	walk(dt)
 	cooldown-=dt
 	if cooldown<=0 and speed>1:
@@ -353,24 +358,32 @@ func advance(dt,steering,accelerate,brake):
 			if o.x>8:
 				actors.erase(o)
 				continue
-		var dx=absf(o.x-lane)
-		var length=3.85 if o.kind=="car" else 2.35
-		if not o.passed and o.z<=length and prev>=-length and jump_y<1.35 and dx<(1.84 if o.kind=="car" else 1.29):
-			impact(o)
+		if encounter(o,prev):
 			actors.erase(o)
 			if finished: return
-			continue
-		if o.z< -length and not o.passed:
-			o.passed=true
-			if o.kind=="car" and o.get("close",false) and immune<=0:
-				wallet.money+=int(config.reward)
-				events.append("premio")
-				if o.heart:
-					lives+=1
-					events.append("vida")
-				save()
-		if prev>=0 and o.z<0: o.close=dx>=1.84 and dx<3.18 and jump_y<.28 and speed>2
 		if o.z< -12: actors.erase(o)
+	finish_line()
+
+# Collision and passing are per driver, regardless of who owns the traffic.
+func encounter(o,prev):
+	var dx=absf(o.x-lane)
+	var length=3.85 if o.kind=="car" else 2.35
+	if not o.passed and o.z<=length and prev>=-length and jump_y<1.35 and dx<(1.84 if o.kind=="car" else 1.29):
+		impact(o)
+		return true
+	if o.z< -length and not o.passed:
+		o.passed=true
+		if o.kind=="car" and o.get("close",false) and immune<=0:
+			wallet.money+=int(config.reward)
+			events.append("premio")
+			if o.heart:
+				lives+=1
+				events.append("vida")
+			save()
+	if prev>=0 and o.z<0: o.close=dx>=1.84 and dx<3.18 and jump_y<.28 and speed>2
+	return false
+
+func finish_line():
 	if distance>=course.length:
 		finished=true
 		checkpoint={}
