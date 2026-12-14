@@ -265,8 +265,29 @@ func layer_action(action):
 	if game: return
 	var l=area().layers[stage.active_layer]
 	if action=="group":
-		navigate("Capas")
-		return message("Grupo de capas: asigna el mismo nombre a las capas que quieras controlar juntas. Para agrupar objetos, selecciona varios y pulsa Ctrl+G.")
+		var dlg=ConfirmationDialog.new()
+		dlg.title="Grupo de la capa · "+l.name
+		dlg.ok_button_text="Guardar grupo"
+		dlg.cancel_button_text="Cancelar"
+		var root=UI.column(dlg)
+		root.custom_minimum_size.x=365
+		UI.label(root,"Escribe el mismo nombre en las capas que quieras ocultar o bloquear juntas. Deja vacío para separar. Para agrupar objetos, selecciona varios y usa Ctrl+G.",14,UI.DIM,true)
+		var name_field=LineEdit.new()
+		name_field.text=l.get("group","")
+		name_field.placeholder_text="Nombre del grupo"
+		root.add_child(name_field)
+		var original_revision=db.revision
+		var original_idx=idx
+		var original_layer=stage.active_layer
+		dlg.confirmed.connect(func():
+			if db.revision!=original_revision or idx!=original_idx: return message("La escena cambió. Abre el grupo de nuevo.")
+			stage.active_layer=original_layer
+			panel.options2.change("group",name_field.text.strip_edges().left(40)))
+		dlg.visibility_changed.connect(func():
+			if not dlg.visible: dlg.queue_free())
+		add_child(dlg)
+		dlg.popup_centered()
+		return
 	if action=="remove": return confirm("¿Eliminar la capa y sus objetos?",panel.options2.change.bind(action,0))
 	panel.options2.change(action,not l.get(action,false))
 
