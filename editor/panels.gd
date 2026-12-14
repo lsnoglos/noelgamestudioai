@@ -188,7 +188,6 @@ func draw():
 
 func world_options():
 	if d.has("racing"): return preload("res://editor/racing.gd").inspector(self)
-	line("Área","area","name",a.name)
 	number("Ancho (m)","area","width",a.width,10,2000,1)
 	number("Fondo (m)","area","depth",a.depth,10,2000,1)
 	color_field("Terreno","area","ground",a.ground)
