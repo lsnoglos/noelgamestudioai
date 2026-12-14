@@ -1,3 +1,15 @@
+# Pruebas de servicios de ruta · 14 de diciembre de 2026
+
+Se partió de la publicación Alpha 6, commit 7f3af9c. En Linux x86-64 con Godot 4.7.2 pasaron journey (24 comprobaciones de simulación y guardado), route_ops (10 de herramientas, opciones y peatones), stop_scene (10 de controles, reglas y visita), drive (33), capsules (36), race_scene (32), race_plan (1), composition (6) y worlds (17).
+
+El conductor de endurance usó dirección y freno. En 7262,4 segundos simulados recorrió 310,1 km, pagó 125 comidas y logró 97 victorias en 99 carreras. Las victorias por circuito fueron 24, 25, 24 y 24. Es ejecución a paso fijo, no una medida de FPS.
+
+La [prueba con Qwen3 y los proyectos](docs/RUTA.md) incluye consumo medido, variante editable y exportación Web. Las cinco capturas proceden de Godot Compatibility, Mesa llvmpipe a 540 × 960. El monitor de memoria estática de Godot indicó 45,6 a 53,1 MiB en esos cuadros y entre 160 y 262 llamadas de dibujo. No equivalen a la memoria del proceso ni a la VRAM. Al cerrar la sesión gráfica aparecieron cuatro avisos de texturas GL sin liberar y dos objetos pendientes. Sin pruebas en una RTX 3070 o teléfono físico.
+
+La [regresión completa y la distribución](https://github.com/lsnoglos/noelgamestudioai/actions/workflows/alpha.yml) se ejecutan al consolidar en main. Incluyen 23 programas de prueba en Linux, comparación de APK con NLS, verificación de las sumas, emulador API 33 y apertura del portátil en Windows. La publicación depende además de los flujos de Windows, Android y Web en el mismo commit. Consulta el resultado de cada ejecución en GitHub Actions.
+
+---
+
 # Pruebas de evolución gráfica · 14 de diciembre de 2026
 
 En Linux x86-64, Godot 4.7.2 ejecutó los 19 programas de scripts/alpha.sh con 264 comprobaciones PASS individuales. Las rutas de Adventure y Bosque acabaron con 2080 y 650 puntos. La simulación de carreras recorrió 446,4 km en 7236,3 segundos simulados y completó las mejoras. Las pruebas nuevas cubrieron cápsulas (29), perfiles y PBR (11), modelos (12), generación urbana (6), guía (9) y composición (6). El PCK local abrió los tres proyectos. Se compararon ambos APK de la prueba de edición con sus proyectos, incluyendo clásico a 126 km/h, deportivo a 159 km/h y desplazamiento de la fachada de −16 a −19 m. Se verificaron las firmas y ambas arquitecturas.

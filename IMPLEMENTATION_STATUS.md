@@ -2,7 +2,13 @@
 
 Godot 4.7.2 y NLS 1. [Guía](docs/INICIO.md) · [Comparativa](docs/COMPARATIVA.md) · [Qwen](docs/QWEN.md)
 
-Los proyectos nuevos 3D pueden usar 17 cápsulas versionadas por área, mapas PNG por instancia y cinco perfiles. La plantilla Racing usa diez GLB del catálogo de Blender y las cápsulas compartidas. El asistente combina plantillas y recursos registrados. Se mantienen las herramientas independientes de personajes, eventos, audio, misiones y controles. Estas últimas aún no se exponen todas como cápsulas individuales. Las operaciones 2D siguen usando su registro especializado.
+## Servicios de ruta
+
+Hay siete [cápsulas de ruta](docs/RUTA.md) compartidas por los proyectos que usan conducción. La plantilla las instala en los cuatro circuitos. Se pueden agregar a copias anteriores desde Cápsulas o mediante route.install y route.set con revisión y deshacer. El distribuidor conserva el identificador de partida de la muestra Alpha 6. La migración requiere acceso al guardado. Las firmas de depuración en Android pueden ser distintas.
+
+La visita se representa en el simulador y el juego. El trazado de las bahías se deriva de la longitud y disponibilidad de energía. La animación utiliza un personaje procedural y una puerta adicional sobre la carrocería fija. El comercio se limita al menú editable de seis productos. Los peatones siguen aceras y cruces de la ruta. Al reanudar se vuelve a generar el tráfico. Los proyectos 2D mantienen su controlador propio.
+
+El catálogo 3D tiene 24 cápsulas versionadas, filtradas por compatibilidad del proyecto. Se admiten mapas PNG por instancia y cinco perfiles. La plantilla Racing usa diez GLB del catálogo de Blender y las cápsulas compartidas. El asistente combina plantillas y recursos registrados. Se mantienen las herramientas independientes de personajes, eventos, audio, misiones y controles. Estas últimas aún no se exponen todas como cápsulas individuales. Las operaciones 2D siguen usando su registro especializado.
 
 Hay 14 tipos de receta y detalle configurable durante la generación. El generador de vehículos incluye geometría básica de asiento y tablero detrás de cristales tintados. Las variantes se crean antes de exportar. No hay cambio dinámico de mallas LOD, importación libre de HDRI, Terrain3D ni generación de cualquier género desde texto. Los cielos son dos panoramas CC0 y la opción procedural. El editor usa Compatibility, y el juego exportado puede solicitar Forward+ o Mobile. El perfil Equilibrado de Racing conserva Compatibility. La evidencia visual corresponde a esa opción.
 

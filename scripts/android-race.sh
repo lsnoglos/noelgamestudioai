@@ -33,6 +33,9 @@ adb shell input tap 201 920
 wait_for_log "Noel play | Ciudad | Carreras"
 adb shell input swipe 80 1160 80 1160 700
 wait_for_log 'Noel racing | dirección'
+# Same portrait layout as the editor's driving controls. The log is emitted on use.
+adb shell input tap 580 1026
+wait_for_log 'Noel racing | turbo'
 adb shell pidof org.noel.racing
 adb exec-out screencap -p > "$work/playing.png"
 if [[ -n "${RUNNER_TEMP:-}" ]]; then
