@@ -1,3 +1,13 @@
+# Consolidación LAN desde Alpha 7
+
+En la rama feature/local-lan, el registro previo de desarrollo indica 21 comprobaciones de simulación con cuatro pilotos, 12 de sala, 22 de carrera entre dos procesos, 33 de drive y 24 de journey. Qwen3 8B activó LAN en una copia del NLS Alpha 7; [registro](docs/pruebas/lan.json) conserva ambos intentos (308 tokens en total). La variante se guardó, deshizo, reabrió y exportó a Windows según CURRENT_TASK.md. La consolidación no repite la inferencia.
+
+Se incorporaron las pruebas LAN a Linux y Windows, el contrato de exportación (incluida la exclusión en Web), el contraste de la política y los permisos del APK, y la creación de una sala en el emulador antes de la carrera individual. Los resultados de estas nuevas ejecuciones deben consultarse en [Actions](https://github.com/lsnoglos/noelgamestudioai/actions). No se declara aprobación antes de observarlas. La publicación exige las tres comprobaciones de plataforma y la distribución sobre el mismo commit.
+
+Sin prueba de partida Wi-Fi entre teléfonos físicos ni medición de latencia en equipos reales. Los ensayos entre procesos son de red local loopback. [Guía y alcance](docs/LAN.md).
+
+---
+
 # Pruebas de servicios de ruta · 14 de diciembre de 2026
 
 Se partió de la publicación Alpha 6, commit 7f3af9c. En Linux x86-64 con Godot 4.7.2 pasaron journey (24 comprobaciones de simulación y guardado), route_ops (10 de herramientas, opciones y peatones), stop_scene (10 de controles, reglas y visita), drive (33), capsules (36), race_scene (32), race_plan (1), composition (6) y worlds (17).
