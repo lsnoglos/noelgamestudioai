@@ -23,7 +23,11 @@ func _init():
 		test(ok,"Preparar exportación "+platform+" · "+b.error)
 		if not ok: continue
 		var game=JSON.parse_string(FileAccess.get_file_as_string(b.work.path_join("game.noel")))
-		test(game is Dictionary and (not game.has("lan") if platform=="Web" else game.get("lan")==doc.lan),"Política de red "+platform)
+		# JSON reads numbers as floats; compare the same serialized policy on both sides.
+		var expected=JSON.parse_string(JSON.stringify(doc.lan))
+		var actual=game.get("lan") if game is Dictionary else null
+		var matches=game is Dictionary and (not game.has("lan") if platform=="Web" else Policy.valid(actual) and actual==expected)
+		test(matches,"Política de red "+platform+" · "+str(actual))
 		if platform=="Android":
 			var cfg=ConfigFile.new()
 			var loaded=cfg.load(b.work.path_join("export_presets.cfg"))==OK
