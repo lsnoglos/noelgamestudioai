@@ -71,6 +71,7 @@ func schema(d:Dictionary,prompt=""):
 		var value=match_count.get_string(1)
 		count_limit=clampi(words.get(value,value.to_int()),1,24)
 	for key in tools:
+		if area_scope>=0 and not key in AREA_OPS: continue
 		if key.begins_with("race.") and not d.has("racing"): continue
 		if requested.size() and not key in requested: continue
 		var props=tools[key].params.duplicate(true)
@@ -92,6 +93,29 @@ func context(d,index,selection):
 	for key in tools:
 		if not key.begins_with("race.") or d.has("racing"): catalog[key]=tools[key].params.keys()
 	return {"area":[area.name,area.width,area.depth],"selected":selection,"objects":active,"assets":inventory,"goal":d.goal,"story":d.story.left(350),"recent":d.memory.slice(-3),"tools":catalog}
+
+# Scoped editing is selected by the world manager, never by model instructions.
+var area_scope=-1
+const AREA_OPS=["area.build","sprite.place","tiles.paint","layer.add","layer.set","objects.create","objects.move","objects.rotate","objects.resize","objects.delete","objects.configure","behavior.assign","music.assign","capsule.set","capsule.copy","capsule.remove","world.resize","world.create_road","world.create_river","characters.auto_setup","race.vehicle","race.paint","race.traffic","race.trees"]
+
+func plan_area(d,index,proposal):
+	if not proposal is Dictionary or not proposal.get("ops") is Array: return reject("Propuesta de área inválida")
+	for op in proposal.ops:
+		if not op is Dictionary or not op.get("tool") in AREA_OPS: return reject("La herramienta afecta al proyecto, no solo al área")
+		if op.has("area") and op.area!=index+1: return reject("El plan intenta modificar otra área")
+	var next=plan(d,index,proposal)
+	if not next: return {}
+	if next.levels.size()!=d.levels.size(): return reject("El plan intenta crear o eliminar otras áreas")
+	for i in d.levels.size():
+		if i!=index and next.levels[i]!=d.levels[i]: return reject("El plan intenta modificar otra área")
+	# Keep the name entered by the user, even when the factory chooses a theme.
+	next.levels[index].name=d.levels[index].name
+	for key in d:
+		if key in ["levels","assets"]: continue
+		if next.get(key)!=d[key]: return reject("El plan modifica parámetros generales")
+	for key in d.assets:
+		if next.assets.get(key)!=d.assets[key]: return reject("El plan cambia un recurso compartido")
+	return next
 
 func reject(msg):
 	error=msg
