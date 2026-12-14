@@ -36,3 +36,12 @@ Se mantiene la versión 1. La ausencia de estos campos conserva los controladore
 | `touch` | Desplazamiento de cámara y calibración opcional del acelerómetro. |
 
 El NLS guarda el diseño. El archivo local de partida usa el identificador de `racing.save_id` y un sufijo independiente para la vista previa. El saldo, las mejoras, los ajustes y el punto de reanudación permanecen en ese archivo local. La exportación descarta memoria, historial y medios sin usar. El modo visual de capas se queda en el editor.
+
+## Extensiones opcionales de Alpha 4
+
+Se conserva la versión 1 del contenedor. Sin perfil ni cápsulas, los documentos antiguos siguen con sus valores de iluminación y geometría. Se comprobó la apertura de la descarga original de Alpha 3 en el nuevo PCK.
+
+- Cada área puede tener hasta 64 entradas en `capsules`. Una entrada contiene `uid` (16 dígitos hexadecimales), `key`, `version` (1) y un `value` numérico con rango y tipo definidos en el catálogo. La última instancia de cada tipo prevalece. Se comprueba que los requisitos estén instalados antes de la instancia. Eliminar una dependencia necesaria invalida el cambio. Las instancias que crea Ciudad o Arboleda se guardan como objetos editables con un campo `generator`.
+- `graphics.profile` elige un conjunto de valores. `graphics.maps` contiene las fichas de texturas por SHA-256. Cada mapa de `pbr` se resuelve mediante esa tabla. La textura se incluye en el inventario y el paquete una sola vez. Al modificar una instancia se duplican los materiales de sus superficies sin editar el GLB compartido.
+- Una ficha GLB generada incluye la receta declarativa `kind, color, floors, scale, bend, high`. Seleccionar el recurso permite solicitar una variante. Cargar un proyecto o jugar nunca inicia Blender. El editor comprueba las claves, rangos, tipo y color de una receta antes de iniciar el programa instalado. Las entradas de NLS carecen de autoridad para escoger el binario, el script y las rutas de trabajo.
+- Las operaciones aprobadas desde Qwen se anotan en `memory`. El empaquetador excluye esa memoria, los modelos y los programas auxiliares del juego.

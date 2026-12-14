@@ -2,7 +2,15 @@
 
 Editor local para Windows x64, en español, con creación independiente 2D y 3D sobre Godot 4.7.2. Versión preliminar de desarrollo.
 
-[Descargas de la alfa 2](https://github.com/lsnoglos/noelgamestudioai/releases/tag/v0.2.0-alpha.2) · [Inicio rápido](docs/INICIO.md) · [Pruebas](TEST_REPORT.md) · [Alcance y pendientes](IMPLEMENTATION_STATUS.md) · [Licencias](THIRD_PARTY_NOTICES.md)
+[Descargar Alpha 4](https://github.com/lsnoglos/noelgamestudioai/releases/tag/v0.2.0-alpha.4) · [Inicio rápido](docs/INICIO.md) · [Pruebas](TEST_REPORT.md) · [Alcance y pendientes](IMPLEMENTATION_STATUS.md) · [Licencias](THIRD_PARTY_NOTICES.md)
+
+## Crear, iluminar y combinar
+
+Elige **Crear videojuego 2D** o **Crear videojuego 3D**. Puedes comenzar en blanco, modificar una plantilla, pulsar **Sorpréndeme** o pedir una propuesta al modelo local. **Cápsulas** combina funciones por área. **Gráficos** reúne perfiles, cielos, reflejos, clima y mapas de materiales. **Modelos 3D** genera recursos con Blender opcional. Los modelos incluidos y las plantillas funcionan sin descargas adicionales.
+
+[Comparar las cinco escenas](docs/COMPARATIVA.md) · [Captura del APK en Android](docs/vistas/a4/android.png) · [Pruebas con Qwen y dos NLS para abrir](docs/QWEN.md) · [Model Studio](docs/vistas/a4/modelos.jpg)
+
+![Graphics Studio con la ciudad](docs/vistas/a4/studio.jpg)
 
 ## Noel Racing — De chatarra a leyenda
 
@@ -10,28 +18,27 @@ Abre **Noel Racing / 3D** desde Inicio o carga **NoelRacing.nls**. En **Mundos**
 
 | Circuito | Distancia inicial | Entorno |
 | --- | ---: | --- |
-| Ciudad | 2,4 km | Torres, casas, árboles y farolas |
+| Ciudad | 2,4 km | Lluvia nocturna, aceras, luces y pavimento mojado |
 | Campo | 2,9 km | Fincas y carretera rural |
-| Costa | 3,4 km | Playa y mar |
+| Costa | 3,4 km | Oleaje, orilla y montañas |
 | Volcanes | 3,9 km | Laderas de roca y paisaje volcánico |
 
 Elige un circuito y usa A y D para girar, W para acelerar, S para frenar, Espacio para saltar y Esc para pausar. En Android puedes usar los botones o calibrar la inclinación en **Controles**. La conducción sigue las curvas de la ruta y te deja elegir tu posición de lado a lado. Un cruce cercano sin choque suma $35. Un corazón también concede una vida. El nitrógeno lleno permite tres saltos. Los perros cruzan la carretera y una colisión descuenta hasta $150 por gastos veterinarios.
 
 El taller modifica el rendimiento y el acabado del coche. **Continuar** recupera el último punto guardado. **Circuitos** permite correr de nuevo sin borrar el saldo. El APK funciona por sí solo. Para crear una variante con IA puedes activar un modelo GGUF local, revisar sus propuestas y confirmar los cambios en el editor.
 
-<p align="center"><img src="docs/vistas/taller.png" width="260" alt="Taller con el vehículo oxidado"> <img src="docs/vistas/costa.png" width="260" alt="Conducción en Costa con un vehículo de bonificación"></p>
+<p align="center"><img src="docs/vistas/a4/ciudad.jpg" width="246" alt="Ciudad bajo la lluvia"> <img src="docs/vistas/a4/taller.jpg" width="246" alt="Taller iluminado"> <img src="docs/vistas/a4/costa.jpg" width="246" alt="Conducción en Costa"></p>
 
 ## Descargar y probar
 
-| Archivo | Uso |
-| --- | --- |
-| [NoelAdventure-Android.apk](https://github.com/lsnoglos/noelgamestudioai/releases/download/v0.2.0-alpha.2/NoelAdventure-Android.apk) | Juego independiente de prueba para Android ARM64 o x86-64. 57,5 MB. |
-| [NoelGameStudioAI-Win64.zip](https://github.com/lsnoglos/noelgamestudioai/releases/download/v0.2.0-alpha.2/NoelGameStudioAI-Win64.zip) | Editor portátil para Windows de 64 bits. 359,7 MB. |
-| [NoelAdventure.nls](https://github.com/lsnoglos/noelgamestudioai/releases/download/v0.2.0-alpha.2/NoelAdventure.nls) | Plataformas 2D editable con dos áreas, poderes y jefe. |
-| [Bosque.nls](https://github.com/lsnoglos/noelgamestudioai/releases/download/v0.2.0-alpha.2/Bosque.nls) | Copia migrada de la demostración 3D con sus recursos. |
-| [SHA256SUMS.txt](https://github.com/lsnoglos/noelgamestudioai/releases/download/v0.2.0-alpha.2/SHA256SUMS.txt) | Hashes de los cuatro archivos. |
+| Archivo | Uso | Tamaño |
+| --- | --- | ---: |
+| [NoelGameStudioAI-Win64.zip](https://github.com/lsnoglos/noelgamestudioai/releases/download/v0.2.0-alpha.4/NoelGameStudioAI-Win64.zip) | Editor portátil para Windows x64 | 360,6 MB |
+| [NoelRacing.nls](https://github.com/lsnoglos/noelgamestudioai/releases/download/v0.2.0-alpha.4/NoelRacing.nls) | Proyecto editable con cuatro circuitos | 321,3 kB |
+| [NoelRacing-Android.apk](https://github.com/lsnoglos/noelgamestudioai/releases/download/v0.2.0-alpha.4/NoelRacing-Android.apk) | Juego de prueba firmado para ARM64 y x86-64 | 58,0 MB |
+| [SHA256SUMS.txt](https://github.com/lsnoglos/noelgamestudioai/releases/download/v0.2.0-alpha.4/SHA256SUMS.txt) | Sumas para verificar las tres descargas | 263 bytes |
 
-En Android descarga el APK desde el navegador, abre Descargas y selecciona el archivo. Si el enlace se abre dentro de otra aplicación y la descarga no comienza, abre la [publicación en GitHub](https://github.com/lsnoglos/noelgamestudioai/releases/tag/v0.2.0-alpha.2) y busca el APK dentro de **Assets**. Es una compilación de depuración. Las claves temporales pueden cambiar entre compilaciones. Respalda tus datos antes de retirar una instalación con firma diferente.
+En Android descarga el APK desde el navegador, abre Descargas y selecciona el archivo. Si el enlace se abre dentro de otra aplicación y la descarga no comienza, abre la [publicación en GitHub](https://github.com/lsnoglos/noelgamestudioai/releases/tag/v0.2.0-alpha.4) y busca el APK dentro de **Assets**. Es una compilación de depuración. Las claves temporales pueden cambiar entre compilaciones. Respalda tus datos antes de retirar una instalación con firma diferente.
 
 Extrae el ZIP completo, abre **NoelGameStudioAI.exe** y elige una demostración, un NLS existente o un proyecto nuevo. F5 inicia y detiene la prueba. Ctrl+S guarda. Las demostraciones se editan con los mismos paneles, comandos y exportadores que un juego nuevo.
 
@@ -52,7 +59,7 @@ Con Godot 4.7.2 estable accesible como godot desde la raíz se puede ejecutar el
 
 ```sh
 godot --path .
-for test in canvas progression menus drive race_scene race_plan endurance; do
+for test in canvas progression menus drive race_scene race_plan endurance capsules graphics models avenue wizard composition; do
     godot --headless --fixed-fps 60 --script "tests/$test.gd"
 done
 godot --headless --fixed-fps 60 --script tests/studio2.gd

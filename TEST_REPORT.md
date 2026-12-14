@@ -2,9 +2,32 @@
 
 En Linux x86-64, Godot 4.7.2 ejecutó los 19 programas de scripts/alpha.sh con 264 comprobaciones PASS individuales. Las rutas de Adventure y Bosque acabaron con 2080 y 650 puntos. La simulación de carreras recorrió 446,4 km en 7236,3 segundos simulados y completó las mejoras. Las pruebas nuevas cubrieron cápsulas (29), perfiles y PBR (11), modelos (12), generación urbana (6), guía (9) y composición (6). El PCK local abrió los tres proyectos. Se compararon ambos APK de la prueba de edición con sus proyectos, incluyendo clásico a 126 km/h, deportivo a 159 km/h y desplazamiento de la fachada de −16 a −19 m. Se verificaron las firmas y ambas arquitecturas.
 
-Además se probó Blender 4.3.2 desde el servicio de edición y la recuperación de un GLB generado. El exportador gLTF avisó que Draco no estaba instalado. Los GLB se generaron sin esa compresión. Qwen3 eligió la plantilla Racing y el deportivo desde Inicio con 251 tokens de entrada y 60 de salida. La prueba de modificación con los dos modelos, sus consumos y archivos están en [Qwen](docs/QWEN.md). Ver [mediciones y capturas](docs/COMPARATIVA.md).
+Además se probó Blender 4.3.2 desde el servicio de edición y la recuperación de un GLB generado. El exportador glTF avisó que Draco no estaba instalado. Los GLB se generaron sin esa compresión. Qwen3 eligió la plantilla Racing y el deportivo desde Inicio con 251 tokens de entrada y 60 de salida. La prueba de modificación con los dos modelos, sus consumos y archivos están en [Qwen](docs/QWEN.md). Ver [mediciones y capturas](docs/COMPARATIVA.md).
 
-No hay mediciones en RTX 3070, teléfono físico ni instalación del ZIP de Blender para Windows. La vista de Compatibility usa reflejos del entorno y aproximaciones de luz en charcos. Las capturas de Mesa notifican texturas pendientes al salir. Los resultados de plataforma y la descarga requieren validación en la publicación.
+No hay mediciones en RTX 3070, teléfono físico ni instalación del ZIP de Blender para Windows. La vista de Compatibility usa reflejos del entorno y aproximaciones de luz en charcos. Las capturas de Mesa notifican texturas pendientes al salir.
+
+## Publicación [v0.2.0-alpha.4](https://github.com/lsnoglos/noelgamestudioai/releases/tag/v0.2.0-alpha.4)
+
+Revisión [d513e42](https://github.com/lsnoglos/noelgamestudioai/commit/d513e4239f2e59cb00be4b28a6b8a62c77d285fc) en las cuatro ejecuciones de GitHub Actions.
+
+| Verificación | Resultado |
+| --- | --- |
+| [Windows](https://github.com/lsnoglos/noelgamestudioai/actions/runs/49325825251) | Pasó la regresión del editor y arrancaron los tres juegos exportados |
+| [Web](https://github.com/lsnoglos/noelgamestudioai/actions/runs/49325825135) | Chrome inició las tres demostraciones y entró en Ciudad |
+| [Android](https://github.com/lsnoglos/noelgamestudioai/actions/runs/49325825271) | El emulador API 33 inició la partida y registró la entrada táctil |
+| [Publicación](https://github.com/lsnoglos/noelgamestudioai/actions/runs/49325825220) | Se validaron los APK y el portátil abrió las tres muestras NLS antes de publicar |
+
+Se descargaron los cuatro archivos públicos y se verificaron el destino de la etiqueta, las tres sumas SHA-256, el ZIP de Windows, el inventario del NLS y la correspondencia con las áreas, recursos y parámetros del APK. Se comprobó la firma Android con apksigner. Godot 4.7.2 abrió el NLS descargado con el PCK extraído del portátil. También abrió el NLS de la publicación Alpha 3 verificado contra sus propias sumas.
+
+```text
+d9891affe4847bb10d5a023b369f55afe63924d2b8c13e0e6c1b9f18a9bda77f  NoelGameStudioAI-Win64.zip
+6726c57b2ef7912921d1bdcdc6fc864cee6acbe3b8600fc9222f0dbde35c6e5a  NoelRacing.nls
+5eb16561dd0e29ec330d024dbbfcfec8244b0c6a43776f4314720f46349aba7b  NoelRacing-Android.apk
+```
+
+La descarga del APK usa firma de depuración v2 y v3, con bibliotecas ARM64 y x86-64. [Captura del APK en Android API 33](docs/vistas/a4/android.png).
+
+En una prueba adicional de Blender 4.5.13 LTS para Linux, se generaron los 14 tipos con detalle alto o reducido. Godot leyó los 14 GLB. La [prueba de renderizadores](docs/COMPARATIVA.md) usó Vulkan por software y verificó las opciones activas. Las pruebas no incluyeron la descarga de Blender en Windows ni una sesión de juego física.
 
 ---
 

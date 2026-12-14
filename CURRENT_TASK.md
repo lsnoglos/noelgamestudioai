@@ -7,4 +7,8 @@ Base comprobada · [Alpha 3](https://github.com/lsnoglos/noelgamestudioai/releas
 3. Model Studio con 14 tipos de receta. Generamos y validamos 10 GLB del catálogo con Blender 4.3.2. La prueba de integración lanzó Blender desde el servicio, importó una casa de 712 caras y recuperó su receta del NLS. Falta medir la descarga opcional en Windows.
 4. Cuatro circuitos actualizados con el catálogo de Blender, cápsulas y taller iluminado. Pruebas de conducción, planes, edición y generación aprobadas. Ver docs/COMPARATIVA.md para los cinco pares de capturas, mediciones y advertencia de cierre de Mesa.
 5. Guía inicial y planes compactos. Ambos GGUF locales cambiaron Campo por una ciudad nocturna mediante siete operaciones. Se verificaron ambos NLS y sus exportaciones Android. Ver docs/QWEN.md. Las 19 pruebas de compilación pasaron en Linux con 264 comprobaciones individuales.
-6. Pruebas locales de empaquetado aprobadas. El PCK abrió Racing, Adventure y Bosque. Enviar este cambio a los cuatro flujos, comprobar que los tres destinos aprueban el mismo SHA y verificar los cuatro archivos publicados antes de cerrar.
+6. Publicada [v0.2.0-alpha.4](https://github.com/lsnoglos/noelgamestudioai/releases/tag/v0.2.0-alpha.4) desde [d513e42](https://github.com/lsnoglos/noelgamestudioai/commit/d513e4239f2e59cb00be4b28a6b8a62c77d285fc). Los tres destinos y el flujo de publicación finalizaron correctamente sobre esa revisión. Se verificaron las descargas públicas, la firma Android y el PCK. Los cambios posteriores de documentación y capturas no modifican los binarios.
+
+## Continuidad
+
+Consulta TEST_REPORT.md y docs/QWEN.md. Para otra entrega, perfilar sesiones largas en Android ARM64 y Windows con RTX 3070, medir la calidad Cinematográfico, probar la descarga opcional de Blender en el portátil y aislar los avisos de cierre de los renderizadores de software. Las extensiones de NLS están descritas en docs/NLS.md.

@@ -37,3 +37,17 @@ godot --headless --script tests/guide_local.gd -- "$SERVER" "$GGUF"
 ```
 
 Usa rutas absolutas y un directorio de salida vacío. Repite para cada modelo con un directorio diferente. La última prueba cubre la creación guiada de un juego de carreras desde Inicio.
+
+## Pruebas complementarias en CPU
+
+La guía de Inicio recibió una idea de carreras nocturnas, lluvia, reflejos y un deportivo. En la primera prueba Qwen3 eligió el clásico cuando los actores solo se presentaban como identificadores. Tras indexar las etiquetas visibles de los actores, seleccionó Racing, Cometa GT, 21 h, perfil Equilibrado y los efectos Ciudad, Día y noche, Lluvia y Reflejos. Se creó la base y se verificó el vehículo. Consumo de la segunda ejecución, 251 tokens de entrada y 60 de salida.
+
+También se pidió a Qwen3 una torre azul de ocho plantas, a escala 1 y con detalle alto. Usó 156 tokens de entrada y 51 de salida. Se inspeccionó y aprobó una sola operación `model.generate`. El servicio puso en marcha el script fijo con Blender 4.3.2, importó la torre de 2824 caras en la biblioteca del proyecto y registró la decisión. Estos fueron los parámetros recibidos.
+
+```json
+{"kind":"Torre","color":"#0000FF","floors":8,"scale":1,"bend":0,"high":true}
+```
+
+![Vista de la segunda pista del NLS de Qwen3](vistas/a4/qwen.jpg)
+
+La captura anterior corresponde al estado antes de comprar las mejoras de chapa y pintura. El automóvil tiene color base rojo y conserva el óxido propio de la progresión inicial del taller.

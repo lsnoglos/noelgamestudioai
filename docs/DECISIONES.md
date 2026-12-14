@@ -39,3 +39,14 @@ Revisamos la [matriz de renderizadores de Godot](https://docs.godotengine.org/en
 ## Blender como herramienta opcional
 
 Validamos la [interfaz en segundo plano](https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html) y la exportación glTF en Blender 4.3.2. En el portátil se instala 4.5.13 LTS desde el ZIP oficial fijado por SHA-256. Se usa un programa local fijo, escena vacía, autoejecución deshabilitada y solo seis valores acotados. El modelo no puede indicar el ejecutable, las rutas o el script. El GLB debe pasar la misma validación que una importación manual. Para regenerar el catálogo desde la raíz ejecuta `blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/noel_model.py -- --kit assets`. El resultado binario depende de la versión del exportador. El nivel de detalle se decide al generar la geometría.
+
+## Generadores y coste de dibujado
+
+La revisión fue de documentación y licencias. Solo se incorporaron los recursos y herramientas declarados en THIRD_PARTY_NOTICES.md.
+
+| Opción revisada | Compatibilidad y licencia | Decisión |
+| --- | --- | --- |
+| [Building Tools](https://github.com/ranjian0/building_tools) | Complemento MIT que declara compatibilidad con Blender 4.0 | Para las fachadas bastaban plantas repetibles, balcones y huecos con dimensiones acotadas. Mantuvimos un solo generador y se probó en 4.3.2 y 4.5.13. |
+| [CarGen](https://github.com/fpagerie/cargen) | GPL-3.0, documentación para Blender 2.8 y posteriores | No se incorporó el complemento ni sus preajustes. Las dos carrocerías originales conservan la separación entre pintura, ruedas, luces, cristales y accesorios que necesita el taller. |
+| [Infinigen](https://github.com/princeton-vl/infinigen) | BSD-3-Clause. Su [matriz de instalación](https://github.com/princeton-vl/infinigen/blob/main/docs/source/Installation.md) califica de experimental la instalación mínima nativa para Windows y excluye allí el terreno CPU y CUDA. | Para el portátil se usaron árboles, cumbres y colinas exportables como GLB sin instalar un segundo entorno de generación. |
+| [MultiMesh de Godot](https://docs.godotengine.org/en/stable/classes/class_multimesh.html) | Integrado en el motor MIT. Las instancias se agrupan para dibujar y comparten el recorte de visibilidad. | El juego mueve una ventana de pista, limita las copias y agrupa solo variantes estáticas compatibles. Ver mediciones en COMPARATIVA.md. |
