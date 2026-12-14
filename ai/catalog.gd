@@ -49,6 +49,8 @@ static func lookup(d,tools,query,limit=16):
 			features.capsules[k]=[spec.description,spec.params if k in c.OPTIONS else spec.params.value,spec.dependencies]
 	if d.has("racing"):
 		features.templates=preload("res://runtime/drive.gd").BIOMES
+		if "multijugador" in q or "lan" in words or "red local" in q:
+			features.lan=d.get("lan",preload("res://runtime/lan_config.gd").DEFAULT)
 		features.vehicles=d.racing.traffic
 		features.upgrades=preload("res://runtime/drive.gd").PARTS
 	elif d.get("mode")=="2D": features.templates=["Vacía","Básico","Bosque","Fortaleza"]

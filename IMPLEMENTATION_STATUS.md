@@ -2,6 +2,10 @@
 
 Godot 4.7.2 y NLS 1. [Guía](docs/INICIO.md) · [Comparativa](docs/COMPARATIVA.md) · [Qwen](docs/QWEN.md)
 
+## Multijugador LAN
+
+La rama de multijugador añade ENet/UDP, salas de 2 a 4 pilotos, descubrimiento, conexión por IPv4, clasificación y simulación autoritativa de carreras. La operación lan.configure y el panel Multijugador comparten política NLS; el modo individual se conserva. Web omite LAN. La infraestructura de salas es general, pero los otros controladores todavía requieren adaptadores. La economía de sala es independiente, no hay migración de anfitrión ni servidores externos. [Guía](docs/LAN.md) · [Pruebas](TEST_REPORT.md).
+
 ## Servicios de ruta
 
 Hay siete [cápsulas de ruta](docs/RUTA.md) compartidas por los proyectos que usan conducción. La plantilla las instala en los cuatro circuitos. Se pueden agregar a copias anteriores desde Cápsulas o mediante route.install y route.set con revisión y deshacer. El distribuidor conserva el identificador de partida de la muestra Alpha 6. La migración requiere acceso al guardado. Las firmas de depuración en Android pueden ser distintas.

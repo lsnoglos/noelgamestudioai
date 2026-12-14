@@ -9,6 +9,7 @@ var points=0
 var items=0
 var upcoming=-1
 var drive=Drive.new()
+var net
 var data
 var root
 var index=0
@@ -56,6 +57,10 @@ func setup(project,folder,level=0,_touch=false):
 	add_child(overlay)
 	load_area(index)
 	set_mode("menu")
+	if not OS.has_feature("web") and preload("res://runtime/lan_config.gd").enabled(data):
+		net=preload("res://runtime/race_lan.gd").new()
+		add_child(net)
+		net.setup(self)
 
 func load_area(number):
 	if road:
@@ -98,6 +103,7 @@ func enter_stop():
 	set_mode("visit")
 
 func order(index):
+	if net and net.active: net.order(index); return
 	if mode!="diner": return
 	if index>=0:
 		if not drive.purchase(index):
@@ -107,6 +113,9 @@ func order(index):
 		event("compra")
 		event("recuperación")
 		audio.play("premio")
+	depart()
+
+func depart():
 	visit_clock=0
 	ttl=0
 	set_mode("departure")
@@ -133,6 +142,9 @@ func visit_step(dt):
 	hud.queue_redraw()
 
 func command(job):
+	if net and (net.active or job=="lan/open"):
+		net.command(job)
+		return
 	if mode in ["visit","departure"]: return
 	if mode=="diner":
 		if job=="leave": order(-1)
@@ -239,6 +251,9 @@ func _input(e):
 				if action in ["left","right"] and e is InputEventScreenTouch: print("Noel racing | dirección ",action)
 			elif action: command(action)
 	if e is InputEventKey and e.pressed and not e.echo:
+		if net and net.active and mode in ["lan","garage","lanboard"]:
+			if e.keycode==KEY_ESCAPE: command("lan/back" if mode=="garage" else "lan/leave")
+			return
 		if mode=="diner":
 			if e.keycode in [KEY_ESCAPE,KEY_ENTER]: order(-1)
 			elif e.keycode>=KEY_1 and e.keycode<=KEY_6: order(e.keycode-KEY_1)
@@ -259,28 +274,16 @@ func down(action):
 func _physics_process(dt):
 	if not road: return
 	ttl-=dt
+	if net and net.active:
+		net.tick(dt)
+		return
 	if mode in ["visit","diner","departure"]:
 		visit_step(dt)
 		return
 	fade=maxf(0,fade-dt*3)
 	if overlay.indicators: overlay.update_metrics({"Salud":drive.lives,"Vidas":drive.lives,"Dinero":drive.wallet.money,"Puntos":points,"Velocidad":roundi(drive.speed*3.6),"Distancia":int(drive.distance),"Nivel":drive.level()})
 	if mode=="play":
-		var active=held.values()
-		steer=float(down("right") or "right" in active)-float(down("left") or "left" in active)
-		accelerating=drive.prefs.auto or down("forward") or "forward" in active
-		braking=down("back") or "backward" in active
-		if Input.get_connected_joypads():
-			var pad=Input.get_connected_joypads()[0]
-			var analog=Input.get_joy_axis(pad,JOY_AXIS_LEFT_X)
-			if absf(analog)>data.touch.deadzone: steer=analog
-			accelerating=accelerating or Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)>.25
-			braking=braking or Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)>.25
-		if not steer and drive.prefs.tilt and Input.get_accelerometer().length()>1:
-			var angle=tilt()-drive.prefs.zero
-			if absf(angle)>drive.prefs.dead: steer=signf(angle)*(absf(angle)-drive.prefs.dead)*3*drive.prefs.sensitivity
-		if accelerating and not braking and drive.speed==0: audio.play("acelerar")
-		if braking and not last_brake and drive.speed>6: audio.play("freno")
-		last_brake=braking
+		read_input()
 		event("temporizador",dt)
 		if flow.next_area>=0:
 			var target=flow.next_area
@@ -292,38 +295,8 @@ func _physics_process(dt):
 			set_mode("lose")
 			return
 		drive.advance(dt,steer,accelerating,braking)
-		motor.pitch_scale=.57+drive.speed/drive.max_speed()*1.15
-		motor.volume_db=linear_to_db(data.volume*.19)
-		for signal_name in drive.events:
-			var event=signal_name
-			trace.append(event)
-			if trace.size()>40: trace.pop_front()
-			road.effect(event)
-			if event in ["turbo","turbo listo","agotamiento","salto","caída","estacionado","peatón","cruce"]: self.event(event)
-			if event=="premio": self.event("adelantar")
-			if event=="impacto": self.event("colisión")
-			if event=="carga": self.event("poder")
-			match event:
-				"premio": inform("+ $%d   ·   ¡Al límite!"%drive.config.reward)
-				"vida": inform("+1 vida   ·   + $%d"%drive.config.reward)
-				"impacto":
-					if OS.has_feature("mobile"): Input.vibrate_handheld(165)
-					inform("Impacto   ·   %d vidas"%drive.lives)
-				"estacionado": enter_stop()
-				"agotamiento": set_mode("lose")
-				"turbo listo": inform("Turbo listo   ·   3 impulsos")
-				"cruce": inform("¡Atención! Peatón cruzando",2.15)
-				"peatón": inform("Peatón   ·   Multa $%d"%drive.fine_paid,2.3)
-				"perro": inform("Gasté $%d en el veterinario. ¡Más cuidado!"%drive.config.fine,2.5)
-				"victoria":
-					self.event("salida")
-					var target=flow.resolve(data,values(),index)
-					upcoming=target if target>=0 and target<data.levels.size() else -1
-					set_mode("win")
-				"derrota": set_mode("lose")
-				"carga": inform("Nitrógeno listo   ·   3 saltos")
-			var cue={"carga":"pulso","caída":"paso","vida":"cura","agotamiento":"derrota","peatón":"daño","cruce":"pulso","turbo listo":"pulso","estacionado":"cura"}.get(event,event)
-			if cue in Audio.THEMES: audio.play(cue)
+		engine_audio()
+		for signal_name in drive.events: feedback(signal_name)
 		drive.events.clear()
 		save_clock+=dt
 		if save_clock>8:
@@ -339,6 +312,7 @@ func values():
 	return {"vidas":drive.lives,"salud":drive.lives,"puntos":points,"inventario":items,"poderes":drive.jumps}
 
 func event(kind,dt=0.0):
+	if net and net.active: return
 	flow.money=drive.wallet.money
 	flow.distance=drive.distance
 	for item in flow.evaluate(data,kind,values(),dt):
@@ -352,3 +326,57 @@ func event(kind,dt=0.0):
 	if flow.money!=drive.wallet.money:
 		drive.wallet.money=flow.money
 		drive.save()
+
+func read_input():
+	var active=held.values()
+	steer=float(down("right") or "right" in active)-float(down("left") or "left" in active)
+	accelerating=drive.prefs.auto or down("forward") or "forward" in active
+	braking=down("back") or "backward" in active
+	if Input.get_connected_joypads():
+		var pad=Input.get_connected_joypads()[0]
+		var analog=Input.get_joy_axis(pad,JOY_AXIS_LEFT_X)
+		if absf(analog)>data.touch.deadzone: steer=analog
+		accelerating=accelerating or Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)>.25
+		braking=braking or Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)>.25
+	if not steer and drive.prefs.tilt and Input.get_accelerometer().length()>1:
+		var angle=tilt()-drive.prefs.zero
+		if absf(angle)>drive.prefs.dead: steer=signf(angle)*(absf(angle)-drive.prefs.dead)*3*drive.prefs.sensitivity
+	if accelerating and not braking and drive.speed==0: audio.play("acelerar")
+	if braking and not last_brake and drive.speed>6: audio.play("freno")
+	last_brake=braking
+
+func engine_audio():
+	motor.pitch_scale=.57+drive.speed/drive.max_speed()*1.15
+	motor.volume_db=linear_to_db(data.volume*.19)
+
+func feedback(event):
+	trace.append(event)
+	if trace.size()>40: trace.pop_front()
+	road.effect(event)
+	if event in ["turbo","turbo listo","agotamiento","salto","caída","estacionado","peatón","cruce"]: self.event(event)
+	if event=="premio": self.event("adelantar")
+	if event=="impacto": self.event("colisión")
+	if event=="carga": self.event("poder")
+	match event:
+		"premio": inform("+ $%d   ·   ¡Al límite!"%drive.config.reward)
+		"vida": inform("+1 vida   ·   + $%d"%drive.config.reward)
+		"impacto":
+			if OS.has_feature("mobile"): Input.vibrate_handheld(165)
+			inform("Impacto   ·   %d vidas"%drive.lives)
+		"estacionado":
+			if not net or not net.active: enter_stop()
+		"agotamiento":
+			if not net or not net.active: set_mode("lose")
+		"turbo listo": inform("Turbo listo   ·   3 impulsos")
+		"cruce": inform("¡Atención! Peatón cruzando",2.15)
+		"peatón": inform("Peatón   ·   Multa $%d"%drive.fine_paid,2.3)
+		"perro": inform("Gasté $%d en el veterinario. ¡Más cuidado!"%drive.config.fine,2.5)
+		"victoria" when not net or not net.active:
+			self.event("salida")
+			var target=flow.resolve(data,values(),index)
+			upcoming=target if target>=0 and target<data.levels.size() else -1
+			set_mode("win")
+		"derrota" when not net or not net.active: set_mode("lose")
+		"carga": inform("Nitrógeno listo   ·   3 saltos")
+	var cue={"carga":"pulso","caída":"paso","vida":"cura","agotamiento":"derrota","peatón":"daño","cruce":"pulso","turbo listo":"pulso","estacionado":"cura"}.get(event,event)
+	if cue in Audio.THEMES: audio.play(cue)

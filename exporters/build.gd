@@ -2,7 +2,7 @@ extends RefCounted
 ## Runtime-only staging area. Never recursively copy the editor or a project directory.
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
-const RUNTIME=["civil.gd","diner.gd","journey.gd","showroom.gd","surfaces.gd","quality.gd","look.gd","capsules.gd","widgets.gd","progression.gd","race.gd","race_ui.gd","road.gd","drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
+const RUNTIME=["race_lan.gd","lan_ui.gd","race_field.gd","race_wire.gd","lan.gd","lan_config.gd","civil.gd","diner.gd","journey.gd","showroom.gd","surfaces.gd","quality.gd","look.gd","capsules.gd","widgets.gd","progression.gd","race.gd","race_ui.gd","road.gd","drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
 const PLATFORMS={"Windows":["Windows Desktop","exe"],"Android":["Android","apk"],"Linux":["Linux","x86_64"],"Web":["Web","html"]}
 const PACK_FIELDS=["format","name","genre","goal","levels","difficulties","keys","touch","menu","graphics","rules","volume","tempo"]
 var error=""
@@ -80,6 +80,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 	game.audio={}
 	if d.has("racing"):
 		game.racing=d.racing
+		if target in ["Windows","Android","Linux"] and d.has("lan"): game.lan=d.lan
 		for k in d.racing.traffic+[d.racing.dog,d.racing.obstacle]:
 			game.assets[k]=d.assets[k].duplicate(true)
 	var credits=["Godot Engine · MIT · godotengine.org/license"]
@@ -128,6 +129,9 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 		presets.set_value(opt,"package/unique_name",package)
 		presets.set_value(opt,"package/signed",false)
 		if d.has("racing"): presets.set_value(opt,"permissions/vibrate",true)
+		if preload("res://runtime/lan_config.gd").enabled(d):
+			presets.set_value(opt,"permissions/internet",true)
+			presets.set_value(opt,"permissions/access_network_state",true)
 		presets.set_value(opt,"architectures/arm64-v8a",true)
 		presets.set_value(opt,"architectures/armeabi-v7a",false)
 		presets.set_value(opt,"architectures/x86_64",true)

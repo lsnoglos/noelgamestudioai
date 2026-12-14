@@ -78,6 +78,7 @@ static func check(d:Dictionary, playable=false) -> String:
 		if not d.get(field) is Dictionary: return "Falta "+field
 	for field in ["difficulties","history","memory","rules"]:
 		if not d.get(field) is Array: return "Falta "+field
+	if d.has("lan") and (not d.has("racing") or not preload("res://runtime/lan_config.gd").valid(d.lan)): return "Configuración LAN incompatible"
 	var check_graphics=Quality.check(d.graphics)
 	if check_graphics: return check_graphics
 	if d.difficulties.is_empty(): return "Falta dificultad"

@@ -1,4 +1,5 @@
 extends RefCounted
+const LanPlan=preload("res://ai/lan_plan.gd")
 const Route=preload("res://ai/route_plan.gd")
 const Capsules=preload("res://runtime/capsules.gd")
 const Model=preload("res://runtime/model.gd")
@@ -14,6 +15,7 @@ func _init():
 	var txt={"type":"string","maxLength":180}
 	var scope={"enum":["here","all"]}
 	var codes={"enum":Route.J.PACK}
+	register("lan.configure","Modalidad, límite de jugadores y descubrimiento LAN",LanPlan.PARAMS,func(d,_a,p,_o):return LanPlan.Policy.configure(d,p))
 	register("route.install","Combina cápsulas de ruta y resuelve dependencias",{"keys":{"type":"array","maxItems":Route.J.PACK.size(),"items":codes},"scope":scope},Route.apply)
 	register("route.set","Configura parámetros del viaje",{"key":codes,"field":txt,"value":num,"scope":scope},Route.apply)
 	register("capsule.set","Instala o ajusta una cápsula y sus dependencias",{"key":{"enum":Capsules.DEFINITIONS.keys()},"value":num},capsule)
@@ -51,6 +53,9 @@ func road_edit(d,a,p,_o):
 
 func compact(d,index,prompt):
 	if "blender" in prompt.to_lower() or "model.generate" in prompt: return preload("res://editor/model_studio.gd").compact()
+	if area_scope<0:
+		var lan=LanPlan.compact(d,prompt)
+		if lan: return lan
 	var route=Route.compact(d,prompt,area_scope>=0)
 	if route: return route
 	var blend=preload("res://ai/composer.gd").compact(d,index,prompt)
@@ -79,7 +84,7 @@ func schema(d:Dictionary,prompt=""):
 		count_limit=clampi(words.get(value,value.to_int()),1,24)
 	for key in tools:
 		if area_scope>=0 and not key in AREA_OPS: continue
-		if (key.begins_with("race.") or key.begins_with("route.")) and not d.has("racing"): continue
+		if (key.begins_with("race.") or key.begins_with("route.") or key=="lan.configure") and not d.has("racing"): continue
 		if requested.size() and not key in requested: continue
 		var props=tools[key].params.duplicate(true)
 		if key=="game.rule": props.event={"enum":Model.triggers(d)}
@@ -99,7 +104,7 @@ func context(d,index,selection):
 	for key in d.assets.keys().slice(0,16): inventory[key]=d.assets[key].role
 	var catalog={}
 	for key in tools:
-		if not key.begins_with("race.") or d.has("racing"): catalog[key]=tools[key].params.keys()
+		if d.has("racing") or not (key.begins_with("race.") or key.begins_with("route.") or key=="lan.configure"): catalog[key]=tools[key].params.keys()
 	return {"area":[area.name,area.width,area.depth],"selected":selection,"objects":active,"assets":inventory,"goal":d.goal,"story":d.story.left(350),"recent":d.memory.slice(-3),"tools":catalog}
 
 # Scoped editing is selected by the world manager, never by model instructions.
@@ -153,7 +158,7 @@ func plan(d,index,proposal):
 				for item in v:
 					if item not in spec.items["enum"]: return reject("Elemento inválido")
 			elif spec.type=="integer":
-				if not Model.number(v) or v!=floor(v) or v<spec.minimum or v>spec.maximum: return reject("Área inválida")
+				if not Model.number(v) or v!=floor(v) or v<spec.minimum or v>spec.maximum: return reject("Entero fuera de rango")
 			elif spec.type=="number":
 				if not Model.number(v): return reject("Número inválido")
 			elif not v is String or v.is_empty() or v.length()>180: return reject("Texto inválido")

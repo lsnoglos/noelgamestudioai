@@ -15,6 +15,10 @@ for name, source, model, speed, x in [
     subprocess.run([tools/"apksigner","verify","--verbose",path],check=True)
     info=subprocess.check_output([tools/"aapt","dump","badging",path],text=True)
     assert 'android.permission.VIBRATE' in info
+    permissions=subprocess.check_output([tools/"aapt","dump","permissions",path],text=True)
+    for permission in ('android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE'):
+        assert permission in permissions, permission
+    print('Verified Android LAN permissions',name)
     assert 'org.noel.racing' in info and 'arm64-v8a' in info and 'x86_64' in info
     with zipfile.ZipFile(root/(source+'.nls')) as archive:
         project=json.loads(archive.read('project.json'))
@@ -23,7 +27,8 @@ for name, source, model, speed, x in [
         assert not any(x in f.lower() for f in files for x in ['assets/editor/','assets/ai/','.gguf','.keystore','llama-server','triposr'])
         doc=json.loads(archive.read('assets/game.noel'))
         assert doc['mode']=='3D' and 'racing' in doc and not {'history','memory','author'}.intersection(doc)
-        for k in ('levels','racing','graphics','menu','touch','keys','rules','volume'):
+        assert project.get('lan') == {'mode':'LAN','players':4,'discovery':True,'version':1}, 'LAN sample policy'
+        for k in ('levels','racing','graphics','menu','touch','keys','rules','volume','lan'):
             assert doc[k]==project[k],k
         for entry in doc['assets'].values():
             assert hashlib.sha256(archive.read('assets/resources/'+entry['file']+'.bytes')).hexdigest()==entry['file'].split('.')[0]

@@ -59,6 +59,9 @@ def verify(folder):
         fields = set("audio difficulties format genre goal graphics keys levels menu mode name progression rules sounds tempo touch volume".split())
         if racing:
             fields = (fields - {"progression", "sounds"}) | {"racing"}
+            if "lan" in data:
+                fields.add("lan")
+                check(data["lan"] == {"mode":"LAN","players":4,"discovery":True,"version":1}, "LAN policy")
             check([x["course"]["biome"] for x in game["levels"]] == ["Ciudad", "Campo", "Costa", "Volcanes"], "Circuit order")
             check(game["graphics"]["height"] > game["graphics"]["width"], "Portrait display")
         if racing and data["graphics"].get("profile"):

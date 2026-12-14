@@ -103,6 +103,7 @@ func draw():
 		"Gráficos": graphics_panel.draw(self)
 		"Modelos 3D": model_studio.draw(self)
 		"Cápsulas": capsules.draw(self)
+		"Multijugador": preload("res://editor/lan_panel.gd").draw(self)
 		"Mundos": world_options()
 		"Propiedades","Personajes","Animaciones": objects()
 		"Historia","Misiones": story.draw(self)

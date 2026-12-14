@@ -1,10 +1,8 @@
-# Servicios de ruta · consolidación desde Alpha 6
+# Carreras LAN desde Alpha 7
 
-Rama feature/roadside-capsules desde 7f3af9c. Se mantiene Godot 4.7.2 y NLS 1.
+Rama feature/local-lan creada desde 5d69af3. Godot 4.7.2, NLS 1.
 
-1. Contratos tipados y persistencia de poderes. Turbo conserva el segundo nivel del taller y la muestra pública conserva el espacio de guardado de Alpha 6.
-2. El asistente y el panel de cápsulas comparten servicios. La muestra activa los siete componentes en las cuatro áreas. Se completaron bahías, visita, peatones, partículas y controles.
-3. [Qwen3 8B local](docs/RUTA.md) modificó una copia de Alpha 6 en dos turnos. Se reabrió el NLS tras cada uno y el editor exportó la variante de precios a Web. La distribución mantiene los valores originales solicitados.
-4. [Pruebas dirigidas](TEST_REPORT.md) completadas. Al integrar, revisar [los cuatro flujos de main](https://github.com/lsnoglos/noelgamestudioai/actions) sobre el SHA de fusión. La publicación se ejecuta automáticamente tras esas comprobaciones. Si ya está publicada, los resultados y las sumas están en [Releases](https://github.com/lsnoglos/noelgamestudioai/releases).
-
-Pendientes de hardware y plataforma · teléfonos físicos, RTX 3070, continuidad de firma Android y diagnóstico de texturas al cerrar Mesa. Las pruebas de migración parten de un guardado accesible.
+1. Transporte ENet, anuncios UDP, versión, sala, IP manual, controles y desconexión en runtime/lan.gd. Prueba lan_room con dos instancias y un intento incompatible.
+2. Política compartida por Multijugador y lan.configure. Qwen3 8B activó la red en el NLS público de Alpha 7. Guardado, deshacer y reapertura verificados. Intento válido de 126 + 28 tokens. Se corrigió la validación de enteros después de un primer rechazo de igual consumo.
+3. Simulación autoritativa y mensajes acotados en race_field y race_wire. Pasaron 21 comprobaciones de cuatro jugadores, más drive (33) y journey (24). Sala, taller y HUD conectados. Se validaron 12 controles de sala con cuatro participantes y 22 comprobaciones de carrera con dos procesos de Godot. El invitado utilizó la plantilla nueva y el anfitrión abrió la copia de Qwen. Se exportó esta última a Windows desde Linux.
+4. Consolidación: scripts de Linux y Windows ejecutan pruebas LAN; se valida la política NLS nativa, exclusión Web y permisos Android, y se comprueba la apertura de sala en el emulador. Documentación actualizada. La regresión final y publicación dependen de los resultados de Actions sobre el commit de fusión. No repetir inferencia de Qwen. Pendiente: prueba Wi-Fi entre dispositivos físicos y rendimiento.

@@ -97,20 +97,22 @@ jobs:
           src="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
           raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA"
           cat > "$RUNNER_TEMP/notes.md" <<EOF
-          ## Noel Racing · Turbo y paradas de ruta
+          ## Noel Racing · Multijugador LAN
 
           Extrae todo el ZIP y abre NoelRacing.nls en el editor para Windows x64. Para Android descarga el APK de depuración ARM64 o x86-64. Si Android indica una firma diferente, conserva la instalación antigua hasta tener una copia del progreso. Se migran las mejoras cuando el archivo de partida está disponible.
 
           Pulsa Shift en PC o Turbo en pantalla para impulsar el auto. Espacio y Saltar usan el nitrógeno. Sigue los puntos amarillos del mapa y mantén el freno dentro de la bahía derecha. La barra inicial cubre el 90 % del circuito. Pasa cerca de otros autos para ganar dinero antes de comer. Un atropello descuenta hasta 300 del saldo.
 
-          [Guía y capturas reales]($src/docs/RUTA.md) · [NLS editado por Qwen]($raw/docs/pruebas/NoelRacing-Ruta-Qwen3.nls) · [Operaciones y tokens]($src/docs/pruebas/ruta.json)
+          Crea una sala en Multijugador LAN y conecta de 2 a 4 pilotos de la misma red. Busca la sala o escribe la IPv4 del anfitrión. Cada piloto tiene su propio taller y energía; una visita al restaurante no detiene a los demás. Web sigue en modo individual. Usa redes de confianza, sin abrir puertos en Internet.
 
-          ![Noel Racing con Turbo]($raw/docs/vistas/ruta/turbo.jpg)
-          ![Barra y menú]($raw/docs/vistas/ruta/menu.jpg)
+          [Guía LAN]($src/docs/LAN.md) · [Proyecto editado por Qwen]($raw/docs/pruebas/NoelRacing-LAN-Qwen3.nls) · [Operaciones y tokens]($src/docs/pruebas/lan.json)
+
+          ![Carrera LAN]($raw/docs/vistas/lan/carrera.jpg)
+          ![Clasificación]($raw/docs/vistas/lan/tabla.jpg)
 
           La publicación exige Windows, Android y Web sobre el commit $GITHUB_SHA, apertura del portátil con tres NLS, prueba táctil de dirección y Turbo en el emulador API 33 y verificación de SHA256SUMS.txt. [Ejecuciones](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Resultados y límites]($src/TEST_REPORT.md)
 
-          Qwen3 8B local aplicó dos instrucciones con 401 tokens en total. Los modelos se instalan aparte. Sin mediciones en teléfonos físicos o RTX 3070. La captura de escritorio con Mesa mostró avisos de liberación de texturas al cerrar.
+          Qwen3 8B local activó LAN con 154 tokens en el intento aceptado y 308 en total, incluido un rechazo inicial. Las pruebas de red incluyen dos procesos de Godot y apertura de sala en emulador Android API 33. No prueban una partida entre dos teléfonos físicos. Los modelos se instalan aparte.
           EOF
           gh release create "v0.2.0-alpha.$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Noel Game Studio AI 0.2 · Alpha $GITHUB_RUN_NUMBER" \

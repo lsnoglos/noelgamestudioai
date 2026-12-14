@@ -95,6 +95,7 @@ func menu():
 	panel(14,388,372,316,Color("081424dc"),20)
 	label("RONDA  %02d"%state.wallet.round,33,420,14,MINT,154,0,true)
 	label("$ %d"%state.wallet.money,195,420,16,amber,170,2,true)
+	if game.net: button("lan/open","Multijugador LAN",61,326,278,47,true)
 	button("new",game.data.menu.play,31,437,338,47,true)
 	button("continue","Continuar",31,495,164,44)
 	button("tracks","Circuitos",205,495,164,44)
@@ -157,8 +158,11 @@ func garage():
 		label("%d / %d"%[level,Drive.CAPS[i]],x+10,y+39,12,SILVER)
 		label("MÁX." if full else "$ %d"%state.price(i),x+68,y+39,13,MINT if full else amber,95,2,true)
 		buttons["buy/"+str(i)]=Rect2(x,y,173,49)
-	button("menu","Volver",22,633,170,48)
-	button("tracks","Correr",204,633,170,48,true)
+	if game.net and game.net.active:
+		button("lan/back","Volver a la sala",22,633,352,48,true)
+	else:
+		button("menu","Volver",22,633,170,48)
+		button("tracks","Correr",204,633,170,48,true)
 
 func settings():
 	title("Controles")
@@ -185,7 +189,9 @@ func dashboard():
 	label("$ %d"%state.wallet.money,156,45,20,amber,139,0,true)
 	draw_texture_rect(game.road.heart_texture(),Rect2(155,51,18,18),false)
 	label("%d"%state.lives,178,67,16,RED,47,0,true)
-	label("NIV. %02d"%state.level(),229,67,13,MINT)
+	if game.net and game.net.active:
+		label("PUESTO %d/%d"%[game.net.position_in_race,game.net.names.size()],221,67,12,MINT)
+	else: label("NIV. %02d"%state.level(),229,67,13,MINT)
 	button("pause","II",326,25,49,46)
 	label("%.2f  /  %.1f km"%[state.distance/1000,state.course.length/1000.0],24,92,13,SILVER)
 	panel(24,102,149,6,Color("415067"),3)
@@ -267,6 +273,9 @@ func _draw():
 	origin=(size-Vector2(w,h)*unit)*.5
 	draw_set_transform(origin,0,Vector2.ONE*unit)
 	buttons.clear()
+	if game.net and game.net.active and (game.mode in ["lan","lanboard"] or (game.mode=="play" and game.net.standings_open)):
+		game.net.screen.draw(self)
+		return
 	match game.mode:
 		"menu": menu()
 		"tracks": tracks()
@@ -274,7 +283,11 @@ func _draw():
 		"settings": settings()
 		"visit","departure": pass
 		"diner": food_menu()
-		"play": dashboard()
+		"play":
+			dashboard()
+			if game.net and game.net.active and game.net.clock<0:
+				panel(135,274,130,106,PANEL,18)
+				center(str(ceili(-game.net.clock)),351,64,amber)
 		"map":
 			title("Mapa general")
 			panel(12,231,376,236)

@@ -23,6 +23,7 @@ static func create(title="Noel Racing — De chatarra a leyenda"):
 	d.menu.lose="Game Over"
 	d.tempo=164
 	d.racing={"save_id":d.id,"traffic":["classic","coupe"],"dog":"pup","obstacle":"cone","lives":3,"fine":150,"reward":35,"workshop":true,"price":60,"charge":16.0,"hearts":.09,"auto":true}
+	preload("res://runtime/lan_config.gd").configure(d,{"tool":"lan.configure","mode":"LAN","players":4,"discovery":true})
 	for i in 4: circuit(d,Road.BIOMES[i],2400+500*i,(95+8*i)/100.0)
 	return d
 

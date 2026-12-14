@@ -28,6 +28,14 @@ w,h=struct.unpack('>II',Path(sys.argv[1]).read_bytes()[16:24])
 print("Android display",w,h)
 assert h>w
 PY
+# Open the actual exported LAN lobby and bind an ENet host on API 33.
+adb shell input tap 360 621
+wait_for_log "Noel LAN | buscar"
+adb shell input tap 360 361
+wait_for_log "Noel LAN | sala"
+adb exec-out screencap -p > "$work/lan-room.png"
+adb shell input tap 360 1165
+sleep 2
 # Continuar starts a first run when no profile exists.
 adb shell input tap 201 920
 wait_for_log "Noel play | Ciudad | Carreras"
@@ -40,6 +48,6 @@ adb shell pidof org.noel.racing
 adb exec-out screencap -p > "$work/playing.png"
 if [[ -n "${RUNNER_TEMP:-}" ]]; then
     mkdir -p "$RUNNER_TEMP/race-check"
-    cp "$work/portrait.png" "$work/playing.png" "$RUNNER_TEMP/race-check/"
+    cp "$work/portrait.png" "$work/playing.png" "$work/lan-room.png" "$RUNNER_TEMP/race-check/"
     grep 'Noel ' "$work/racing.log" > "$RUNNER_TEMP/race-check/launch.txt"
 fi
