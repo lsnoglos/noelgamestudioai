@@ -1,0 +1,92 @@
+{
+  "classic": {
+    "file": "classic.glb",
+    "sha256": "6a27e3ef900764e5fd81f0c048e60a694502b79592f88fe0e18c528e9eb98897",
+    "label": "Clásico 79",
+    "role": "adorno",
+    "tags": "coche automóvil vehículo conducible tráfico",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "1"
+  },
+  "coupe": {
+    "file": "coupe.glb",
+    "sha256": "0dd1d87a9640d0f631f117f437f5aef05bffd688886f44a8dae8fdb424b52641",
+    "label": "Cometa GT",
+    "role": "adorno",
+    "tags": "coche automóvil vehículo conducible tráfico",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "1"
+  },
+  "hotel": {
+    "file": "hotel.glb",
+    "sha256": "1cf1cbad8ad0e2f85703a7637f2c1a45ca33b11a4e0576dc19c034cfed85afc1",
+    "label": "Hotel Alameda",
+    "role": "edificio",
+    "tags": "ciudad ventanas edificio",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "1"
+  },
+  "tower": {
+    "file": "tower.glb",
+    "sha256": "81a47a306670958158fbf1a4536be146f76854e82d50f7fce842c7c10ad0261b",
+    "label": "Torre Pacífico",
+    "role": "edificio",
+    "tags": "ciudad ventanas edificio",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "1"
+  },
+  "lamp": {
+    "file": "lamp.glb",
+    "sha256": "85d2a9b0595e4d89085243e8ad5676661708e0cb2b03915adfc840e7792d4dc1",
+    "label": "Farola",
+    "role": "adorno",
+    "tags": "alumbrado ciudad poste",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "1"
+  },
+  "volcan": {
+    "file": "volcan.glb",
+    "sha256": "8f2c673d195299e8ddbfdd9edfcbb874d5c9ed9b7f97f0b45928d77d430aad2d",
+    "label": "Cono volcánico",
+    "role": "adorno",
+    "tags": "montaña roca paisaje",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "1"
+  },
+  "hill": {
+    "file": "hill.glb",
+    "sha256": "be136d6ad07244acf878d423e09c7922d66c5a3b500a60406a41cccd94526939",
+    "label": "Colina",
+    "role": "adorno",
+    "tags": "montaña roca paisaje",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "1"
+  },
+  "pup": {
+    "file": "pup.glb",
+    "sha256": "ee58bbb42d5071bc2651e3c2934e3cd34f25f71879546e19879adf4756e9dc7b",
+    "label": "Canela",
+    "role": "adorno",
+    "tags": "perro animal cruce",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "1"
+  },
+  "cone": {
+    "file": "cone.glb",
+    "sha256": "f30caa66f2b79ed77d53c0ac3b30ea5c6ae69c009ae0765b4ebd23f4d3573956",
+    "label": "Cono vial",
+    "role": "adorno",
+    "tags": "obstáculo carretera",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "1"
+  }
+}

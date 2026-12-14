@@ -12,3 +12,5 @@ Ver TEST_REPORT.md para la línea de base. Actualizar esta lista en cada increme
 Linux · canvas 9 comprobaciones, studio2 43 y route2 con victoria, dos fases y ronda siguiente. Los mosaicos usan su tamaño de recurso o las dimensiones del pincel. Se actualizó el rectángulo de la regresión a tres por dos mosaicos de 64 px.
 
 Segundo incremento · capas persistentes, filtros, atlas adicional, reparto, diagnósticos y perfiles Vulkan/CPU. En Linux pasaron canvas (17), studio2 (43) y acceptance (46). Comprobación gráfica con llvmpipe. Próximo bloque · vehículos, pistas y juego. Pendientes reglas, progresión, menús y validación de plataforma.
+
+Tercer incremento · 4 circuitos, 10 GLB originales, generación del kit, validación de datos y simulación reutilizable en drive.gd. tests/drive.gd pasa 32 comprobaciones. A continuación conectar la vista y el taller, registrar acciones, reexportar y verificar.

@@ -1,0 +1,87 @@
+extends RefCounted
+## Shared by Home, the inspector, NLS builder and the local model's registry.
+const M=preload("res://runtime/model.gd")
+const Road=preload("res://runtime/drive.gd")
+const LAND=["#667580","#78a650","#e4c792","#5b4650"]
+
+static func create(title="Noel Racing — De chatarra a leyenda"):
+	var d=M.create(title)
+	d.genre="Carreras arcade"
+	d.style="Carretera 3D"
+	d.goal="Esquiva el tráfico, gana dinero y restaura tu clásico."
+	d.assets=M.read("res://assets/roadkit.json")
+	var kit=M.read("res://assets/kit.json")
+	for key in ["cedro","roble","ceiba","ambar","cabana","roca","mata"]: d.assets[key]=kit[key]
+	d.levels=[]
+	d.rules=[]
+	d.graphics.width=720
+	d.graphics.height=1280
+	d.graphics.distance=230
+	d.graphics.shadows=false
+	d.menu.accent="#ffcc55"
+	d.menu.lose="Game Over"
+	d.tempo=164
+	d.racing={"save_id":d.id,"traffic":["classic","coupe"],"dog":"pup","obstacle":"cone","lives":3,"fine":150,"reward":35,"workshop":true,"price":60,"charge":16.0,"hearts":.09,"auto":true}
+	for i in 4: circuit(d,Road.BIOMES[i],2400+500*i,.95+.08*i)
+	return d
+
+static func car(d,a,asset,speed):
+	if not asset in d.assets: return false
+	var vehicle=Road.player(a)
+	if not vehicle:
+		vehicle=M.instance(asset,d.assets[asset],0,0)
+		M.set_role(vehicle,"jugador")
+		a.objects.append(vehicle)
+	vehicle.asset=asset
+	vehicle.label=d.assets[asset].label
+	vehicle.components.merge({"top":speed,"acceleration":8.0,"braking":18.0,"steer":6.6,"engine":1.0},true)
+	vehicle.paint="#4aafaf"
+	return true
+
+static func prop(d,a,key,x,z,scale=1.0):
+	var item=M.instance(key,d.assets[key],x,z)
+	item.scale=scale
+	item.angle=90 if x<0 else -90
+	if key=="lamp": item.angle=0 if x<0 else 180
+	a.objects.append(item)
+	return item
+
+static func circuit(d,theme,length_m,traffic):
+	if not d.has("racing") or theme not in Road.BIOMES: return false
+	var n=Road.BIOMES.find(theme)
+	var a=M.level(theme)
+	a.width=128
+	a.depth=180
+	a.road=true
+	a.road_width=13
+	a.ground=LAND[n]
+	a.course={"biome":theme,"length":length_m,"traffic":traffic,"bends":.85+n*.14,"seed":1700+d.levels.size()*7919}
+	car(d,a,"classic",126)
+	for i in 10:
+		var z=i*18-84
+		for side in [-1,1]:
+			if n==2 and side>0: continue
+			if n==0:
+				prop(d,a,["hotel","tower","cabana","tower","hotel"][posmod(i+side,5)],16*side,z,.88+(i%3)*.08)
+				prop(d,a,"lamp" if i%2 else "cedro",8.7*side,z,.93)
+			else:
+				prop(d,a,["cedro","roble","ceiba","ambar","roca"][posmod(3*i+side,5)] if n!=3 else "roca",(10+i%4)*side,z,.68+(i%3)*.37)
+				if n==1 and i%3==1: prop(d,a,"cabana",21*side,z,1.22)
+				if i%3==0: prop(d,a,"volcan" if n==3 else "hill",46*side,z,.8+posmod(i+side,3)*.29)
+	d.levels.append(a)
+	return true
+
+static func change(d,a,op):
+	if not d.has("racing"): return false
+	match op.tool:
+		"race.circuit": return circuit(d,op.biome,op.length,op.traffic)
+		"race.vehicle": return car(d,a,op.asset,op.top)
+		"race.traffic": a.course.traffic=op.value
+		"race.workshop":
+			d.racing.workshop=true
+			d.racing.price=op.price
+		"race.trees":
+			if not op.asset in d.assets or d.assets[op.asset].role!="árbol": return false
+			for i in int(op.count): prop(d,a,op.asset,-11-i%3,a.depth*((i+.5)/op.count-.5))
+		_: return false
+	return true

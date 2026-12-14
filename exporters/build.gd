@@ -2,7 +2,7 @@ extends RefCounted
 ## Runtime-only staging area. Never recursively copy the editor or a project directory.
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
-const RUNTIME=["game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
+const RUNTIME=["drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
 const PLATFORMS={"Windows":["Windows Desktop","exe"],"Android":["Android","apk"],"Linux":["Linux","x86_64"],"Web":["Web","html"]}
 const PACK_FIELDS=["format","name","genre","goal","levels","difficulties","keys","touch","menu","graphics","rules","volume","tempo"]
 var error=""
@@ -75,6 +75,10 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 		game.progression=d.progression
 	game.assets={}
 	game.audio={}
+	if d.has("racing"):
+		game.racing=d.racing
+		for k in d.racing.traffic+[d.racing.dog,d.racing.obstacle]:
+			game.assets[k]=d.assets[k].duplicate(true)
 	var credits=["Godot Engine · MIT · godotengine.org/license"]
 	for a in d.levels:
 		for obj in a.objects:
@@ -103,7 +107,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 	cfg.set_value("display","window/size/viewport_height",int(d.graphics.height))
 	cfg.set_value("display","window/stretch/mode","canvas_items")
 	cfg.set_value("display","window/stretch/aspect","expand")
-	if game.mode=="2D": cfg.set_value("display","window/handheld/orientation",1 if d.graphics.height>d.graphics.width else 0)
+	cfg.set_value("display","window/handheld/orientation",1 if d.graphics.height>d.graphics.width else 0)
 	cfg.set_value("application","run/max_fps",int(d.graphics.fps))
 	if cfg.save(work.path_join("project.godot"))!=OK: return fail("Error al configurar el motor")
 	var presets=ConfigFile.new()

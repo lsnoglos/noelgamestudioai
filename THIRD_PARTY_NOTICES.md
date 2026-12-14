@@ -19,3 +19,5 @@
 - Las licencias declaradas por el usuario viajan en las fichas y en el inventario del NLS. Los archivos de terceros pendientes de revisión bloquean la exportación si se utilizan. La aplicación no verifica la titularidad del contenido del usuario.
 
 El atlas original de cielos y vegetación de Noel se genera con scripts/skies.gd. Las ocho fichas se distribuyen bajo CC0-1.0 y comparten el hash de assets/skies.png en assets/skies.json.
+
+Noel Road Kit 1 · diez mallas originales CC0-1.0 de scripts/roadkit.py, sin dependencias de ejecución. Los identificadores, autores, dimensiones de uso y SHA-256 se consultan en assets/roadkit.json y el generador. No contienen modelos de marcas reales.

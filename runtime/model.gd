@@ -103,6 +103,7 @@ static func check(d:Dictionary, playable=false) -> String:
 			if not o.get("kind","") in ["","Jugador","Enemigo","Jefe","Aliado","NPC","Animal"]: return "Clase de personaje incorrecta"
 			if o.role=="jugador" and not o.get("hidden",false): players+=1
 		if playable and players!=1: return "Área «%s» · %d jugadores, %d visibles. Deja uno visible. Revisa Personajes y la visibilidad."%[a.name,a.objects.filter(func(it):return it.role=="jugador").size(),players]
+	if d.has("racing"): return preload("res://runtime/drive.gd").check(d,playable)
 	return ""
 
 static func number(n) -> bool:
