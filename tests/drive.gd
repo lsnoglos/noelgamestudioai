@@ -42,6 +42,15 @@ func _init():
 	var loaded=Drive.new()
 	loaded.setup(d,path)
 	test(loaded.wallet.parts[0]==1 and loaded.wallet.money==50 and loaded.wallet.track==1,"Persistencia de partida")
+	drive.distance=125.5
+	drive.lives=2
+	drive.jumps=1
+	drive.charge=1
+	drive.suspend()
+	loaded=Drive.new()
+	loaded.setup(d,path)
+	loaded.resume(d.levels[1],1)
+	test(loaded.distance==125.5 and loaded.lives==2 and loaded.jumps==1 and loaded.wallet.money==50,"Continuar desde el punto guardado")
 	drive.start(d.levels[2],2)
 	for i in 1000: drive.advance(.017,0,false,false)
 	test(drive.jumps==3 and drive.charge==1,"Recarga inicial")

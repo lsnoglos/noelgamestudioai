@@ -9,6 +9,7 @@ var ai=Inference.new()
 var hardware=preload("res://editor/hardware.gd").new()
 var models=Model.read("res://ai/models.json")
 var remote=Model.read("res://providers/kaykit.json")
+var cuda=false
 var selected_model=models.keys()[0]
 var request:HTTPRequest
 const Download=preload("res://ai/download.gd")
@@ -52,7 +53,8 @@ func _ready():
 	provider_enabled=config.get_value("resources","online",true)
 	if not config.has_section_key("ai","options"): ai.config.gpu=hardware.recommended(hardware.sample())
 	ai.config.merge(config.get_value("ai","options",{}),true)
-	ai.executable=base.path_join("llama/llama-server.exe")
+	cuda=config.get_value("ai","cuda",false) and cuda_available()
+	select_engine()
 	python=base.path_join("lab/venv/Scripts/python.exe")
 	lab_script=base.path_join("lab/noel_worker.py")
 	add_child(ai)
@@ -75,7 +77,16 @@ func _ready():
 				if pair=="models" and e.file.ends_with(".gguf") and e.has_all(["bytes","arch","license","label"]): models[key]=e
 				if pair=="kaykit" and e.file.ends_with(".glb") and e.has_all(["label","author","tags","license","role"]): remote[key]=e
 
+func cuda_available():
+	return OS.get_name()=="Windows" and FileAccess.file_exists(base.path_join("llama-cuda/llama-server.exe")) and hardware.sample().get("cuda",0)>=12000
+
+func select_engine():
+	var use_cuda=cuda and ai.config.gpu>0 and cuda_available()
+	ai.executable=base.path_join("llama-cuda/llama-server.exe" if use_cuda else "llama/llama-server.exe")
+
 func settings():
+	select_engine()
+	config.set_value("ai","cuda",cuda)
 	config.set_value("ai","directory",model_dir)
 	config.set_value("ai","model",model_path)
 	config.set_value("ai","choice",selected_model)

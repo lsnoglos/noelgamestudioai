@@ -1,4 +1,5 @@
 extends Node3D
+signal leave_editor
 const Drive=preload("res://runtime/drive.gd")
 const Road=preload("res://runtime/road.gd")
 const Audio=preload("res://runtime/audio.gd")
@@ -104,7 +105,8 @@ func command(job):
 					if first>=0 and first<data.levels.size(): index=first
 			upcoming=-1
 			load_area(index)
-			drive.start(data.levels[index],index)
+			if job=="continue": drive.resume(data.levels[index],index)
+			else: drive.start(data.levels[index],index)
 			if not is_instance_valid(motor): motor=audio.play("motor")
 			set_mode("play")
 			inform(" · ".join(flow.messages) if flow.messages else "Pasa cerca para ganar dinero")
@@ -118,9 +120,11 @@ func command(job):
 		"pause":
 			if mode=="paused": set_mode("play")
 			elif mode=="play":
-				drive.save()
+				drive.suspend()
 				set_mode("paused")
 		"menu","finish":
+			if job=="finish": drive.checkpoint={}
+			elif mode=="play": drive.suspend()
 			drive.save()
 			load_area(index)
 			set_mode("menu")
@@ -130,6 +134,7 @@ func command(job):
 		"reset":
 			var fresh=Drive.new()
 			drive.wallet=fresh.wallet
+			drive.checkpoint={}
 			drive.save()
 			index=0
 			load_area(0)
@@ -149,7 +154,7 @@ func command(job):
 			inform("Posición neutra guardada" if Input.get_accelerometer().length()>1 else "Sin sensor · usa los botones")
 		"exit":
 			drive.save()
-			if preview: set_mode("menu")
+			if preview: leave_editor.emit()
 			else: get_tree().quit()
 		_:
 			if job.begins_with("track"):
@@ -211,6 +216,7 @@ func _physics_process(dt):
 		if not steer and drive.prefs.tilt and Input.get_accelerometer().length()>1:
 			var angle=tilt()-drive.prefs.zero
 			if absf(angle)>drive.prefs.dead: steer=signf(angle)*(absf(angle)-drive.prefs.dead)*3*drive.prefs.sensitivity
+		if accelerating and not braking and drive.speed==0: audio.play("acelerar")
 		if braking and not last_brake and drive.speed>6: audio.play("freno")
 		last_brake=braking
 		event("temporizador",dt)
@@ -253,7 +259,7 @@ func _physics_process(dt):
 		save_clock+=dt
 		if save_clock>8:
 			save_clock=0
-			drive.save()
+			drive.suspend()
 	if mode in ["play","menu","garage","tracks","settings","reset"]: road.frame(dt,mode)
 	hud.queue_redraw()
 

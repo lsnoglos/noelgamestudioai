@@ -65,7 +65,11 @@ static func paint(d,index,key,layer,points,dim,fill):
 		if pt in blocked:
 			if not pt in occupied or occupied[pt].asset==key: continue
 			var old=occupied[pt]
-			if old.role!="suelo" or not solid: continue
+			if not solid or old.role!="suelo":
+				if not fill or old.role!=d.assets[key].role: continue
+				old.asset=key
+				old.label=d.assets[key].label
+				continue
 			old.asset=key
 			old.label=d.assets[key].label
 			old.terrain=key
@@ -74,7 +78,7 @@ static func paint(d,index,key,layer,points,dim,fill):
 			made.layer=layer
 			if solid: made.terrain=key
 			blocked[pt]=true
-	connect_tiles(a)
+	if d.assets.has("dirt") and d.assets.has("grass"): connect_tiles(a)
 	return ""
 
 static func connect_tiles(a):

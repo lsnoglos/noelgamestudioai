@@ -398,6 +398,11 @@ func settings_page():
 	text("RAM disponible %.1f GB\nDisco libre %.1f GB"%[mem.get("available",0)/1e9,dir.get_space_left()/1e9])
 	section("Procesamiento")
 	text("0 capas usa la CPU. Híbrido reparte el modelo. GPU intenta cargar todas las capas con Vulkan. Reduce las capas si falta memoria.")
+	if s.cuda_available():
+		UI.check(body,"CUDA local en lugar de Vulkan",s.cuda,func(v):
+			s.cuda=v
+			s.settings())
+	else: text("Vulkan incluido. CUDA opcional requiere el servidor compatible en tools/llama-cuda y controlador NVIDIA.")
 	var available=["CPU","Híbrido","GPU"]
 	UI.choice(body,available,"CPU" if s.ai.config.gpu==0 else ("GPU" if s.ai.config.gpu>=99 else "Híbrido"),func(v):
 		s.ai.config.gpu=[0,18,99][available.find(v)]

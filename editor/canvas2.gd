@@ -53,6 +53,9 @@ func fit_all():
 
 func set_tool(t):
 	tool=t
+	if studio.tools_bar:
+		for b in studio.tools_bar.get_children():
+			if b.text==t: b.button_pressed=true
 	pending=""
 	hovering=""
 	stroke.clear()
@@ -310,7 +313,7 @@ func _draw():
 	var preview={}
 	for id in many:
 		var o=M.locate(a,id)
-		if o and drag: preview[id]={"p":limit(Vector2(o.x,o.y)+delta,Vector2(o.w,o.h))}
+		if o and drag and allowed(o): preview[id]={"p":limit(Vector2(o.x,o.y)+delta,Vector2(o.w,o.h))}
 		if resize_data: preview[id]=resize_data
 	art.paint(self,v,0,preview,many,-v.position*zoom,zoom,{"layer":active_layer,"mode":mode})
 	var unit=Vector2.ONE*a.grid*zoom

@@ -237,4 +237,4 @@ func _draw():
 					button("tracks","Circuitos",38,350,324,50)
 					button("garage","Taller",38,415,324,50)
 				button("finish","Finalizar partida",38,480,324,50)
-	if game.ttl>0 and game.mode in ["garage","settings"]: toast(100)
+	if game.ttl>0 and game.mode in ["garage","settings"]: toast(95)

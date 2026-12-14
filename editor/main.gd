@@ -526,6 +526,9 @@ func guard(fn):
 func new_project():
 	guard(func():
 		clear_recovery()
+		if home:
+			home.start(F.create("Mi juego 2D") if flat else Model.create("Mi juego"),"Proyectos")
+			return
 		db.adopt(F.create("Mi juego 2D") if flat else Model.create("Mi juego"))
 		switch_level(0)
 		navigate("Proyectos")
@@ -632,6 +635,7 @@ func play(at=null):
 	if db.data.has("racing"):
 		game=preload("res://runtime/race.gd").new()
 		game.preview=true
+		game.leave_editor.connect(stop,CONNECT_DEFERRED)
 	else: game=preload("res://runtime/game2.gd").new() if flat else Game.new()
 	view.add_child(game)
 	stage.hide()

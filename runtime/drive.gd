@@ -30,6 +30,7 @@ var finished=false
 var wallet={"money":0,"round":1,"parts":[0,0,0,0,0,0,0,0,0,0],"metres":0.0,"track":0,"runs":0}
 var prefs={"auto":true,"tilt":false,"sensitivity":1.0,"dead":.1,"zero":0.0}
 var path=""
+var checkpoint={}
 
 static func player(a):
 	for o in a.objects:
@@ -70,6 +71,8 @@ func setup(d,save_path):
 	for i in CAPS.size():
 		if not V.finite(data.parts[i],0,CAPS[i]) or int(data.parts[i])!=data.parts[i]: return
 	for k in wallet: wallet[k]=data[k]
+	var recent=data.get("checkpoint")
+	if ranges(recent,{"distance":[0,50000],"lives":[1,100000],"lane":[-5.25,5.25],"charge":[0,1],"jumps":[0,3],"elapsed":[0,1e7]}): checkpoint=recent
 	var options=data.get("controls")
 	if ranges(options,{"sensitivity":[.2,4],"dead":[0,.5],"zero":[-2,2]}) and options.get("auto") is bool and options.get("tilt") is bool:
 		for k in prefs: prefs[k]=options[k]
@@ -78,13 +81,33 @@ func save():
 	if not path: return
 	var data=wallet.duplicate(true)
 	data.controls=prefs
+	data.checkpoint=checkpoint
 	var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if not f: return
 	f.store_string(JSON.stringify(data))
 	f.close()
 	if DirAccess.rename_absolute(path+".tmp",path)!=OK: push_warning("No se pudo guardar el taller")
 
+func suspend():
+	if finished or lives<=0: checkpoint={}
+	else: checkpoint={"distance":distance,"lane":lane,"lives":lives,"charge":charge,"jumps":jumps,"elapsed":elapsed}
+	save()
+
+func resume(a,index):
+	var recent=checkpoint
+	start(a,index)
+	if recent and recent.distance<a.course.length:
+		distance=recent.distance
+		elapsed=recent.elapsed
+		lane=recent.lane
+		lives=int(recent.lives)
+		charge=recent.charge
+		jumps=int(recent.jumps)
+		immune=1.8
+		suspend()
+
 func start(a,index,seed_value=0):
+	checkpoint={}
 	car=player(a)
 	course=a.course
 	wallet.track=index
@@ -152,14 +175,14 @@ func spawn():
 	var slot=rng.randi_range(-1,1)*3.9
 	var v=11+minf(15,n*.65)
 	# One lane per wave, with at least two escape lanes. Preserve gaps to slower hazards.
-	var s=104.0
+	var s=maxf(108,(speed+v)*1.44)
 	if kind<.065:
-		add_actor("dog",-7.4,72,0)
+		add_actor("dog",-7.4,clampf(speed*1.95,35,146),0)
 	elif kind<.11+minf(.12,n*.006):
 		add_actor("cone",slot,s,0)
 	else:
 		add_actor("car",slot,s,v,rng.randf()<config.hearts)
-	cooldown=maxf(1.12,(2.65-.062*n)/course.traffic)
+	cooldown=maxf(.92,(2.65-.062*n)/course.traffic)
 	if actors.back().kind!="car": cooldown+=1.65
 
 func impact(o):
@@ -174,6 +197,7 @@ func impact(o):
 		events.append("impacto")
 		if lives<=0:
 			finished=true
+			checkpoint={}
 			events.append("derrota")
 			save()
 
@@ -204,7 +228,7 @@ func advance(dt,steering,accelerate,brake):
 			events.append("caída")
 	cooldown-=dt
 	if cooldown<=0 and speed>1:
-		if actors.is_empty() or actors.back().z<46 and actors.back().kind=="car": spawn()
+		if actors.is_empty() or actors.back().z<60 and actors.back().kind=="car": spawn()
 		elif actors.back().kind!="car" and actors.back().z<0: spawn()
 	for o in actors.duplicate():
 		var prev=o.z
@@ -234,6 +258,7 @@ func advance(dt,steering,accelerate,brake):
 		if o.z< -12: actors.erase(o)
 	if distance>=course.length:
 		finished=true
+		checkpoint={}
 		wallet.round+=1
 		wallet.money+=100+10*level()
 		events.append("victoria")

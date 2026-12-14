@@ -3,9 +3,9 @@
 Punto de partida 91d92da, posterior a la publicación 0.2.0-alpha.2. Se mantienen Godot 4.7.2, NLS 1 y el exportador de la aplicación. No alterar las versiones ya publicadas.
 
 1. Implementado · separar coordenadas de edición y partida, encuadre, límites, selección y terreno.
-2. En curso · capas, biblioteca, personajes, progresión, reglas, interfaces, controles y configuración local.
-3. Pendiente · plantilla editable 3D de carreras, registros de IA, pruebas de conducción y reapertura.
-4. Pendiente · pruebas por plataforma y publicación condicionada a resultados reales.
+2. Implementado en esta alfa · capas, biblioteca, personajes, progresión, reglas, interfaces, controles y configuración local.
+3. Implementado · plantilla editable 3D de carreras, registros de IA, pruebas de conducción y reapertura.
+4. En curso · pruebas por plataforma y publicación condicionada a resultados reales.
 
 Ver TEST_REPORT.md para la línea de base. Actualizar esta lista en cada incremento.
 
@@ -13,7 +13,7 @@ Linux · canvas 9 comprobaciones, studio2 43 y route2 con victoria, dos fases y 
 
 Segundo incremento · capas persistentes, filtros, atlas adicional, reparto, diagnósticos y perfiles Vulkan/CPU. En Linux pasaron canvas (17), studio2 (43) y acceptance (46). Comprobación gráfica con llvmpipe. Próximo bloque · vehículos, pistas y juego. Pendientes reglas, progresión, menús y validación de plataforma.
 
-Tercer incremento · 4 circuitos, 10 GLB originales, generación del kit, validación de datos y simulación reutilizable en drive.gd. tests/drive.gd pasa 32 comprobaciones. A continuación conectar la vista y el taller, registrar acciones, reexportar y verificar.
+Tercer incremento · 4 circuitos, 9 GLB originales, generación del kit, validación de datos y simulación reutilizable en drive.gd. tests/drive.gd pasa 32 comprobaciones. A continuación conectar la vista y el taller, registrar acciones, reexportar y verificar.
 
 Cuarto incremento · Noel Racing se abre desde Inicio y permite probar los cuatro circuitos, personalizar la mecánica y exportar con el servicio de la aplicación. Se inspeccionaron las vistas reales de menús, taller y pistas en Mesa. Pasaron 29 comprobaciones en race_scene. La primera comparación NLS/APK detectó redondeo de 1.1099999999999999 a 1.11 en Costa. Se unificó la precisión de salida y se repite la comprobación. Pendientes IA, herramientas generales y publicación.
 
@@ -24,3 +24,5 @@ Sexto incremento · Historia y Misiones tienen ediciones distintas. Progresión 
 Séptimo incremento · añadido el arranque táctil del APK de carreras en el emulador API 33, con captura de orientación, inicio de Ciudad y prueba de dirección. La compilación de la versión debe instalar el mismo APK que se publicará.
 
 Octavo incremento · el diseñador añade textos, botones, paneles, fondos, PNG e indicadores a cinco pantallas. tests/menus.gd verifica cinco aspectos de edición, NLS y exportación. El arranque Web llegó a Ciudad, al Bosque de la aventura y a El vado en Chrome. La compilación Windows previa al cambio de menús pasó en Actions.
+
+Noveno incremento · Continuar recupera distancia, vidas, posición y nitrógeno desde la pausa o el último guardado periódico. El tráfico se regenera y el vehículo arranca en reposo. Se escalonan los obstáculos, se añade el sonido de aceleración y se puede seleccionar un servidor CUDA instalado aparte. Pasaron drive (33), race_scene (29), menus (5), studio2 (43) y canvas (17). El emulador anterior pasó en la ejecución 49235968369 de Android. Pendientes la verificación del conjunto final y la publicación.
