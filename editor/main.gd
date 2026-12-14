@@ -241,10 +241,13 @@ func build_shell():
 		layer_list=preload("res://editor/layer_list.gd").new()
 		stack.add_child(layer_list)
 		layer_list.setup(self)
-		var actions=UI.row(stack)
-		actions.add_theme_constant_override("separation",3)
-		for item in [["+","add","Crear"],["▣","duplicate","Duplicar con objetos"],["◉","visible","Mostrar u ocultar"],["▤","locked","Bloquear o desbloquear"],["Grupo","group","Agrupar y nombrar"],["×","remove","Eliminar"]]:
-			UI.action(actions,item[0],layer_action.bind(item[1])).tooltip_text=item[2]
+		for group in [[["Nueva","add","Crear una capa"],["Duplicar","duplicate","Duplicar la capa seleccionada con sus objetos"],["Visible","visible","Mostrar u ocultar la capa seleccionada"]],[["Bloquear","locked","Bloquear o desbloquear la capa seleccionada"],["Grupo…","group","Asignar un grupo a la capa seleccionada; otras capas con ese nombre se controlan juntas"],["Eliminar","remove","Eliminar la capa seleccionada y sus objetos"]]]:
+			var actions=UI.row(stack)
+			actions.add_theme_constant_override("separation",3)
+			for item in group:
+				var b=UI.stretch(UI.action(actions,item[0],layer_action.bind(item[1])))
+				b.add_theme_font_size_override("font_size",12)
+				b.tooltip_text=item[2]
 	else:
 		inspector=UI.scroll_panel(main,292)
 		side=inspector.get_parent().get_parent()
@@ -261,7 +264,9 @@ func build_shell():
 func layer_action(action):
 	if game: return
 	var l=area().layers[stage.active_layer]
-	if action=="group": return navigate("Capas")
+	if action=="group":
+		navigate("Capas")
+		return message("Grupo de capas: asigna el mismo nombre a las capas que quieras controlar juntas. Para agrupar objetos, selecciona varios y pulsa Ctrl+G.")
 	if action=="remove": return confirm("¿Eliminar la capa y sus objetos?",panel.options2.change.bind(action,0))
 	panel.options2.change(action,not l.get(action,false))
 
