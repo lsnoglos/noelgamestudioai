@@ -1,0 +1,123 @@
+{
+  "base": "v0.2.0-alpha.6",
+  "sha256_origen": "590e82579225c008db47d770bf522cca262da3f7c2d17f410dd587bf9c3cc8e1",
+  "modelo": "Qwen3-8B-Q4_K_M",
+  "llama_cpp": "b13171",
+  "hilos_cpu": 6,
+  "contexto": 4096,
+  "temperatura": 0,
+  "turnos": [
+    {
+      "solicitud": "En todos los circuitos incorpora turbo, energía del conductor, restaurantes con comercio de alimentos y cinemática, peatones y polvo al saltar.",
+      "modelo": {
+        "instalar": [
+          "boost",
+          "energy",
+          "stops",
+          "shop",
+          "sequence",
+          "walkers",
+          "dust"
+        ]
+      },
+      "uso": {
+        "completion_tokens": 35.0,
+        "prompt_tokens": 132.0,
+        "total_tokens": 167.0,
+        "prompt_tokens_details": {
+          "cached_tokens": 0.0
+        }
+      },
+      "operaciones": [
+        {
+          "keys": [
+            "boost",
+            "energy",
+            "stops",
+            "shop",
+            "sequence",
+            "walkers",
+            "dust"
+          ],
+          "scope": "all",
+          "tool": "route.install"
+        }
+      ],
+      "circuitos": [
+        "Ciudad [10, 95, 300.0, 90.0, 18.0]",
+        "Campo [10, 95, 300.0, 90.0, 18.0]",
+        "Costa [10, 95, 300.0, 90.0, 18.0]",
+        "Volcanes [10, 95, 300.0, 90.0, 18.0]"
+      ]
+    },
+    {
+      "solicitud": "En todos los circuitos cambia el precio del agua a 12 dólares y la pizza a 80 dólares, la multa por peatones a 350 dólares, la autonomía de energía a 85 por ciento y la recarga del turbo a 14 segundos.",
+      "modelo": {
+        "recarga": 14,
+        "autonomía": 85,
+        "multa": 350,
+        "agua": 12,
+        "pizza": 80
+      },
+      "uso": {
+        "completion_tokens": 51.0,
+        "prompt_tokens": 183.0,
+        "total_tokens": 234.0,
+        "prompt_tokens_details": {
+          "cached_tokens": 0.0
+        }
+      },
+      "operaciones": [
+        {
+          "field": "value",
+          "key": "boost",
+          "scope": "all",
+          "tool": "route.set",
+          "value": 14.0
+        },
+        {
+          "field": "value",
+          "key": "energy",
+          "scope": "all",
+          "tool": "route.set",
+          "value": 85.0
+        },
+        {
+          "field": "value",
+          "key": "walkers",
+          "scope": "all",
+          "tool": "route.set",
+          "value": 350.0
+        },
+        {
+          "field": "water",
+          "key": "shop",
+          "scope": "all",
+          "tool": "route.set",
+          "value": 12.0
+        },
+        {
+          "field": "pizza",
+          "key": "shop",
+          "scope": "all",
+          "tool": "route.set",
+          "value": 80.0
+        }
+      ],
+      "circuitos": [
+        "Ciudad [12, 80, 350.0, 85.0, 14.0]",
+        "Campo [12, 80, 350.0, 85.0, 14.0]",
+        "Costa [12, 80, 350.0, 85.0, 14.0]",
+        "Volcanes [12, 80, 350.0, 85.0, 14.0]"
+      ]
+    }
+  ],
+  "orden_valores": [
+    "agua",
+    "pizza",
+    "multa",
+    "autonomía",
+    "recarga"
+  ],
+  "sha256_variante": "96773491b2b36f0f62cfd380218eb22497e3ba66289b0e057d65e2f49749963a"
+}
