@@ -1,6 +1,6 @@
 # Guía de mantenimiento de Noel Game Studio AI
 
-El objetivo es que una misma persona pueda editar, probar y publicar un juego sin escribir código. Mantén en español la experiencia inicial. Trabaja por incrementos jugables y conserva los dos recorridos de prueba. Antes de modificar contratos consulta [NLS](docs/NLS.md), [decisiones](docs/DECISIONES.md), [alcance](IMPLEMENTATION_STATUS.md) y [pruebas](TEST_REPORT.md).
+El objetivo es que una misma persona pueda editar, probar y publicar un juego sin escribir código. Mantén en español la experiencia inicial. Trabaja por incrementos jugables y conserva las tres demostraciones y sus recorridos de prueba. Antes de modificar contratos consulta [NLS](docs/NLS.md), [decisiones](docs/DECISIONES.md), [alcance](IMPLEMENTATION_STATUS.md) y [pruebas](TEST_REPORT.md).
 
 ## Ejecución y empaquetado
 
@@ -27,3 +27,10 @@ Las herramientas se registran con `register` en `ai/tools.gd` o `ai/tools2.gd`. 
 El catálogo de modelos es `ai/models.json`. Registra revisión, URL, licencia, arquitectura, tamaño, función y SHA-256. Verifica el GGUF y su compatibilidad antes de activarlo. `ai/inference.gd` controla un llama-server en loopback con token temporal. `editor/services.gd` coordina descarga, confirmación, cancelación, exportación y laboratorio. Libera el proceso antes de otra tarea pesada. Para TripoSR conserva los hashes de `laboratory_3d/windows.lock` y la preparación reproducible.
 
 Los proveedores y fichas están en `providers/` y `assets/`. Verifica el permiso de redistribución de cada recurso por separado. Conserva procedencia, licencia, versión y hash en los catálogos y actualiza THIRD_PARTY_NOTICES.md. Trata nombres, metadatos, rutas, URL y archivos como entradas no confiables. Evita rutas externas y scripts en NLS. No subas pesos, claves, cachés, datos de usuario ni ejecutables de prueba.
+
+## Carreras, escena e interfaz
+
+- La entrada de carreras es `editor/racing.gd`. Inicio, Mundos, generación NLS y `ai/racing.gd` llaman a la misma fábrica. Selecciona este controlador por el campo `racing`. Usa `ai/catalog.gd` para búsquedas acotadas y conserva la validación previa a confirmar o deshacer.
+- Separa los pasos de simulación de `runtime/drive.gd`, la geometría visible de `runtime/road.gd` y los controles de `runtime/race.gd`. La geometría del tramo se repite. El dinero se abona una sola vez después del cruce completo. Comprueba tanto el perfil de juego como la partida aislada del simulador.
+- En 2D separa la proyección del lienzo del parallax de partida. Pincel, relleno y colisión dependen del mosaico. La cuadrícula es una guía. Prueba límites y opacidad con `tests/canvas.gd`. Las reglas y pasos de historia se comprueban en `runtime/progression.gd` y los elementos de menú en `runtime/widgets.gd`.
+- Usa las pruebas de README. En Android ejecuta también `tests/race_delivery.gd` y `tests/race_apk.py` para contrastar la variante editada. Revisa los iconos de la captura del emulador, el manifiesto, las dos arquitecturas y el arranque táctil. No publiques si los tres flujos de plataforma no han pasado para el mismo SHA.
