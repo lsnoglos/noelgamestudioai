@@ -2,7 +2,7 @@ extends RefCounted
 ## Runtime-only staging area. Never recursively copy the editor or a project directory.
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
-const RUNTIME=["race.gd","race_ui.gd","road.gd","drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
+const RUNTIME=["progression.gd","race.gd","race_ui.gd","road.gd","drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
 const PLATFORMS={"Windows":["Windows Desktop","exe"],"Android":["Android","apk"],"Linux":["Linux","x86_64"],"Web":["Web","html"]}
 const PACK_FIELDS=["format","name","genre","goal","levels","difficulties","keys","touch","menu","graphics","rules","volume","tempo"]
 var error=""
@@ -69,6 +69,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 		if not copy("res://third_party/"+file,"licenses/"+file): return false
 	var game={}
 	for key in PACK_FIELDS: game[key]=d[key]
+	if d.has("sequence"): game.sequence=d.sequence
 	game.mode=d.get("mode","3D")
 	if game.mode=="2D":
 		game.sounds=d.sounds
@@ -108,7 +109,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 	cfg.set_value("display","window/stretch/mode","canvas_items")
 	cfg.set_value("display","window/stretch/aspect","expand")
 	cfg.set_value("display","window/handheld/orientation",1 if d.graphics.height>d.graphics.width else 0)
-	if d.has("racing"): cfg.set_value("input_devices","sensors/enable_accelerometer",true)
+	if d.has("racing") or d.touch.get("tilt",false): cfg.set_value("input_devices","sensors/enable_accelerometer",true)
 	cfg.set_value("application","run/max_fps",int(d.graphics.fps))
 	if cfg.save(work.path_join("project.godot"))!=OK: return fail("Error al configurar el motor")
 	var presets=ConfigFile.new()

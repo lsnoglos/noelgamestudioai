@@ -2,6 +2,11 @@ extends Node3D
 const Drive=preload("res://runtime/drive.gd")
 const Road=preload("res://runtime/road.gd")
 const Audio=preload("res://runtime/audio.gd")
+const Flow=preload("res://runtime/progression.gd")
+var flow=Flow.new()
+var points=0
+var items=0
+var upcoming=-1
 var drive=Drive.new()
 var data
 var root
@@ -33,6 +38,10 @@ func setup(project,folder,level=0,_touch=false):
 	audio.folder=folder
 	add_child(audio)
 	var path="user://garage-"+data.racing.save_id+("-preview" if preview else "")+".json"
+	drive.prefs.tilt=data.touch.get("tilt",false)
+	drive.prefs.sensitivity=data.touch.get("tilt_gain",2)/2.0
+	drive.prefs.dead=data.touch.get("tilt_dead",.1)
+	drive.prefs.zero=data.touch.get("tilt_zero",0)
 	drive.setup(data,path)
 	index=level if preview else int(drive.wallet.track)
 	hud=preload("res://runtime/race_ui.gd").new()
@@ -77,11 +86,24 @@ func command(job):
 	match job:
 		"start","restart","continue":
 			if job=="continue": index=int(drive.wallet.track)
+			if mode=="win" and job=="restart" and upcoming>=0:
+				index=upcoming
+			else:
+				flow=Flow.new()
+				points=0
+				items=0
+				if data.get("sequence") and index==0:
+					var first=flow.resolve(data,values(),index,true)
+					if first>=0 and first<data.levels.size(): index=first
+			upcoming=-1
 			load_area(index)
 			drive.start(data.levels[index],index)
 			if not is_instance_valid(motor): motor=audio.play("motor")
 			set_mode("play")
-			inform("Pasa cerca para ganar dinero")
+			inform(" · ".join(flow.messages) if flow.messages else "Pasa cerca para ganar dinero")
+			flow.messages.clear()
+			event("inicio")
+			event("entrada")
 			print("Noel play | ",data.levels[index].name," | Carreras")
 		"prev": hud.page=maxi(0,hud.page-1)
 		"next": hud.page+=1
@@ -181,13 +203,27 @@ func _physics_process(dt):
 			if absf(angle)>drive.prefs.dead: steer=signf(angle)*(absf(angle)-drive.prefs.dead)*3*drive.prefs.sensitivity
 		if braking and not last_brake and drive.speed>6: audio.play("freno")
 		last_brake=braking
+		event("temporizador",dt)
+		if flow.next_area>=0:
+			var target=flow.next_area
+			flow.next_area=-1
+			load_area(target)
+			drive.start(data.levels[index],index)
+			event("entrada")
+		if drive.lives<=0:
+			set_mode("lose")
+			return
 		drive.advance(dt,steer,accelerating,braking)
 		motor.pitch_scale=.57+drive.speed/drive.max_speed()*1.15
 		motor.volume_db=linear_to_db(data.volume*.19)
-		for event in drive.events:
+		for signal_name in drive.events:
+			var event=signal_name
 			trace.append(event)
 			if trace.size()>40: trace.pop_front()
 			road.effect(event)
+			if event=="premio": self.event("adelantar")
+			if event=="impacto": self.event("colisión")
+			if event=="carga": self.event("poder")
 			match event:
 				"premio": inform("+ $%d   ·   ¡Al límite!"%drive.config.reward)
 				"vida": inform("+1 vida   ·   + $%d"%drive.config.reward)
@@ -195,7 +231,11 @@ func _physics_process(dt):
 					if OS.has_feature("mobile"): Input.vibrate_handheld(165)
 					inform("Impacto   ·   %d vidas"%drive.lives)
 				"perro": inform("Gasté $%d en el veterinario. ¡Más cuidado!"%drive.config.fine,2.5)
-				"victoria": set_mode("win")
+				"victoria":
+					self.event("salida")
+					var target=flow.resolve(data,values(),index)
+					upcoming=target if target>=0 and target<data.levels.size() else -1
+					set_mode("win")
 				"derrota": set_mode("lose")
 				"carga": inform("Nitrógeno listo   ·   3 saltos")
 			audio.play({"carga":"pulso","caída":"paso","vida":"cura"}.get(event,event))
@@ -209,3 +249,21 @@ func _physics_process(dt):
 
 func _notification(what):
 	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT] and mode=="play": command("pause")
+
+func values():
+	return {"vidas":drive.lives,"salud":drive.lives,"puntos":points,"inventario":items,"poderes":drive.jumps}
+
+func event(kind,dt=0.0):
+	flow.money=drive.wallet.money
+	flow.distance=drive.distance
+	for item in flow.evaluate(data,kind,values(),dt):
+		match item.action:
+			"puntos": points+=int(item.value)
+			"inventario": items=maxi(0,items+int(item.value))
+			"vidas","curar": drive.lives=maxi(0,drive.lives+int(item.value))
+			"mensaje": inform(item.message)
+			"sonido": audio.play(item.sound)
+			"poder": drive.charge=1.0; drive.jumps=3
+	if flow.money!=drive.wallet.money:
+		drive.wallet.money=flow.money
+		drive.save()

@@ -3,6 +3,8 @@ const UI=preload("res://editor/ui.gd")
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
 const Build=preload("res://exporters/build.gd")
+var story=preload("res://editor/story.gd").new()
+var event_editor=preload("res://editor/events.gd").new()
 var options2=preload("res://editor/options2.gd").new()
 var app
 var body
@@ -96,15 +98,7 @@ func draw():
 			for h in d.history.slice(-6): text(h.change)
 		"Mundos": world_options()
 		"Propiedades","Personajes","Animaciones": objects()
-		"Historia","Misiones":
-			line("Historia","project","story",d.story)
-			line("Objetivo visible","project","goal",d.goal)
-			section("Progresión")
-			for i in d.levels.size():
-				button("%02d    %s"%[i+1,d.levels[i].name],app.switch_level.bind(i))
-				for p in d.levels[i].objects:
-					if p.role=="salida" and not app.flat: text("Portal · %d sellos → %s"%[p.components.required,d.levels[i+1].name if i+1<d.levels.size() else "Victoria"])
-			button("+ Nueva área",app.navigate.bind("Mundos") if app.flat else new_area)
+		"Historia","Misiones": story.draw(self)
 		"Eventos": rules()
 		"Menús":
 			for k in ["play","win","lose"]: line({"play":"Botón de inicio","win":"Victoria","lose":"Derrota"}[k],"menu",k,d.menu[k])
@@ -124,12 +118,28 @@ func draw():
 				copy.difficulties.append(diff)
 				app.commit(copy,"Dificultad añadida",false))
 		"Controles":
+			section("Cámara · posición en pantalla")
+			var cy=.65 if d.has("racing") else (.57 if app.flat else .5)
+			number("Horizontal","touch","camera_x",d.touch.get("camera_x",.39 if app.flat else .5),.15,.85,.01)
+			number("Vertical","touch","camera_y",d.touch.get("camera_y",cy),.15,.85,.01)
+			button("Centrar y proteger",func():
+				var copy=d.duplicate(true)
+				copy.touch.camera_x=.5
+				copy.touch.camera_y=cy
+				app.commit(copy,"Cámara centrada",false))
+			text("Usa el centro para dejar libres las esquinas de los controles.")
 			section("Teclado")
 			for k in d.keys:
 				var row=UI.row(body)
 				UI.stretch(UI.label(row,k))
 				var keys=["W","A","S","D","I","F","E","X","C","Z","Q","P","R","Space","Shift","Escape","Up","Down","Left","Right","Enter","Ctrl"]
 				UI.choice(row,keys,d.keys[k],func(v): update("keys",k,v))
+			section("Inclinación y respaldo táctil")
+			UI.check(body,"Acelerómetro",d.touch.get("tilt",false),func(v):update("touch","tilt",v))
+			number("Sensibilidad","touch","tilt_gain",d.touch.get("tilt_gain",2),.2,4,.1)
+			number("Zona muerta","touch","tilt_dead",d.touch.get("tilt_dead",.1),0,.5,.01)
+			number("Centro neutro","touch","tilt_zero",d.touch.get("tilt_zero",0),-1,1,.01)
+			if d.has("racing"): text("El jugador puede recalibrar el teléfono en Controles.")
 			section("Táctil")
 			number("Tamaño","touch","size",d.touch["size"],.6,1.7)
 			number("Opacidad","touch","opacity",d.touch.opacity,.2,1)
@@ -191,7 +201,7 @@ func world_options():
 		app.stage.names=v
 		app.stage.redraw())
 	UI.check(body,"Ajustar a 0,5 m",app.stage.snap,func(v):app.stage.snap=v)
-	button("+ Nueva área",app.navigate.bind("Mundos") if app.flat else new_area)
+	story.areas(self)
 
 func new_area():
 	var copy=d.duplicate(true)
@@ -256,22 +266,7 @@ func objects():
 	section("Comportamiento")
 	for key in o.components: number(bindings.get(key,key),"components",key,o.components[key],0,1000,1 if key=="required" else .1)
 
-func rules():
-	text("Evento → mínimo de monedas → acción" if app.flat else "Evento → mínimo de sellos → acción")
-	for i in d.rules.size():
-		var r=d.rules[i]
-		section("Regla %02d"%(i+1))
-		UI.choice(body,Model.TRIGGERS,r.event,func(v):change_rule(i,"event",v))
-		UI.number(body,"Monedas ≥" if app.flat else "Sellos ≥",r.min_items,0,99,1,func(v):change_rule(i,"min_items",v))
-		UI.choice(body,Model.ACTIONS,r.action,func(v):change_rule(i,"action",v))
-		if r.action=="mensaje": UI.field(body,r.message,func(v):change_rule(i,"message",v))
-		elif r.action=="sonido": UI.choice(body,Model.SOUNDS,r.sound,func(v):change_rule(i,"sound",v))
-		else: UI.number(body,"Valor",r.value,0,10000,1,func(v):change_rule(i,"value",v))
-		button("Quitar regla",func():change_rule(i,"",0))
-	button("+ Nueva regla",func():
-		var copy=d.duplicate(true)
-		copy.rules.append(Model.rule("recoger","puntos",5))
-		app.commit(copy,"Regla añadida",false))
+func rules(): event_editor.draw(self)
 
 func change_rule(i,k,v):
 	var copy=d.duplicate(true)

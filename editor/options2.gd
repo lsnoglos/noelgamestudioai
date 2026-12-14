@@ -38,20 +38,10 @@ func world():
 	p.section("Tamaño del pincel · 0 usa el original")
 	UI.number(body,"Ancho",stage.tile_size.x,0,8192,1,func(v):stage.tile_size.x=v)
 	UI.number(body,"Alto",stage.tile_size.y,0,8192,1,func(v):stage.tile_size.y=v)
-	p.section("Nueva área")
-	for t in ["Vacía","Básico","Bosque","Fortaleza"]:
-		p.button("+ "+t,append.bind(t))
+	p.story.areas(p)
 	p.section("Rondas")
 	p.number("Incremento","progression","growth",d.progression.growth,0,1,.01)
 	p.number("Límite","progression","cap",d.progression.cap,1,100,1)
-
-func append(theme):
-	var copy=d.duplicate(true)
-	var i=copy.levels.size()
-	copy.levels.append(F.area(theme+" "+str(i+1),maxf(1280,a.width),maxf(720,a.height),a.grid))
-	if theme!="Vacía": F.build(copy,i,theme)
-	app.commit(copy,"Área creada")
-	if app.db.data.levels.size()>i: app.switch_level(i)
 
 func change(key,value):
 	var copy=app.db.data.duplicate(true)

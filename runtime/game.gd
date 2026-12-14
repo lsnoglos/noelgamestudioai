@@ -3,6 +3,7 @@ const World=preload("res://runtime/world.gd")
 const Library=preload("res://runtime/library.gd")
 const Sound=preload("res://runtime/audio.gd")
 const HUD=preload("res://runtime/hud.gd")
+var flow=preload("res://runtime/progression.gd").new()
 var data:Dictionary
 var root=""
 var mode="boot"
@@ -71,11 +72,14 @@ func command(job):
 			lives=int(difficulty.lives)
 			health=difficulty.health
 			trace.clear()
-			load_area(start_area)
+			flow=preload("res://runtime/progression.gd").new()
+			var first=flow.resolve(data,values(),0,true) if not start_area else start_area
+			if first<0 or first>=data.levels.size(): return set_mode("win" if first>=data.levels.size() else "menu")
+			load_area(first)
 			set_mode("play")
 			emit_rule("inicio")
 			print("Noel play | ",world.area.name," | ",difficulty.name)
-			message(world.area.name+"   ·   "+data.goal)
+			if display_time<=0: message(world.area.name+"   ·   "+data.goal)
 		"pause":
 			if mode=="paused": set_mode("play")
 			elif mode=="play": set_mode("paused")
@@ -115,6 +119,9 @@ func load_area(number):
 			"enemigo":
 				enemies.append({"body":body,"obj":obj,"hp":obj.components.hp*difficulty.get("hp",1.0),"state":"reposo","start":body.position,"next":0.0,"hit":0.0})
 			"colección","salud","salida": items.append({"body":body,"obj":obj})
+	flow.distance=0
+	if flow.messages: message(" · ".join(flow.messages))
+	flow.messages.clear()
 	if hero: follow()
 	emit_rule("entrada")
 
@@ -127,23 +134,33 @@ func message(s):
 	hud.hint.visible=true
 	display_time=2.4
 
-func emit_rule(kind):
-	trace.append(kind)
+func values():
+	return {"salud":health,"vidas":lives,"puntos":score,"inventario":collected.size(),"poderes":int(immune>0)}
+
+func emit_rule(kind,dt=0.0):
+	if kind!="temporizador": trace.append(kind)
 	if trace.size()>32: trace.pop_front()
-	for r in data.rules:
-		if r.event!=kind or collected.size()<r.min_items: continue
+	for r in flow.evaluate(data,kind,values(),dt):
 		match r.action:
+			"inventario": add_inventory(int(r.value))
+			"poder": immune=maxf(.1,r.value)
 			"puntos": score+=roundi(r.value*difficulty.get("points",1.0))
 			"curar": health=minf(difficulty.get("health",100),health+r.value)
 			"vidas": lives+=int(r.value)
 			"mensaje": message(r.message)
 			"sonido": audio.play(r.sound)
 
+func add_inventory(count):
+	if count<0: collected.resize(maxi(0,collected.size()+count))
+	else:
+		for i in mini(count,10000-collected.size()): collected.append("Objeto")
+
 func damage(amount):
 	if immune>0 or mode!="play": return
 	health=maxf(0,health-amount)
 	immune=.55
 	audio.play("daño")
+	emit_rule("colisión")
 	emit_rule("daño")
 	if health<=0:
 		lives-=1
@@ -260,13 +277,21 @@ func interact():
 				if health>=difficulty.health: continue
 				emit_rule("salud")
 			"salida":
+				if flow.distance<world.area.get("travel",0):
+					message("Recorre %d m"%world.area.travel)
+					continue
+				if flow.cursor>=0 and data.sequence[flow.cursor].type=="Jefe" and enemies.any(func(enemy):return enemy.hp>0):
+					message("Derrota a los guardianes antes de salir")
+					continue
 				if collected.size()<obj.components.required:
 					message("Faltan %d sellos"%int(obj.components.required-collected.size()))
 					continue
 				emit_rule("salida")
-				if index+1<data.levels.size():
-					load_area(index+1)
-					message(world.area.name)
+				var next=flow.resolve(data,values(),index+1)
+				if next<0:
+					message(" · ".join(flow.messages))
+					flow.messages.clear()
+				elif next<data.levels.size(): load_area(next)
 				else: set_mode("win")
 				return
 		audio.play("premio")
@@ -281,9 +306,19 @@ func follow():
 	if center.distance_to(dest)<.15: return
 	camera.position=dest
 	camera.look_at(center)
+	camera.h_offset=(.5-data.touch.get("camera_x",.5))*4
+	camera.v_offset=(data.touch.get("camera_y",.5)-.5)*4
 
 func _physics_process(dt):
 	if mode!="play" or not hero: return
+	emit_rule("temporizador",dt)
+	if lives<=0: return set_mode("lose")
+	if flow.next_area>=0:
+		var to=flow.next_area
+		flow.next_area=-1
+		load_area(to)
+		return
+	flow.distance+=hero.velocity.length()*dt
 	elapsed+=dt
 	wait_time-=dt
 	immune-=dt

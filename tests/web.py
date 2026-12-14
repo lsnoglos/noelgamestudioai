@@ -29,7 +29,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as httpd:
         page.wait_for_timeout(1800)
         with page.expect_console_message(predicate=lambda msg:area in msg.text,timeout=30000):
             if race:
-                page.mouse.click(270,685)  # Continuar
+                page.mouse.click(150,688)  # Continuar
             else:
                 page.mouse.click(640,438)
         page.keyboard.down(move)

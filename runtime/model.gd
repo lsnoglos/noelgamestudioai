@@ -3,8 +3,8 @@ extends RefCounted
 const Validate=preload("res://runtime/validate.gd")
 const VERSION = 1
 const ROLES = ["jugador","enemigo","árbol","adorno","sólido","edificio","puente","colección","salud","salida"]
-const TRIGGERS = ["recoger","eliminar","daño","inicio","entrada","salud","salida"]
-const ACTIONS = ["puntos","curar","vidas","mensaje","sonido"]
+const TRIGGERS = ["temporizador","colisión","misión","poder","adelantar","recoger","eliminar","daño","inicio","entrada","salud","salida"]
+const ACTIONS = ["variable","sumar","dinero","inventario","poder","misión","transición","puntos","curar","vidas","mensaje","sonido"]
 const SOUNDS = ["ruta","motor","freno","perro","acelerar","ambiente","salto","paso","pulso","impacto","premio","daño","victoria","derrota","fortaleza","jefe","cura"]
 const ANIMS = {"idle":"Idle","walk":"Walking_A","run":"Running_A","jump":"Jump_Idle","cast":"Spellcast_Shoot","attack":"Unarmed_Melee_Attack_Punch_A","death":"Death_A","hit":"Hit_A"}
 const DIFFICULTIES = [
@@ -79,6 +79,8 @@ static func check(d:Dictionary, playable=false) -> String:
 		if not k in SOUNDS or not d.audio[k] is Dictionary or not safe_file(d.audio[k].get("file")) or d.audio[k].file.get_extension().to_lower() not in ["wav","mp3","ogg"]: return "Audio inválido"
 	for r in d.rules:
 		if not r is Dictionary or not r.get("event") in TRIGGERS or not r.get("action") in ACTIONS or not r.get("sound") in SOUNDS: return "Regla inválida"
+	invalid=preload("res://runtime/progression.gd").check(d,ACTIONS,SOUNDS)
+	if invalid: return invalid
 	if d.get("mode","3D")=="2D": return preload("res://runtime/validate2.gd").check(d,playable)
 	if d.get("mode","3D")!="3D": return "Modalidad desconocida"
 	var ids={}

@@ -15,6 +15,7 @@ static func check_project(d):
 	if not string_keys(d.menu,["play","win","lose","accent"]) or not d.menu.accent.is_valid_html_color(): return "Estilo de menú inválido"
 	if not finite(d.menu.get("x"),0,1) or not finite(d.menu.get("y"),0,1): return "Anclaje de menú inválido"
 	if not finite(d.touch.get("size"),.4,2) or not finite(d.touch.get("opacity"),0,1) or not finite(d.touch.get("deadzone"),0,1) or not finite(d.touch.get("sensitivity"),0,.1) or not d.touch.get("left") is bool: return "Controles táctiles inválidos"
+	if not d.touch.get("tilt",false) is bool or not finite(d.touch.get("tilt_gain",2),.2,5) or not finite(d.touch.get("tilt_dead",.1),0,.6) or not finite(d.touch.get("tilt_zero",0),-2,2): return "Inclinación inválida"
 	if not d.touch.get("positions",{}) is Dictionary: return "Faltan anclajes de controles"
 	for pt in d.touch.get("positions",{}).values():
 		if not pt is Array or pt.size()!=2 or not finite(pt[0],0,1) or not finite(pt[1],0,1): return "Anclaje táctil inválido"

@@ -75,6 +75,9 @@ func reset():
 func axis() -> Vector2:
 	var v=Vector2(int(held.get("right",false))-int(held.get("left",false)),int(held.get("back",false))-int(held.get("forward",false)))
 	v+=joy
+	if config.get("tilt",false) and absf(v.x)<.01 and Input.get_accelerometer().length()>1:
+		var angle=Input.get_accelerometer().x/9.81-config.get("tilt_zero",0)
+		if absf(angle)>config.get("tilt_dead",.1): v.x=clampf(angle*config.get("tilt_gain",2),-1,1)
 	if Input.get_connected_joypads().size():
 		var pad=Input.get_connected_joypads()[0]
 		v+=Vector2(Input.get_joy_axis(pad,JOY_AXIS_LEFT_X),Input.get_joy_axis(pad,JOY_AXIS_LEFT_Y))

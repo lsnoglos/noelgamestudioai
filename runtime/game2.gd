@@ -95,7 +95,12 @@ func _input(e):
 func reset(number=1,playing=true):
 	state=Session.new()
 	state.start(d,audio,hud.choice,number)
-	load_area(0 if number>1 else initial)
+	var first=0 if number>1 else initial
+	if playing and first==0: first=state.flow.resolve(d,state.values(),first,true)
+	if first<0 or first>=d.levels.size():
+		screen("win" if first>=d.levels.size() else "menu")
+		return
+	load_area(first)
 	if playing:
 		screen("play")
 		state.event("inicio")
@@ -169,7 +174,9 @@ func load_area(index):
 				extra-=1
 	audio.music(area.music)
 	state.event("entrada")
-	state.inform(area.name)
+	state.inform(" · ".join(state.flow.messages+[area.name]))
+	state.flow.messages.clear()
+	state.flow.distance=0
 	follow()
 
 func follow():
@@ -177,7 +184,7 @@ func follow():
 	var zoom=size.y/float(d.graphics.height)
 	camera.zoom=Vector2.ONE*zoom
 	view.size=size/zoom
-	view.position=(hero.position-view.size*Vector2(.39,.57)).clamp(Vector2.ZERO,(Vector2(area.width,area.height)-view.size).max(Vector2.ZERO)) if area.camera!="Fija" else Vector2.ZERO
+	view.position=(hero.position-view.size*Vector2(d.touch.get("camera_x",.39),d.touch.get("camera_y",.57))).clamp(Vector2.ZERO,(Vector2(area.width,area.height)-view.size).max(Vector2.ZERO)) if area.camera!="Fija" else Vector2.ZERO
 	camera.position=view.position
 	queue_redraw()
 
@@ -341,13 +348,26 @@ func interact():
 			"trampa": hurt(o.components.get("damage",24))
 			"salida":
 				if state.keys<o.components.get("keys",0): continue
+				if state.flow.distance<area.get("travel",0):
+					state.inform("Recorre %d px"%area.travel)
+					continue
+				if state.flow.cursor>=0 and d.sequence[state.flow.cursor].type=="Jefe" and boss and not boss.dead:
+					state.inform("Vence al jefe antes de salir")
+					continue
 				state.event("salida")
 				var next=int(o.components.get("target",0))
 				next=idx+1 if next==0 else next-1
-				if next<d.levels.size(): load_area(next)
-				else: screen("win")
+				advance_area(next)
 				return
 			_: s.gone=state.pickup(o)
+
+func advance_area(fallback):
+	var next=state.flow.resolve(d,state.values(),fallback)
+	if next<0:
+		state.inform(" · ".join(state.flow.messages))
+		state.flow.messages.clear()
+	elif next<d.levels.size(): load_area(next)
+	else: screen("win")
 
 func projectiles(dt):
 	for shot in shots.duplicate():
@@ -374,10 +394,19 @@ func _physics_process(dt):
 	if victory>=0:
 		victory-=dt
 		enemy(boss,dt)
-		if victory<=0: screen("win")
+		if victory<=0:
+			victory=-1
+			advance_area(d.levels.size())
 		queue_redraw()
 		return
+	state.flow.distance=maxf(state.flow.distance,hero.position.x)
 	state.tick(dt)
+	if state.lives<=0: return screen("lose")
+	if state.flow.next_area>=0:
+		var to=state.flow.next_area
+		state.flow.next_area=-1
+		load_area(to)
+		return
 	for s in actors.values():
 		if s.o.role=="móvil":
 			var c=s.o.components
