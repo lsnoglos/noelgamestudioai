@@ -1,0 +1,250 @@
+{
+  "classic": {
+    "file": "ng_classic.glb",
+    "sha256": "8721f4a990a6673b943085f7e9f370b4eadc4be6673f445597acac8b66f31f6f",
+    "label": "Clásico 79",
+    "role": "adorno",
+    "tags": "coche automóvil vehículo conducible tráfico Clásico Blender PBR UV",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "2",
+    "recipe": {
+      "kind": "Clásico",
+      "color": "#23a5b4",
+      "floors": 1,
+      "scale": 1,
+      "bend": 0,
+      "high": true
+    }
+  },
+  "coupe": {
+    "file": "ng_coupe.glb",
+    "sha256": "d4676f269d7dbbecddeab7b3f3e643f46f6483fb22b38c384131326f687a11ee",
+    "label": "Cometa GT",
+    "role": "adorno",
+    "tags": "coche automóvil vehículo conducible tráfico Deportivo Blender PBR UV",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "2",
+    "recipe": {
+      "kind": "Deportivo",
+      "color": "#c82238",
+      "floors": 1,
+      "scale": 1,
+      "bend": 0,
+      "high": true
+    }
+  },
+  "hotel": {
+    "file": "ng_hotel.glb",
+    "sha256": "c6b4a9f15b3d39f7d2f040379614c9d504ed82d449ae482d1d756a7dd76c429c",
+    "label": "Hotel Alameda",
+    "role": "edificio",
+    "tags": "ciudad ventanas edificio Hotel Blender PBR UV",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "2",
+    "recipe": {
+      "kind": "Hotel",
+      "color": "#be6951",
+      "floors": 5,
+      "scale": 1,
+      "bend": 0,
+      "high": true
+    }
+  },
+  "tower": {
+    "file": "ng_tower.glb",
+    "sha256": "140dfc1cc962677f65c4d9fdb8fb4b3d3a569fd66aeaf5858ceba00b19978895",
+    "label": "Torre Pacífico",
+    "role": "edificio",
+    "tags": "ciudad ventanas edificio Torre Blender PBR UV",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "2",
+    "recipe": {
+      "kind": "Torre",
+      "color": "#527997",
+      "floors": 9,
+      "scale": 1,
+      "bend": 0,
+      "high": true
+    }
+  },
+  "cabana": {
+    "label": "Cabaña abierta",
+    "role": "edificio",
+    "tags": "house casa cabin Casa Blender PBR UV",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "ng_cabana.glb",
+    "sha256": "51e95e04b2272493f78dd0de05acd6977393ad80b9370c3317ff032902647c21",
+    "boxes": [
+      [
+        0,
+        1.6,
+        -3,
+        8,
+        3.2,
+        0.26
+      ],
+      [
+        -3.9,
+        1.6,
+        0,
+        0.24,
+        3.2,
+        6
+      ],
+      [
+        3.9,
+        1.6,
+        0,
+        0.24,
+        3.2,
+        6
+      ],
+      [
+        -2.59,
+        1.6,
+        3,
+        2.86,
+        3.2,
+        0.3
+      ],
+      [
+        2.59,
+        1.6,
+        3,
+        2.86,
+        3.2,
+        0.3
+      ]
+    ],
+    "faces": 1896,
+    "recipe": {
+      "kind": "Casa",
+      "color": "#ddb16a",
+      "floors": 2,
+      "scale": 1,
+      "bend": 0,
+      "high": true
+    },
+    "version": "2"
+  },
+  "roble": {
+    "label": "Roble",
+    "role": "árbol",
+    "tags": "tree forest árbol bosque Árbol Blender PBR UV",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "ng_roble.glb",
+    "sha256": "eab9f7e5c3b518505eeac56c2a3402521c2095a9d781495f5e3d77a74ba8654f",
+    "boxes": [
+      [
+        0,
+        1.568,
+        0,
+        0.63,
+        3.136,
+        0.63
+      ]
+    ],
+    "faces": 1560,
+    "recipe": {
+      "kind": "Árbol",
+      "color": "#7baa37",
+      "floors": 1,
+      "scale": 1,
+      "bend": 0,
+      "high": true
+    },
+    "version": "2"
+  },
+  "cedro": {
+    "label": "Cedro",
+    "role": "árbol",
+    "tags": "tree forest árbol bosque Pino Blender PBR UV",
+    "license": "CC0-1.0",
+    "source": "scripts/art.py",
+    "author": "Noel Game Studio AI",
+    "file": "ng_cedro.glb",
+    "sha256": "0de66cba24719220921663d23f30ffa6008a77536e0f6857df19f39446e0263c",
+    "boxes": [
+      [
+        0,
+        1.9600000000000002,
+        0,
+        0.63,
+        3.9200000000000004,
+        0.63
+      ]
+    ],
+    "faces": 1560,
+    "recipe": {
+      "kind": "Pino",
+      "color": "#458450",
+      "floors": 1,
+      "scale": 1,
+      "bend": 0,
+      "high": true
+    },
+    "version": "2"
+  },
+  "hill": {
+    "file": "ng_hill.glb",
+    "sha256": "346628c9f17cf2cb4d0b7dc5851617bd5bc3e3e1c6796dff0bf9ddc89f173524",
+    "label": "Colina",
+    "role": "adorno",
+    "tags": "montaña roca paisaje Montaña Blender PBR UV",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "2",
+    "recipe": {
+      "kind": "Montaña",
+      "color": "#546d3b",
+      "floors": 1,
+      "scale": 1,
+      "bend": 0,
+      "high": true
+    }
+  },
+  "volcan": {
+    "file": "ng_volcan.glb",
+    "sha256": "2a548f44722ea03359a0b12be6e2f63f449904c96e44fda74a6c0889d7f13234",
+    "label": "Cono volcánico",
+    "role": "adorno",
+    "tags": "montaña roca paisaje Volcán Blender PBR UV",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "2",
+    "recipe": {
+      "kind": "Volcán",
+      "color": "#53434b",
+      "floors": 1,
+      "scale": 1,
+      "bend": 0,
+      "high": true
+    }
+  },
+  "lamp": {
+    "file": "ng_lamp.glb",
+    "sha256": "1e6bc870ba19dbb98b50121caa54af3a6fc4420d82095362a38b5795e9044980",
+    "label": "Farola",
+    "role": "adorno",
+    "tags": "alumbrado ciudad poste Farola Blender PBR UV",
+    "author": "Noel Game Studio AI",
+    "license": "CC0-1.0",
+    "version": "2",
+    "recipe": {
+      "kind": "Farola",
+      "color": "#ceced2",
+      "floors": 1,
+      "scale": 1,
+      "bend": 0,
+      "high": true
+    }
+  }
+}

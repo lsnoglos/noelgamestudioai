@@ -43,6 +43,7 @@ func road_edit(d,a,p,_o):
 	return Racing.change(d,a,p)
 
 func compact(d,index,prompt):
+	if "blender" in prompt.to_lower() or "model.generate" in prompt: return preload("res://editor/model_studio.gd").compact()
 	return RacePlan.compact(d,index,prompt,self)
 
 func register(id,description,params,fn,destructive=false):

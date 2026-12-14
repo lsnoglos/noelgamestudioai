@@ -10,6 +10,8 @@ import tempfile
 import traceback
 
 TOOLS = Path(__file__).resolve().parent
+BLENDER = ("https://download.blender.org/release/Blender4.5/blender-4.5.13-windows-x64.zip",
+           "b5fdf800ce65fa2f209e8f68d02667e4d720fa1c42f247c72d1882ab04decba6")
 UV = TOOLS / "uv.exe"
 JDK = ("https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.zip",
        "eafba0944f777abdc74d5aad16049c9b5a1275b6ce99e2939ba9f7f3e6f08c87")
@@ -55,6 +57,8 @@ if __name__=="__main__":
                 install_zip(JDK,TOOLS/"java","bin/keytool.exe")
                 install_zip(PLATFORM,TOOLS/"android/platform-tools","adb.exe")
                 install_zip(BUILD,TOOLS/"android/build-tools/36.0.0","lib/apksigner.jar")
+            elif sys.argv[1]=="Blender":
+                install_zip(BLENDER,TOOLS/"blender","blender.exe")
             elif sys.argv[1]=="TripoSR":
                 lab(log)
             else:

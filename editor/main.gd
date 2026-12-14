@@ -114,6 +114,7 @@ func build_shell():
 	if not flat:
 		nav.insert(2,"Cápsulas")
 		nav.insert(3,"Gráficos")
+		nav.insert(4,"Modelos 3D")
 	if flat:
 		for k in ["Animaciones","Recursos 3D","Laboratorio 3D"]: nav.erase(k)
 		nav.insert(2,"Capas")

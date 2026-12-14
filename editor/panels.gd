@@ -1,4 +1,5 @@
 extends RefCounted
+var model_studio=preload("res://editor/model_studio.gd").new()
 const UI=preload("res://editor/ui.gd")
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
@@ -99,6 +100,7 @@ func draw():
 			section("Cambios recientes")
 			for h in d.history.slice(-6): text(h.change)
 		"Gráficos": graphics_panel.draw(self)
+		"Modelos 3D": model_studio.draw(self)
 		"Cápsulas": capsules.draw(self)
 		"Mundos": world_options()
 		"Propiedades","Personajes","Animaciones": objects()

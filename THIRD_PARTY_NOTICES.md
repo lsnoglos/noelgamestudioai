@@ -28,3 +28,7 @@ Noel Road Kit 1 · nueve mallas originales CC0-1.0 de scripts/roadkit.py, sin de
 - [Industrial Sunset 02 (Pure Sky)](https://polyhaven.com/a/industrial_sunset_02_puresky), Sergej Majboroda y Jarod Guest. Original HDR 1K SHA-256 `0b92b0a2ea3b2489ec9bb7170960c3a10e5e68567d9a3d9622970fd06caf649f`.
 
 [Licencia de los recursos](https://polyhaven.com/license). Descarga los originales como sky.hdr y dusk.hdr en una carpeta aparte. Ejecuta `godot --headless --script scripts/bake_sky.gd -- /ruta/carpeta` para reducirlos y codificarlos en RGB9_E5 de 512 × 256, conservando los bits en contenedores PNG.
+
+### Model Studio
+
+[Blender](https://www.blender.org/about/license/) es una descarga opcional e independiente en el equipo de edición. La distribución de Windows se verifica contra el [índice oficial 4.5](https://download.blender.org/release/Blender4.5/). El script fuente scripts/noel_model.py se distribuye bajo GPL-3.0-or-later junto con scripts/BLENDER-COPYING.txt. El autor ofrece la geometría y los materiales originales de assets/ng_*.glb bajo CC0-1.0. Recetas y huellas SHA-256 en assets/avenue.json. Ningún juego incluye el intérprete, el generador ni Blender.

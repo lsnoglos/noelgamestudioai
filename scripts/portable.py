@@ -73,7 +73,7 @@ def main():
                 copy(z,name,tools/"llama"/Path(name).name)
     with zipfile.ZipFile(cache/"uv.zip") as z: copy(z,"uv.exe",tools/"uv.exe")
     if args.probe: shutil.copyfile(args.probe,tools/"hardware.exe")
-    for script in ["scripts/install.py","laboratory_3d/prepare.py","laboratory_3d/noel_worker.py","laboratory_3d/windows.lock"]:
+    for script in ["scripts/install.py","scripts/noel_model.py","scripts/BLENDER-COPYING.txt","laboratory_3d/prepare.py","laboratory_3d/noel_worker.py","laboratory_3d/windows.lock"]:
         shutil.copy(ROOT/script,tools)
     shutil.copytree(ROOT/"third_party",dest/"licenses")
     shutil.copy(ROOT/"THIRD_PARTY_NOTICES.md",dest)

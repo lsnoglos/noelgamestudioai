@@ -1,4 +1,9 @@
 extends Node
+const Studio=preload("res://editor/model_studio.gd")
+var recipe={}
+var model_source=""
+var render_revision=-1
+var render_project=""
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
 const Sound=preload("res://runtime/audio.gd")
@@ -122,9 +127,14 @@ func import_glb(path:String,meta={}):
 			return
 	var entry={"file":name,"original":path.get_file(),"label":path.get_file().get_basename(),"role":"adorno","local":true,"author":"","source":"local","license":"Sin confirmar","sha256":name.get_basename(),"date":Time.get_date_string_from_system()}
 	entry.merge(bank.metadata,true)
-	for k in ["label","role","license","author","source","tags","original"]:
+	for k in ["label","role","license","author","source","tags","original","recipe","version"]:
 		if meta.has(k): entry[k]=meta[k]
 	d.assets[key]=entry
+	if entry.has("recipe"):
+		if d.has("racing") and entry.recipe.kind in ["Clásico","Deportivo"]: d.racing.traffic.append(key)
+		if model_source:
+			d.memory.append({"request":model_source.left(400),"actions":["model.generate"]})
+			if d.memory.size()>40: d.memory.pop_front()
 	app.panel.asset_key=key
 	app.commit(d,"Importación GLB · "+entry.label,false)
 	app.filter.text=""
@@ -241,7 +251,13 @@ func review(value):
 	if revision!=app.db.revision or level!=app.idx:
 		agent_log="El proyecto cambió. Genera una propuesta nueva."
 		return
-	var next=app.tools.plan(app.db.data,level,value)
+	var next={}
+	if not app.flat and is_model(value):
+		if Studio.valid(value.ops[0].get("recipe")): next={"valid":true}
+		else:
+			agent_log="Parámetros de modelo no admitidos"
+			return
+	else: next=app.tools.plan(app.db.data,level,value)
 	if not next:
 		agent_log="Rechazado · "+app.tools.error
 		return
@@ -251,6 +267,10 @@ func review(value):
 
 func accept():
 	if not proposal or app.game or app.idx!=level or app.db.revision!=revision: return report("Propuesta caducada")
+	if not app.flat and is_model(proposal):
+		generate_model(proposal.ops[0].recipe,prompt)
+		proposal={}
+		return
 	var d=app.tools.plan(app.db.data,level,proposal)
 	if not d: return report(app.tools.error)
 	d.memory.append({"request":prompt.left(400),"actions":proposal.ops.map(func(o): return o.tool)})
@@ -258,6 +278,36 @@ func accept():
 	proposal={}
 	agent_log="Aplicado. Puedes deshacer el cambio."
 	app.commit(d,"Plan local · "+prompt.left(70))
+
+func is_model(value):
+	var ops=value.get("ops")
+	return ops is Array and ops.size()==1 and ops[0] is Dictionary and ops[0].get("tool")=="model.generate"
+
+func generate_model(params,source=""):
+	if pid>0 or ai.pid>0 or app.game or worker: return report("Termina el proceso anterior")
+	if app.flat or not Studio.valid(params): return report("Receta no válida")
+	var program=Studio.binary(self)
+	var script=base.path_join("noel_model.py") if OS.get_name()=="Windows" else ProjectSettings.globalize_path("res://scripts/noel_model.py")
+	if not FileAccess.file_exists(program) or not FileAccess.file_exists(script): return report("Instala Blender desde Modelos 3D")
+	var name=ProjectSettings.globalize_path("user://model-"+Model.uid())
+	lab_output=name+".glb"
+	var f=FileAccess.open(name+".json",FileAccess.WRITE)
+	if not f: return report("Sin espacio para la receta")
+	recipe=params.duplicate(true)
+	model_source=source
+	render_revision=app.db.revision
+	render_project=app.db.data.id
+	f.store_string(JSON.stringify(recipe))
+	f.close()
+	job="GLB"
+	pid=OS.create_process(program,["--background","--factory-startup","--disable-autoexec","--python-exit-code","1","--python",script,"--",name+".json",lab_output])
+	report("Generando "+recipe.kind+" en Blender…" if pid>0 else "No se pudo iniciar Blender")
+	if pid<=0: clear_model()
+
+func clear_model():
+	for ext in ["glb","json"]:
+		var path=lab_output.get_basename()+"."+ext
+		if FileAccess.file_exists(path): DirAccess.remove_absolute(path)
 
 func reconstruct(path):
 	if app.game or pid>0 or ai.pid>0: return report("Libera el motor activo")
@@ -295,6 +345,7 @@ func cancel():
 	if pid>0:
 		OS.kill(pid)
 		pid=-1
+		if job=="GLB": clear_model()
 	proposal={}
 	agent_log=""
 	report("Operación cancelada")
@@ -309,12 +360,18 @@ func _process(_dt):
 	if pid>0 and not OS.is_process_running(pid):
 		var code=OS.get_process_exit_code(pid)
 		pid=-1
-		if job=="TripoSR":
+		if job=="GLB":
+			if render_revision!=app.db.revision or render_project!=app.db.data.id or app.game: report("El proyecto cambió. Repite la generación.")
+			elif code==0 and FileAccess.file_exists(lab_output): import_glb(lab_output,Studio.meta(recipe))
+			else: report("Blender no generó el GLB · "+str(code))
+			clear_model()
+		elif job=="TripoSR":
 			if code==0 and FileAccess.file_exists(lab_output): import_glb(lab_output,{"label":"3D · "+lab_source,"source":"TripoSR"})
 			else:
 				var err=lab_output.get_basename()+".error"
 				report("Fallo de reconstrucción · "+(FileAccess.get_file_as_string(err).right(240) if FileAccess.file_exists(err) else str(code)))
 		else: report("Instalación terminada" if code==0 else "Falló "+job+" · revisa tools/install.log")
+		if job=="Blender" and app.page=="Modelos 3D": app.panel.draw()
 	if is_instance_valid(progress):
 		var text=info
 		if target: text="Descargando · %.1f MB"%((offset+request.get_downloaded_bytes())/1048576.0)
