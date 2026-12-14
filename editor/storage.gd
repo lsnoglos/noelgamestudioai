@@ -106,7 +106,7 @@ func save(filename:String,autosave=false) -> bool:
 		return true
 	var dest=filename.get_base_dir()
 	if dest!=root:
-		for entry in data.assets.values()+data.audio.values()+data.menu.get("pictures",{}).values():
+		for entry in data.assets.values()+data.audio.values()+data.menu.get("pictures",{}).values()+data.graphics.get("maps",{}).values():
 			if not entry.get("local",false): continue
 			var src=root.path_join("resources/"+entry.file)
 			var target=dest.path_join("resources/"+entry.file)

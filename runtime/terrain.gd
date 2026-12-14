@@ -52,6 +52,7 @@ static func build(parent:Node3D,a:Dictionary):
 		banks=[[-d/2,from],[to,d/2]]
 		var water=material(Color("288fa1"),.2)
 		water.metallic=.18
+		if preload("res://runtime/capsules.gd").find(a,"water")>=0: water=preload("res://runtime/surfaces.gd").sea(a)
 		slab(parent,Vector3(0,-.23,a.river_z),Vector3(w,.12,a.river_width),water)
 		slab(parent,Vector3(0,-.97,a.river_z),Vector3(w,.5,a.river_width),grass,true)
 		var foam=material(Color("81cec3"))
@@ -64,7 +65,10 @@ static func build(parent:Node3D,a:Dictionary):
 	rng.seed=304
 	var poses=[]
 	var colors=[]
-	if a.road:
+	if a.road and preload("res://runtime/capsules.gd").find(a,"surface")>=0:
+		for pair in banks:
+			if pair[1]>pair[0]: slab(parent,Vector3(a.road_x,.002,(pair[0]+pair[1])*.5),Vector3(a.road_width,.012,pair[1]-pair[0]),preload("res://runtime/surfaces.gd").asphalt(a,true))
+	elif a.road:
 		var rw=a.road_width
 		var steps=clampi(int(rw/.88),2,18)
 		var stone=BoxMesh.new()

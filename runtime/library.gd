@@ -98,3 +98,38 @@ static func tint(node:Node3D,color:Color):
 			var mat=original.duplicate() if original else StandardMaterial3D.new()
 			mat.albedo_color=mat.albedo_color*color
 			mi.set_surface_override_material(i,mat)
+
+var textures={}
+func png(entry,root):
+	var path=resolve(entry,root)
+	if path in textures: return textures[path]
+	var bytes=FileAccess.get_file_as_bytes(path)
+	var image=Image.new()
+	if bytes.size()<24 or bytes.size()>33554432 or bytes.slice(16,20).hex_encode().hex_to_int()>4096 or bytes.slice(20,24).hex_encode().hex_to_int()>4096 or image.load_png_from_buffer(bytes)!=OK: return null
+	image.generate_mipmaps()
+	textures[path]=ImageTexture.create_from_image(image)
+	return textures[path]
+
+func appearance(node,o,g,folder):
+	if o.tint: tint(node,Color(o.tint))
+	var params=o.get("pbr",{})
+	if not params: return
+	for mi in node.find_children("*","MeshInstance3D",true,false):
+		if not mi.mesh: continue
+		for i in mi.mesh.get_surface_count():
+			var source=mi.get_active_material(i)
+			if source and not source is StandardMaterial3D: continue
+			var mat=source.duplicate() if source else StandardMaterial3D.new()
+			for key in ["metallic","roughness"]:
+				if params.has(key): mat.set(key,params[key])
+			for key in preload("res://runtime/quality.gd").MAPS:
+				if not params.has(key): continue
+				var tex=png(g.maps[params[key]],folder)
+				if not tex: continue
+				mat.set(key.trim_suffix("_map")+"_texture",tex)
+				if key=="normal_map": mat.normal_enabled=true
+				if key=="ao_map": mat.ao_enabled=true
+				if key=="metallic_map" and not params.has("metallic"): mat.metallic=1.0
+			if params.has("relief"): mat.normal_scale=params.relief
+			if params.has("occlusion"): mat.ao_light_affect=params.occlusion
+			mi.set_surface_override_material(i,mat)

@@ -20,6 +20,10 @@ var traffic={}
 var particles
 var time=0.0
 var shake=0.0
+const C=preload("res://runtime/capsules.gd")
+const Surfaces=preload("res://runtime/surfaces.gd")
+var water
+var rig
 var theme_index
 static var heart_icon:Texture2D
 # The mobile fallback font does not always include arrows and heart glyphs.
@@ -80,6 +84,9 @@ func build(doc,path,index,state):
 	var world=WorldEnvironment.new()
 	world.environment=env
 	add_child(world)
+	rig=preload("res://runtime/look.gd").new()
+	add_child(rig)
+	rig.setup(doc,area,env,sun,true)
 	cam=Camera3D.new()
 	cam.far=295
 	cam.current=true
@@ -91,15 +98,21 @@ func build(doc,path,index,state):
 	asphalt.vertex_color_is_srgb=true
 	asphalt.cull_mode=BaseMaterial3D.CULL_DISABLED
 	asphalt.roughness=.98
-	road.material_override=asphalt
+	road.material_override=Surfaces.asphalt(area) if C.find(area,"surface")>=0 else asphalt
+	if C.find(area,"water")>=0:
+		water=MeshInstance3D.new()
+		water.material_override=Surfaces.sea(area,true)
+		water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(water)
 	for item in area.objects:
 		if item.hidden or item.role=="jugador": continue
 		for copy in range(ceili(220.0/area.depth)):
 			var node=model(item.asset)
 			node.scale=Vector3.ONE*item.scale
-			if item.tint: Library.tint(node,Color(item.tint))
+			bank.appearance(node,item,doc.graphics,path)
 			props.append([node,item,copy])
 	hero=model(drive.car.asset)
+	bank.appearance(hero,drive.car,doc.graphics,path)
 	hero.scale=Vector3.ONE*drive.car.scale
 	shadow=MeshInstance3D.new()
 	shadow.mesh=PlaneMesh.new()
@@ -160,28 +173,42 @@ func refresh_car():
 func point(x,y,s):
 	return Vector3(drive.curve(s)+x+area.road_x,y,-s)
 
-func ribbon(st,s,t,x0,x1,y,color):
+func ribbon(st,s,t,x0,x1,y,color,kind=2.0):
+	st.set_uv2(Vector2(kind,0))
 	st.set_color(color)
 	st.set_normal(Vector3.UP)
 	var pts=[point(x0,y,s),point(x1,y,s),point(x1,y,t),point(x0,y,t)]
-	for i in [0,1,2,0,2,3]: st.add_vertex(pts[i])
+	for i in [0,1,2,0,2,3]:
+		st.set_uv(Vector2(x0 if i in [0,3] else x1,s if i<2 else t))
+		st.add_vertex(pts[i])
 
 func pavement():
 	var st=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var waves=SurfaceTool.new()
+	if water: waves.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var ground=Color(area.ground)
 	var width=area.road_width*.5
 	for j in range(chunk-8,chunk+60):
 		var s=j*4.0
 		var t=s+4
-		ribbon(st,s,t,-180,180,-.045,ground)
-		if theme_index==2:
+		ribbon(st,s,t,-180,width+5 if water else 180,-.14,ground,0)
+		if water:
+			for k in 4:
+				ribbon(waves,s+k,s+k+1,width+3.5,180,-.015,Color.WHITE)
+		elif theme_index==2:
 			ribbon(st,s,t,width+4,180,-.01,Color("1899bd") if j%3 else Color("1a9cbb"))
 			ribbon(st,s,t,width+3.5,width+4.4,.005,Color("b6f3f1"))
 			ribbon(st,s,t,width+6,width+10,.005,Color("41cbbc"))
-		ribbon(st,s,t,-width,width,0,Color("3b424e") if j%3 else Color("39404c"))
+		ribbon(st,s,t,-width,width,0,Color("3b424e") if j%3 else Color("39404c"),1)
 		for side in [-1,1]:
 			var x=side*width
+			if C.find(area,"city")>=0:
+				ribbon(st,s,t,x,x+side*6.4,.012,Color("888c9c"),3)
+				ribbon(st,s,t,x+side*.48,x+side*.59,.026,Color("35364a"))
+				if posmod(j,12)==2:
+					for k in 7:
+						ribbon(st,s,t,side*(.2+k*.89),side*(.75+k*.89),.02,Color("d7dce6"))
 			ribbon(st,s,t,x,x+side*.46,.016,Color("f5ede0") if j%2 else Color("e95c39"))
 			ribbon(st,s,t,x-side*.41,x-side*.29,.017,Color("ffde77"))
 			if j%2==0: ribbon(st,s,t,side*1.94,side*2.08,.016,Color("fff8db"))
@@ -191,6 +218,7 @@ func pavement():
 					var x=-width+i*width/12
 					ribbon(st,s+k*.55,s+k*.55+.55,x,x+width/12,.026,Color.WHITE if (i+k)%2 else Color.BLACK)
 	road.mesh=st.commit()
+	if water: water.mesh=waves.commit()
 
 func obstacle(o):
 	var node=model(o.asset)
@@ -220,6 +248,10 @@ func effect(event):
 func frame(dt,mode):
 	time+=dt
 	var s=drive.distance
+	if road.material_override is ShaderMaterial:
+		road.material_override.set_shader_parameter("night",rig.dark)
+		road.material_override.set_shader_parameter("lane",drive.lane)
+		road.material_override.set_shader_parameter("zcar",s)
 	if s<chunk*4 or s>(chunk+14)*4:
 		chunk=floori(s/4.0)
 		pavement()

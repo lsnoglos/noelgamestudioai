@@ -111,7 +111,9 @@ func build_shell():
 	navigation.add_theme_constant_override("separation",3)
 	UI.section(navigation,"   Espacio de trabajo")
 	var nav=NAV.duplicate()
-	if not flat: nav.insert(2,"Cápsulas")
+	if not flat:
+		nav.insert(2,"Cápsulas")
+		nav.insert(3,"Gráficos")
 	if flat:
 		for k in ["Animaciones","Recursos 3D","Laboratorio 3D"]: nav.erase(k)
 		nav.insert(2,"Capas")
@@ -428,6 +430,7 @@ func refresh(rebuild=true):
 	design.queue_redraw()
 
 func commit(d,note,rebuild=true):
+	preload("res://runtime/quality.gd").prune(d)
 	if game:
 		message("Detén la partida antes de editar")
 		return

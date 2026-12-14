@@ -2,7 +2,7 @@ extends RefCounted
 ## Runtime-only staging area. Never recursively copy the editor or a project directory.
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
-const RUNTIME=["capsules.gd","widgets.gd","progression.gd","race.gd","race_ui.gd","road.gd","drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
+const RUNTIME=["surfaces.gd","quality.gd","look.gd","capsules.gd","widgets.gd","progression.gd","race.gd","race_ui.gd","road.gd","drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
 const PLATFORMS={"Windows":["Windows Desktop","exe"],"Android":["Android","apk"],"Linux":["Linux","x86_64"],"Web":["Web","html"]}
 const PACK_FIELDS=["format","name","genre","goal","levels","difficulties","keys","touch","menu","graphics","rules","volume","tempo"]
 var error=""
@@ -71,6 +71,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 	for key in PACK_FIELDS: game[key]=d[key]
 	if d.has("sequence"): game.sequence=d.sequence
 	game.menu=d.menu.duplicate(true)
+	game.graphics=d.graphics.duplicate(true)
 	game.mode=d.get("mode","3D")
 	if game.mode=="2D":
 		game.sounds=d.sounds
@@ -86,7 +87,11 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 		for obj in a.objects:
 			if not game.assets.has(obj.asset): game.assets[obj.asset]=d.assets[obj.asset].duplicate(true)
 	for k in d.audio: game.audio[k]=d.audio[k].duplicate(true)
-	for entry in game.assets.values()+game.audio.values()+game.menu.get("pictures",{}).values():
+	if game.mode=="3D":
+		for key in ["sky_hdr.png","dusk_hdr.png"]:
+			if not copy("res://assets/"+key,"assets/"+key+".bytes"): return false
+		credits.append("Kloofendal 48d Partly Cloudy / Industrial Sunset 02 · Greg Zaal, Sergej Majboroda, Jarod Guest · Poly Haven CC0")
+	for entry in game.assets.values()+game.audio.values()+game.menu.get("pictures",{}).values()+game.graphics.get("maps",{}).values():
 		if not entry.get("license","") or entry.license=="Sin confirmar": return fail("Revisar licencia · "+entry.file)
 		var src=Library.resolve(entry,folder)
 		var rel=("resources/" if entry.get("local",false) else "assets/")+entry.file
@@ -101,9 +106,11 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 	cfg.set_value("application","config/icon","res://runtime/mark.svg")
 	cfg.set_value("application","config/version",version)
 	cfg.set_value("application","run/main_scene","res://runtime/main.tscn")
-	cfg.set_value("application","config/features",PackedStringArray(["4.7","GL Compatibility"]))
-	cfg.set_value("rendering","renderer/rendering_method","gl_compatibility")
-	cfg.set_value("rendering","renderer/rendering_method.mobile","gl_compatibility")
+	var renderer=preload("res://runtime/quality.gd").renderer(d,target)
+	cfg.set_value("application","config/features",PackedStringArray(["4.7",{"forward_plus":"Forward Plus","mobile":"Mobile","gl_compatibility":"GL Compatibility"}[renderer]]))
+	cfg.set_value("rendering","renderer/rendering_method",renderer)
+	cfg.set_value("rendering","rendering_device/fallback_to_opengl3",true)
+	cfg.set_value("rendering","renderer/rendering_method.mobile",renderer if target=="Android" else "gl_compatibility")
 	cfg.set_value("rendering","textures/vram_compression/import_etc2_astc",true)
 	cfg.set_value("display","window/size/viewport_width",int(d.graphics.width))
 	cfg.set_value("display","window/size/viewport_height",int(d.graphics.height))

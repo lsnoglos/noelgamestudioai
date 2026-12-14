@@ -21,3 +21,10 @@
 El atlas original de cielos y vegetación de Noel se genera con scripts/skies.gd. Las ocho fichas se distribuyen bajo CC0-1.0 y comparten el hash de assets/skies.png en assets/skies.json.
 
 Noel Road Kit 1 · nueve mallas originales CC0-1.0 de scripts/roadkit.py, sin dependencias de ejecución. Los identificadores, autores, dimensiones de uso y SHA-256 se consultan en assets/roadkit.json y el generador. No contienen modelos de marcas reales.
+
+### Cielos del editor y los juegos · Poly Haven, CC0 1.0
+
+- [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), Greg Zaal y Jarod Guest. Original HDR 1K SHA-256 `fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798`.
+- [Industrial Sunset 02 (Pure Sky)](https://polyhaven.com/a/industrial_sunset_02_puresky), Sergej Majboroda y Jarod Guest. Original HDR 1K SHA-256 `0b92b0a2ea3b2489ec9bb7170960c3a10e5e68567d9a3d9622970fd06caf649f`.
+
+[Licencia de los recursos](https://polyhaven.com/license). Descarga los originales como sky.hdr y dusk.hdr en una carpeta aparte. Ejecuta `godot --headless --script scripts/bake_sky.gd -- /ruta/carpeta` para reducirlos y codificarlos en RGB9_E5 de 512 × 256, conservando los bits en contenedores PNG.

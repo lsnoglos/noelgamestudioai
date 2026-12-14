@@ -1,5 +1,6 @@
 extends RefCounted
 ## Only data. No paths to executables or scripts are part of this format.
+const Quality=preload("res://runtime/quality.gd")
 const Validate=preload("res://runtime/validate.gd")
 const VERSION = 1
 const ROLES = ["jugador","enemigo","árbol","adorno","sólido","edificio","puente","colección","salud","salida"]
@@ -68,6 +69,8 @@ static func check(d:Dictionary, playable=false) -> String:
 		if not d.get(field) is Dictionary: return "Falta "+field
 	for field in ["difficulties","history","memory","rules"]:
 		if not d.get(field) is Array: return "Falta "+field
+	var check_graphics=Quality.check(d.graphics)
+	if check_graphics: return check_graphics
 	if d.difficulties.is_empty(): return "Falta dificultad"
 	var invalid=Validate.check_project(d)
 	if invalid: return invalid
@@ -99,6 +102,7 @@ static func check(d:Dictionary, playable=false) -> String:
 		for o in a.objects:
 			if not o is Dictionary or not o.get("id") is String or ids.has(o.id) or not d.assets.has(o.get("asset")) or not o.get("role") in ROLES: return "Referencia inválida o ID repetido"
 			if not o.get("label") is String or not o.get("components") is Dictionary: return "Objeto incompleto"
+			if not Quality.material_ok(o,d.graphics): return "Parámetros PBR inválidos"
 			if not Validate.check_object(o): return "Componente incompleto"
 			ids[o.id]=true
 			for key in ["x","y","z","angle","scale"]:

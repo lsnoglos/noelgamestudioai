@@ -37,6 +37,9 @@ func build(d:Dictionary,index:int,root:String,playing:bool):
 	env.fog_density=.006
 	environment.environment=env
 	add_child(environment)
+	var rig=preload("res://runtime/look.gd").new()
+	add_child(rig)
+	rig.setup(d,area,env,light,playing)
 	for obj in area.objects:
 		if not obj.hidden: spawn(d,obj,root,playing)
 
@@ -72,7 +75,7 @@ func spawn(d,obj,root,playing):
 	body.add_child(model)
 	if actor and obj.components.has("height"): model.scale*=height/1.75
 	if actor and entry.get("author")=="Kay Lousberg": model.rotation.y=PI
-	if obj.tint: Library.tint(model,Color(obj.tint))
+	bank.appearance(model,obj,d.graphics,root)
 	for mi in model.find_children("*","MeshInstance3D",true,false):
 		mi.visibility_range_end=d.graphics.distance
 	nodes[obj.id]=body
