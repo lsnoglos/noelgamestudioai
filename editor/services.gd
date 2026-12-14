@@ -263,6 +263,7 @@ func review(value):
 		return
 	proposal=value
 	agent_log="Revisar antes de aplicar\n"+JSON.stringify(value.ops,"  ")
+	if ai.usage: agent_log+="\nTokens · %d de entrada y %d de salida"%[ai.usage.get("prompt_tokens",0),ai.usage.get("completion_tokens",0)]
 	if app.page=="Asistente IA": app.panel.draw()
 
 func accept():

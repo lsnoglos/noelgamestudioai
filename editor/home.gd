@@ -46,8 +46,8 @@ func landing():
 	h.add_theme_constant_override("separation",20)
 	var left=UI.scroll_panel(h,288)
 	UI.section(left,"Crear")
-	UI.action(left,"Nuevo proyecto 2D",new2,true)
-	UI.action(left,"Nuevo proyecto 3D",func(): start(M.create("Mi juego 3D"),"Proyectos"))
+	UI.action(left,"Crear videojuego 2D",wizard.bind("2D"),true)
+	UI.action(left,"Crear videojuego 3D",wizard.bind("3D"),true)
 	UI.action(left,"Abrir proyecto…",choose)
 	UI.section(left,"Plantillas y demostraciones")
 	UI.action(left,"Plataformas · plantilla",new2.bind(true))
@@ -206,6 +206,13 @@ func enter(db,page):
 	current.home=self
 	add_child(current)
 	current.navigate(page)
+
+func wizard(mode):
+	var popup=preload("res://editor/wizard.gd").new()
+	add_child(popup)
+	popup.setup(self,mode)
+	popup.popup_centered(Vector2i(857,594))
+	return popup
 
 func new2(template=false):
 	var dialog=ConfirmationDialog.new()

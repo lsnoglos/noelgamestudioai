@@ -6,5 +6,5 @@ Base comprobada · [Alpha 3](https://github.com/lsnoglos/noelgamestudioai/releas
 2. Graphics Studio, cinco perfiles, PBR por instancia, HDRI, agua, lluvia y superficies mojadas. Pasaron las 11 pruebas de graphics y la prueba visual en Compatibility con Mesa. Los modos de GPU dedicada siguen pendientes de medición.
 3. Model Studio con 14 tipos de receta. Generamos y validamos 10 GLB del catálogo con Blender 4.3.2. La prueba de integración lanzó Blender desde el servicio, importó una casa de 712 caras y recuperó su receta del NLS. Falta medir la descarga opcional en Windows.
 4. Cuatro circuitos actualizados con el catálogo de Blender, cápsulas y taller iluminado. Pruebas de conducción, planes, edición y generación aprobadas. Ver docs/COMPARATIVA.md para los cinco pares de capturas, mediciones y advertencia de cierre de Mesa.
-5. Pendiente · guía de creación y prueba de inferencia en ambos Qwen.
+5. Guía inicial y planes compactos. Ambos GGUF locales cambiaron Campo por una ciudad nocturna mediante siete operaciones. Se verificaron ambos NLS y sus exportaciones Android. Ver docs/QWEN.md. Las 19 pruebas de compilación pasaron en Linux con 264 comprobaciones individuales.
 6. Pendiente · validación, empaquetado, emulador y publicación con verificación de descargas.

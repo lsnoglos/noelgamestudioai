@@ -85,6 +85,10 @@ static func change(d,a,op):
 	match op.tool:
 		"race.circuit": return circuit(d,op.biome,op.length,op.traffic)
 		"race.vehicle": return car(d,a,op.asset,op.top)
+		"race.paint":
+			var o=Road.player(a)
+			if not o or o.locked or not op.color.is_valid_html_color(): return false
+			o.paint=op.color
 		"race.traffic": a.course.traffic=op.value
 		"race.workshop":
 			d.racing.workshop=true

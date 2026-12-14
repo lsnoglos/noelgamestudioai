@@ -36,6 +36,12 @@ static func lookup(d,tools,query,limit=16):
 	if "evento" in q or "regla" in q: features.events=[M.TRIGGERS,M.ACTIONS]
 	if "menú" in q or "menu" in q: features.menu=d.menu.keys()
 	if "export" in q or "apk" in q: features.export=["Windows","Android ARM64","Web"]
+	if d.get("mode")=="3D":
+		var c=preload("res://runtime/capsules.gd")
+		features.capsules={}
+		for k in preload("res://ai/composer.gd").relevant(d,query):
+			var spec=c.spec(k)
+			features.capsules[k]=[spec.description,spec.params.value,spec.dependencies]
 	if d.has("racing"):
 		features.templates=preload("res://runtime/drive.gd").BIOMES
 		features.vehicles=d.racing.traffic

@@ -14,6 +14,8 @@ func _init():
 	register("capsule.set","Instala o ajusta una cápsula y sus dependencias",{"key":{"enum":Capsules.DEFINITIONS.keys()},"value":num},capsule)
 	register("capsule.copy","Duplica la cápsula activa",{"key":{"enum":Capsules.DEFINITIONS.keys()}},capsule)
 	register("capsule.remove","Quita la última instancia de una cápsula",{"key":{"enum":Capsules.DEFINITIONS.keys()}},capsule,true)
+	register("graphics.profile","Perfil de renderizado por plataforma",{"name":{"enum":preload("res://runtime/quality.gd").OPTIONS}},func(d,_a,p,_o):return preload("res://runtime/quality.gd").profile(d.graphics,p.name))
+	register("race.paint","Pintura del automóvil en hexadecimal",{"color":txt},road_edit)
 	register("objects.create","Añade un recurso del catálogo en metros",{"asset":txt,"x":num,"z":num},create)
 	register("objects.move","Mueve el ID indicado",{"id":txt,"x":num,"z":num},move)
 	register("objects.rotate","Giro en grados",{"id":txt,"angle":num},edit)
@@ -44,6 +46,8 @@ func road_edit(d,a,p,_o):
 
 func compact(d,index,prompt):
 	if "blender" in prompt.to_lower() or "model.generate" in prompt: return preload("res://editor/model_studio.gd").compact()
+	var blend=preload("res://ai/composer.gd").compact(d,index,prompt)
+	if blend: return blend
 	return RacePlan.compact(d,index,prompt,self)
 
 func register(id,description,params,fn,destructive=false):

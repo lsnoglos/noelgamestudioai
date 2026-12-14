@@ -97,13 +97,20 @@ static func change(d,a,op,key,v=null,uid=""):
 static func populate(d,a,key):
 	var m=load("res://runtime/model.gd")
 	var n=int(read(a,key,0))
+	if key=="city" and a.has("course"):
+		if n>0 and a.course.biome!="Ciudad":
+			a.before_city=a.course.biome
+			a.course.biome="Ciudad"
+		elif n==0 and a.get("before_city") in ["Campo","Costa","Volcanes"]:
+			a.course.biome=a.before_city
+			a.erase("before_city")
 	a.objects=a.objects.filter(func(o):return o.get("generator","")!=key or o.locked)
 	if n==0: return
 	var catalog=m.read("res://assets/avenue.json")
 	var built=a.objects.any(func(o):return o.role=="edificio" and o.get("asset") in ["hotel","tower"])
 	var dz=a.depth/n
 	for i in n:
-		var z=(i+.5)*dz-a.depth/2
+		var z=round(((i+.5)*dz-a.depth/2)*1000)/1000.0
 		for side in [-1,1]:
 			if key=="forest" and side!=(1 if i%2 else -1): continue
 			var layout={}
@@ -120,5 +127,5 @@ static func populate(d,a,key):
 				obj.generator=key
 				obj.angle=(0 if side<0 else 180) if kind=="lamp" else -90*side
 				if kind in ["tower","hotel"]:
-					obj.scale=minf(dz/14.0,1.18+(i%3)*.14 if built else .92)
+					obj.scale=round(minf(dz/14.0,1.18+(i%3)*.14 if built else .92)*1000)/1000.0
 				if obj.scale>=.05: a.objects.append(obj)

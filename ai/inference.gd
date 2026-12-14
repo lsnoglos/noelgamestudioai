@@ -13,6 +13,7 @@ var next_try=0
 var body=""
 var pending=PackedByteArray()
 var generated=""
+var usage={}
 var decode=Callable()
 var config={"gpu":0,"threads":4,"context":4096,"tokens":480,"temperature":0.15,"thinking":false}
 var executable=""
@@ -66,7 +67,8 @@ func ask(prompt,registry,project,index,selection):
 			schema=compact.schema
 			decode=compact.decode
 	var fmt={"type":"json_schema","json_schema":{"name":"plan","strict":true,"schema":schema}}
-	body=JSON.stringify({"messages":[{"role":"system","content":guide},{"role":"user","content":prompt}],"stream":true,"max_tokens":int(config.tokens),"temperature":config.temperature,"response_format":fmt},"",false)
+	usage={}
+	body=JSON.stringify({"stream_options":{"include_usage":true},"messages":[{"role":"system","content":guide},{"role":"user","content":prompt}],"stream":true,"max_tokens":int(config.tokens),"temperature":config.temperature,"response_format":fmt},"",false)
 	pid=OS.create_process(executable,params)
 	if pid<=0: return fail("No se pudo iniciar llama.cpp")
 	phase="connect"
@@ -130,6 +132,7 @@ func _process(_dt):
 				var raw=line.substr(5).strip_edges()
 				if raw=="[DONE]": return finish()
 				var message=JSON.parse_string(raw)
+				if message is Dictionary and message.get("usage") is Dictionary: usage=message.usage
 				if message is Dictionary and message.get("choices",[]).size():
 					var piece=message.choices[0].delta.get("content","")
 					if piece is String:

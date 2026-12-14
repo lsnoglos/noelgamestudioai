@@ -45,3 +45,17 @@ Versión alfa para pruebas. Consulta README.md, TEST_REPORT.md e IMPLEMENTATION_
 - En 3D abre Personajes con una instancia seleccionada. Preparar personaje requiere huesos, pesos y movimientos compatibles. Valida la piel y asigna un perfil, altura de colisión y animaciones. Las medidas visuales se escalan respecto a una referencia de 1,75 m. Comprueba las dimensiones de tus importaciones.
 - En Pruebas puedes iniciar desde el centro de la vista 2D. Esta posición solo afecta a la sesión de prueba. Al guardar, la vista de edición y el área elegida se conservan en el NLS.
 - Si una propuesta de la IA omite un elemento, señala el área y las coordenadas del cambio en otra instrucción. Revisa las áreas y los parámetros antes de confirmar. Una propuesta válida todavía puede contener decisiones creativas distintas de las esperadas.
+
+## Crear con ayuda o desde cero
+
+Pulsa **Crear videojuego 2D** o **Crear videojuego 3D**. Las preguntas se pueden omitir. **Desde cero** abre un proyecto vacío o el formulario 2D. **Crear con plantilla** usa la base y protagonista seleccionados. **Sorpréndeme** combina opciones locales al azar sin cargar un modelo. **Pedir propuesta** usa el GGUF activo. Si no tienes uno, impórtalo o elige un modelo del catálogo y pulsa **Descargar**. Lee la propuesta y pulsa **Usar esta propuesta**. La primera escena se puede editar, probar con F5 y guardar con Ctrl+S. **Crear después de abrir** conserva un personaje o coche de la biblioteca para poder probar mientras preparas el tuyo.
+
+## Cápsulas y gráficos
+
+Selecciona el área en la barra superior. En **Cápsulas** instala una capacidad, cambia su parámetro y elige otra área para reutilizarla. Si hay varias instancias del mismo tipo se aplica la última. Elimina primero las dependientes. Ciudad y Arboleda crean instancias editables. Al regenerar la distribución se conservan las que bloqueaste y los objetos ajenos al generador. Al quitar la lluvia se mantienen los efectos que puede usar otra cápsula, incluidos el pavimento mojado y el ambiente. Usa **Deshacer** para revertir la operación completa.
+
+En **Gráficos**, Equilibrado usa Compatibility. Avanzado y Cinematográfico solicitan Forward+ en Windows y Mobile en Android al exportar. Web mantiene Compatibility. El editor muestra el renderizador actual. Elige entre los dos cielos HDR incluidos y el cielo procedural. Activa Agua en un río o circuito y Lluvia en el área activa. Elige una instancia para editar mapas PBR por canal. Usa archivos PNG y registra su licencia para exportar. Los canales no editados conservan los materiales originales.
+
+## Modelos y recursos
+
+En Windows abre **Modelos 3D** e instala Blender si quieres generar variantes. Es una descarga opcional. Elige una receta, color, escala, detalle y, donde corresponda, plantas o curva. **Crear GLB en la biblioteca** incorpora el resultado al proyecto. También puedes seleccionar un recurso con receta y crear una variante. Desde Asistente IA pide «Genera con Blender una torre azul de ocho plantas». Revisa la receta antes de confirmar. En **Mundos** puedes seleccionar un nuevo vehículo de carrera generado. Los modelos se guardan en el NLS. Los videojuegos no necesitan Blender ni Qwen.
