@@ -8,6 +8,7 @@ on:
       - 'scripts/android-smoke.sh'
       - 'scripts/android-race.sh'
       - 'scripts/alpha.sh'
+      - '.github/workflows/alpha.yml'
 permissions:
   contents: read
 concurrency:

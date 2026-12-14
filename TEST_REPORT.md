@@ -1,4 +1,12 @@
-# Informe de pruebas · 0.2.0-alpha.2
+# Informe de pruebas · Noel Racing
+
+14 de diciembre de 2026. En Linux con Godot 4.7.2 pasaron los 13 programas de prueba de la compilación. Los que imprimen comprobaciones individuales registraron 188 resultados PASS. Los recorridos de Adventure y Bosque terminaron con 2080 y 650 puntos. La conducción automatizada completó 446,4 km en 7236,3 segundos simulados. Se compararon los dos APK de carreras con sus NLS mediante apksigner, aapt y lectura de los campos y recursos. Las pruebas de inferencia real con Qwen3 8B y Qwen2.5 Coder 7B en CPU validaron Costa, cuatro cedros, Cometa GT, precio del taller, reapertura y deshacer.
+
+La publicación requiere los resultados finales de las tres plataformas y la comprobación posterior de los archivos descargados. Las pruebas físicas de sensores, vibración y rendimiento en ARM64 y RTX 3070 siguen pendientes.
+
+---
+
+# Informe anterior · 0.2.0-alpha.2
 
 13 de diciembre de 2026, hora de Nicaragua. [Versión publicada](https://github.com/lsnoglos/noelgamestudioai/releases/tag/v0.2.0-alpha.2) compilada a partir de [730a542](https://github.com/lsnoglos/noelgamestudioai/commit/730a54259de3ac34f11e10fb694539d30fe32fc6) con Godot 4.7.2. Las pruebas de navegador y la comprobación posterior a la descarga se añadieron después de empaquetar. El código de ejecución del juego es el mismo.
 

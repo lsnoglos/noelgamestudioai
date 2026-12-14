@@ -9,6 +9,7 @@ on:
       - 'exporters/**'
       - 'scripts/smoke-windows.ps1'
       - 'scripts/alpha.sh'
+      - '.github/workflows/alpha.yml'
 permissions:
   contents: read
 jobs:

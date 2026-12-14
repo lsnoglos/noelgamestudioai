@@ -4,6 +4,23 @@ Editor local para Windows x64, en español, con creación independiente 2D y 3D 
 
 [Descargas de la alfa 2](https://github.com/lsnoglos/noelgamestudioai/releases/tag/v0.2.0-alpha.2) · [Inicio rápido](docs/INICIO.md) · [Pruebas](TEST_REPORT.md) · [Alcance y pendientes](IMPLEMENTATION_STATUS.md) · [Licencias](THIRD_PARTY_NOTICES.md)
 
+## Noel Racing — De chatarra a leyenda
+
+Abre **Noel Racing / 3D** desde Inicio o carga **NoelRacing.nls**. En **Mundos** puedes cambiar la velocidad del automóvil, la cantidad de tráfico, el precio del taller o el recorrido. Mueve un edificio en la planta o la vista 3D, guarda una copia y pulsa **F5** para conducir. La [guía de inicio](docs/INICIO.md) explica cómo probar los cambios y exportarlos.
+
+| Circuito | Distancia inicial | Entorno |
+| --- | ---: | --- |
+| Ciudad | 2,4 km | Torres, casas, árboles y farolas |
+| Campo | 2,9 km | Fincas y carretera rural |
+| Costa | 3,4 km | Playa y mar |
+| Volcanes | 3,9 km | Laderas de roca y paisaje volcánico |
+
+Elige un circuito y usa A y D para girar, W para acelerar, S para frenar, Espacio para saltar y Esc para pausar. En Android puedes usar los botones o calibrar la inclinación en **Controles**. La conducción sigue las curvas de la ruta y te deja elegir tu posición de lado a lado. Un cruce cercano sin choque suma $35. Un corazón también concede una vida. El nitrógeno lleno permite tres saltos. Los perros cruzan la carretera y una colisión descuenta hasta $150 por gastos veterinarios.
+
+El taller modifica el rendimiento y el acabado del coche. **Continuar** recupera el último punto guardado. **Circuitos** permite correr de nuevo sin borrar el saldo. El APK funciona por sí solo. Para crear una variante con IA puedes activar un modelo GGUF local, revisar sus propuestas y confirmar los cambios en el editor.
+
+<p align="center"><img src="docs/vistas/taller.png" width="260" alt="Taller con el vehículo oxidado"> <img src="docs/vistas/costa.png" width="260" alt="Conducción en Costa con un vehículo de bonificación"></p>
+
 ## Descargar y probar
 
 | Archivo | Uso |
@@ -35,6 +52,9 @@ Con Godot 4.7.2 estable accesible como godot desde la raíz se puede ejecutar el
 
 ```sh
 godot --path .
+for test in canvas progression menus drive race_scene race_plan endurance; do
+    godot --headless --fixed-fps 60 --script "tests/$test.gd"
+done
 godot --headless --fixed-fps 60 --script tests/studio2.gd
 godot --headless --fixed-fps 60 --script tests/route2.gd
 godot --headless --fixed-fps 60 --script tests/acceptance.gd
@@ -50,11 +70,12 @@ Para repetir la entrega en Ubuntu x86-64 instala Python 3.11 o posterior, pip, u
 bash scripts/alpha.sh ../cache ../salida
 ```
 
-El flujo Noel Studio alpha conserva los cuatro productos y sus hashes. Comprueba el APK en emulador y abre los dos proyectos en el ejecutable Windows antes de preparar la publicación. El APK está firmado para depuración y contiene bibliotecas ARM64 y x86-64. La salida AAB y la firma de distribución siguen pendientes.
+El flujo Noel Studio alpha conserva los tres NLS y los APK de prueba de Adventure y Racing en Actions durante 30 días. Antes de publicar, abre los tres proyectos en el ejecutable Windows, arranca los APK en emulador y comprueba los resultados de Windows, Android y Web del mismo commit. El APK está firmado para depuración y contiene bibliotecas ARM64 y x86-64. La salida AAB y la firma de distribución siguen pendientes.
 
-Para contrastar la descarga con el proyecto fuente coloca los cuatro archivos y SHA256SUMS.txt en la misma carpeta. El comprobador requiere Python 3.11 o posterior para desarrollo. Para la prueba de IA usa las rutas absolutas de llama-server y del GGUF del catálogo. Las siguientes órdenes son independientes.
+Para contrastar la descarga con el proyecto fuente coloca los archivos de la misma versión junto con SHA256SUMS.txt en la misma carpeta. El comprobador requiere Python 3.11 o posterior para desarrollo. Para la prueba de IA usa las rutas absolutas de llama-server y del GGUF del catálogo. Las siguientes órdenes son independientes.
 
 ```sh
 python3 tests/verify_release.py ../descargas
+godot --headless --script tests/creative_race.gd -- /ruta/llama-server /ruta/Qwen3-8B-Q4_K_M.gguf /ruta/NoelRacing.nls
 godot --headless --script tests/creative2.gd -- /ruta/llama-server /ruta/Qwen3-8B-Q4_K_M.gguf
 ```

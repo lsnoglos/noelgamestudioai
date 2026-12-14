@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Build Windows editor, editable projects and signed Android demo twice
+      - name: Build Windows editor, editable projects and re-exported Android games
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0' 'platform-tools' </dev/null
           bash scripts/alpha.sh "$RUNNER_TEMP/verified" dist
@@ -29,11 +29,19 @@ jobs:
             dist/NoelAdventure-Android.apk
             dist/NoelAdventure.nls
             dist/Bosque.nls
+            dist/NoelRacing.nls
+            dist/NoelRacing-Android.apk
             dist/SHA256SUMS.txt
-      - name: Install the exact artifact, open game menu, move and jump on API 33
+      - name: Install the packaged APKs and test touch movement, jump and steering on API 33
         run: |
           export GODOT_BIN="$RUNNER_TEMP/verified/Godot_v4.7.2-stable_linux.x86_64"
-          bash scripts/android-smoke.sh "$PWD/dist/NoelAdventure-Android.apk"
+          bash scripts/android-smoke.sh "$PWD/dist/NoelAdventure-Android.apk" "$PWD/dist/NoelRacing-Android.apk"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: NoelRacing-API33
+          path: ${{ runner.temp }}/race-check
+          retention-days: 30
+          if-no-files-found: error
   windows:
     needs: build
     runs-on: windows-2022
@@ -46,7 +54,7 @@ jobs:
         shell: pwsh
         run: |
           Expand-Archive NoelGameStudioAI-Win64.zip .
-          foreach ($file in 'NoelAdventure.nls','Bosque.nls') {
+          foreach ($file in 'NoelAdventure.nls','Bosque.nls','NoelRacing.nls') {
             $path=(Resolve-Path $file).Path
             $p=Start-Process -PassThru -Wait -NoNewWindow -FilePath .\NoelGameStudioAI\NoelGameStudioAI.exe -ArgumentList "--headless --quit-after 18 -- `"$path`"" -RedirectStandardError err.txt -RedirectStandardOutput out.txt
             Get-Content out.txt,err.txt
@@ -59,10 +67,28 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: NoelGameStudioAI-alpha
+      - name: Require the three platform checks for this same commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..48}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=60" > "$RUNNER_TEMP/checks.json"; then
+              jq -r '.workflow_runs[] | [.name,.status,.conclusion] | @tsv' "$RUNNER_TEMP/checks.json"
+              if jq -e --arg sha "$GITHUB_SHA" '
+                [.workflow_runs[] | select(.head_sha==$sha and .head_branch=="main" and .conclusion=="success") | .path] as $ok
+                | ([".github/workflows/android.yml",".github/workflows/windows.yml",".github/workflows/web.yml"] - $ok | length) == 0
+                ' "$RUNNER_TEMP/checks.json"; then exit 0; fi
+            fi
+            sleep 15
+          done
+          echo "Missing successful platform checks for $GITHUB_SHA" >&2
+          exit 1
       - name: Publish a versioned prerelease without overwriting tags
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,5 +96,5 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           gh release create "v0.2.0-alpha.$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Noel Game Studio AI 0.2 · Alpha $GITHUB_RUN_NUMBER" \
-            --notes "Windows x64 portátil y dos proyectos editables. Noel Adventure es un APK de depuración para ARM64 y x86-64. La prueba física y la firma de distribución están pendientes. Descomprime el ZIP completo antes de abrir el editor. Los modelos de IA son opcionales. Consulta README.md y TEST_REPORT.md en la rama main." \
-            NoelGameStudioAI-Win64.zip NoelAdventure-Android.apk NoelAdventure.nls Bosque.nls SHA256SUMS.txt
+            --notes "Noel Racing — De chatarra a leyenda. Extrae el ZIP completo en Windows x64 y abre NoelRacing.nls para editar las cuatro pistas. Para jugar en Android basta el APK firmado para pruebas, con ARM64 y x86-64. Se comprobó el arranque táctil en emulador API 33. Pendientes los sensores, vibración y rendimiento en teléfono físico. La IA es opcional. Las sumas SHA-256 cubren los tres archivos. Consulta la guía incluida y TEST_REPORT.md en main." \
+            NoelGameStudioAI-Win64.zip NoelRacing.nls NoelRacing-Android.apk SHA256SUMS.txt

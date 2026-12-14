@@ -19,11 +19,14 @@ python3 scripts/portable.py "$cache" "$out" --godot "$godot" --probe "$cache/har
 templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
 mkdir -p "$templates"
 unzip -qoj "$cache/Godot_v4.7.2-stable_export_templates.tpz" templates/android_debug.apk templates/version.txt -d "$templates"
-for test in studio2 route2 gltf acceptance inspect route; do
+for test in studio2 route2 gltf acceptance inspect route canvas progression menus drive race_scene race_plan endurance; do
     timeout 150 "$godot" --headless --fixed-fps 60 --script "tests/$test.gd" 2>&1 | tee "$cache/$test.log"
     if grep -E 'ERROR:|^FAIL ' "$cache/$test.log"; then exit 1; fi
 done
 "$godot" --headless --script scripts/projects.gd -- "$out"
 "$godot" --headless --script tests/deliver.gd -- "$out" Android reexport
 python3 tests/apk.py "$out" "$ANDROID_HOME/build-tools/36.0.0"
-(cd "$out"; sha256sum NoelGameStudioAI-Win64.zip NoelAdventure-Android.apk NoelAdventure.nls Bosque.nls > SHA256SUMS.txt)
+"$godot" --headless --script tests/race_delivery.gd -- "$out" Android
+python3 tests/race_apk.py "$out" "$ANDROID_HOME/build-tools/36.0.0"
+(cd "$out" && sha256sum NoelGameStudioAI-Win64.zip NoelRacing.nls NoelRacing-Android.apk > SHA256SUMS.txt)
+python3 tests/verify_release.py "$out"
