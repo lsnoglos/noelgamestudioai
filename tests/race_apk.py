@@ -14,6 +14,7 @@ for name, source, model, speed, x in [
     path=root/(name+'.apk')
     subprocess.run([tools/"apksigner","verify","--verbose",path],check=True)
     info=subprocess.check_output([tools/"aapt","dump","badging",path],text=True)
+    assert 'android.permission.VIBRATE' in info
     assert 'org.noel.racing' in info and 'arm64-v8a' in info and 'x86_64' in info
     with zipfile.ZipFile(root/(source+'.nls')) as archive:
         project=json.loads(archive.read('project.json'))

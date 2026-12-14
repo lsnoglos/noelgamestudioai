@@ -120,6 +120,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 	if target=="Android":
 		presets.set_value(opt,"package/unique_name",package)
 		presets.set_value(opt,"package/signed",false)
+		if d.has("racing"): presets.set_value(opt,"permissions/vibrate",true)
 		presets.set_value(opt,"architectures/arm64-v8a",true)
 		presets.set_value(opt,"architectures/armeabi-v7a",false)
 		presets.set_value(opt,"architectures/x86_64",true)

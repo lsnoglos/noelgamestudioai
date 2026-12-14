@@ -5,7 +5,10 @@ from pathlib import Path
 import sys
 from zipfile import ZipFile
 
-PRODUCTS = {"NoelGameStudioAI-Win64.zip", "NoelAdventure-Android.apk", "NoelAdventure.nls", "Bosque.nls"}
+LEGACY = {"NoelGameStudioAI-Win64.zip", "NoelAdventure-Android.apk", "NoelAdventure.nls", "Bosque.nls"}
+
+
+RACING = {"NoelGameStudioAI-Win64.zip", "NoelRacing-Android.apk", "NoelRacing.nls"}
 
 
 def check(ok, label):
@@ -32,34 +35,47 @@ def project(path, mode):
 def verify(folder):
     sums = (folder / "SHA256SUMS.txt").read_text().splitlines()
     hashes = {name: digest for digest, name in (line.split() for line in sums)}
-    check(set(hashes) == PRODUCTS and len(sums) == len(PRODUCTS), "Unexpected product list")
-    for name in sorted(PRODUCTS):
+    racing = "NoelRacing.nls" in hashes
+    products = RACING if racing else LEGACY
+    check(set(hashes) == products and len(sums) == len(products), "Unexpected product list")
+    for name in sorted(products):
         with (folder / name).open("rb") as f:
             check(file_digest(f, "sha256").hexdigest() == hashes[name], name)
     with ZipFile(folder / "NoelGameStudioAI-Win64.zip") as z:
         check(z.testzip() is None, "Windows ZIP")
         for name in ("NoelGameStudioAI.exe", "NoelGameStudioAI.pck", "tools/Godot.exe"):
             check(z.getinfo("NoelGameStudioAI/" + name).file_size > 0, name)
-    project(folder / "Bosque.nls", "3D")
-    data = project(folder / "NoelAdventure.nls", "2D")
-    with ZipFile(folder / "NoelAdventure-Android.apk") as apk:
+    title = "NoelRacing" if racing else "NoelAdventure"
+    if not racing:
+        project(folder / "Bosque.nls", "3D")
+    data = project(folder / (title + ".nls"), "3D" if racing else "2D")
+    with ZipFile(folder / (title + "-Android.apk")) as apk:
+        forbidden = ["assets/editor/", "assets/ai/", ".gguf", ".keystore", "llama-server", "triposr"]
+        check(not any(word in name.lower() for name in apk.namelist() for word in forbidden), "Private APK files")
         check(apk.testzip() is None, "Android ZIP")
         for arch in ("arm64-v8a", "x86_64"):
             check(apk.getinfo(f"lib/{arch}/libgodot_android.so").file_size > 0, arch)
         game = json.loads(apk.read("assets/game.noel"))
         fields = set("audio difficulties format genre goal graphics keys levels menu mode name progression rules sounds tempo touch volume".split())
+        if racing:
+            fields = (fields - {"progression", "sounds"}) | {"racing"}
+            check([x["course"]["biome"] for x in game["levels"]] == ["Ciudad", "Campo", "Costa", "Volcanes"], "Circuit order")
+            check(game["graphics"]["height"] > game["graphics"]["width"], "Portrait display")
         check(set(game) == fields | {"assets"}, "APK fields")
         for key in fields:
             check(game[key] == data[key], key)
         used = {obj["asset"] for area in data["levels"] for obj in area["objects"]}
+        if racing:
+            config = data["racing"]
+            used.update(config["traffic"] + [config["dog"], config["obstacle"]])
         check(set(game["assets"]) == used, "Referenced assets")
         for key, asset in game["assets"].items():
             src = data["assets"][key]
             media = apk.read("assets/resources/" + asset["file"] + ".bytes")
             check(sha256(media).hexdigest() == src["sha256"], key)
-            for field in set(src) - {"file", "local", "tags", "sha256"}:
+            for field in set(src) - {"file", "local", "tags", "sha256", "source", "url", "original", "date", "animations"}:
                 check(asset[field] == src[field], f"{key}.{field}")
-        print("Noel Adventure matches the APK,", len(used), "assets verified")
+        print(title, "matches the APK,", len(used), "assets verified")
 
 
 if __name__ == "__main__":

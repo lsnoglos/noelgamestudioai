@@ -21,7 +21,22 @@ var particles
 var time=0.0
 var shake=0.0
 var theme_index
-var last_scene=""
+static var heart_icon:Texture2D
+# The mobile fallback font does not always include arrows and heart glyphs.
+static func heart_texture():
+	if heart_icon: return heart_icon
+	var img=Image.create(96,96,false,Image.FORMAT_RGBA8)
+	for row in 96:
+		for col in 96:
+			var x=(col-47.5)/38.0
+			var y=(51.5-row)/38.0
+			var q=x*x+y*y-1
+			if q*q*q<=x*x*y*y*y:
+				img.set_pixel(col,row,Color("ff456b") if y<.67 or x>-.32 else Color("ffacb8"))
+	img.generate_mipmaps()
+	heart_icon=ImageTexture.create_from_image(img)
+	return heart_icon
+
 var rust
 
 func model(key):
@@ -183,12 +198,10 @@ func obstacle(o):
 	if o.kind=="car":
 		finish_car(node,Color(Drive.COLORS[o.id%8]),[0,0,0,0,0,0,0,1,1,o.id%2])
 		if o.heart:
-			var heart=Label3D.new()
-			heart.text="♥"
-			heart.font_size=104
-			heart.pixel_size=.019
-			heart.outline_size=15
-			heart.modulate=Color("ff3055")
+			var heart=Sprite3D.new()
+			heart.texture=heart_texture()
+			heart.pixel_size=.022
+			heart.shaded=false
 			heart.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 			heart.position.y=3.05
 			node.add_child(heart)

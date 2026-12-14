@@ -40,6 +40,9 @@ func run():
 	r.then[1].value=9
 	verify(F.M.check(d)!="","Rechazar destinos incorrectos")
 	r.then[1].value=2
+	r.then.append({"action":"mensaje","value":0})
+	verify(F.M.check(d)!="","Rechazar mensajes incompletos en acciones encadenadas")
+	r.then.pop_back()
 	var home=load("res://editor/home.tscn").instantiate()
 	root.add_child(home)
 	home.start(d,"Historia")

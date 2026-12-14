@@ -172,18 +172,23 @@ func add_actor(kind,x,ahead,v,bonus=false):
 func spawn():
 	var n=level()
 	var kind=rng.randf()
-	var slot=rng.randi_range(-1,1)*3.9
+	var slot=rng.randi_range(-1,1)*3.9+rng.randf_range(-.48,.48)
 	var v=11+minf(15,n*.65)
-	# One lane per wave, with at least two escape lanes. Preserve gaps to slower hazards.
+	# Pairs occupy only the outside lanes. Keep the centre open and allow extra reaction time.
 	var s=maxf(108,(speed+v)*1.44)
-	if kind<.065:
+	var pair=n>=6 and kind>1.0-minf(.28,(n-5)*.012)
+	if pair:
+		for side in [-1,1]:
+			add_actor("car",3.9*side+rng.randf_range(-.42,.42),s,v,rng.randf()<config.hearts)
+	elif kind<.065:
 		add_actor("dog",-7.4,clampf(speed*1.95,35,146),0)
 	elif kind<.11+minf(.12,n*.006):
 		add_actor("cone",slot,s,0)
 	else:
 		add_actor("car",slot,s,v,rng.randf()<config.hearts)
 	cooldown=maxf(.92,(2.65-.062*n)/course.traffic)
-	if actors.back().kind!="car": cooldown+=1.65
+	if pair: cooldown+=.48
+	elif actors.back().kind!="car": cooldown+=1.65
 
 func impact(o):
 	if o.kind=="dog":

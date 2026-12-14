@@ -34,6 +34,8 @@ static func check(d,actions,sounds):
 			if not cond is Dictionary or not cond.get("field") in METRICS or not cond.get("op") in OPS or not V.finite(cond.get("value")) or not V.string_keys(cond,["key"],64): return "Comparación incorrecta"
 		for item in [r]+extras:
 			if not item is Dictionary or not item.get("action") in actions or not V.finite(item.get("value")) or not item.get("key","") is String or not item.get("message","") is String or not item.get("sound","premio") in sounds: return "Acción incorrecta"
+			if item.action=="mensaje" and not V.string_keys(item,["message"],512): return "Escribe un mensaje válido"
+			if item.action=="sonido" and not item.get("sound") in sounds: return "Elige el sonido de la acción"
 			if item.action=="transición" and (item.value<1 or item.value>d.levels.size() or item.value!=int(item.value)): return "La transición requiere el número de un área existente"
 	for k in ["camera_x","camera_y"]:
 		if not V.finite(d.touch.get(k,.5),.15,.85): return "Cámara fuera de los márgenes"

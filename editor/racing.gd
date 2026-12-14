@@ -34,8 +34,9 @@ static func car(d,a,asset,speed):
 		a.objects.append(vehicle)
 	vehicle.asset=asset
 	vehicle.label=d.assets[asset].label
-	vehicle.components.merge({"top":speed,"acceleration":8.0,"braking":18.0,"steer":6.6,"engine":1.0},true)
-	vehicle.paint="#4aafaf"
+	vehicle.components.merge({"acceleration":8.0,"braking":18.0,"steer":6.6,"engine":1.0},false)
+	vehicle.components.top=speed
+	if not vehicle.has("paint"): vehicle.paint="#4aafaf"
 	return true
 
 static func prop(d,a,key,x,z,scale=1.0):

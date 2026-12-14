@@ -51,7 +51,12 @@ func button(id,title,x,y,width,height,accent=false):
 	panel(x,y+3,width,height,Color("040e1aa0"))
 	panel(x,y,width,height,MINT if pressed else (amber if accent else PANEL))
 	buttons[id]=Rect2(x,y,width,height)
-	label(title,x+6,y+height*.5+5,16,INK if accent or pressed else Color.WHITE,width-12,HORIZONTAL_ALIGNMENT_CENTER,true)
+	var tint=INK if accent or pressed else Color.WHITE
+	if id in ["left","right","prev","next"]:
+		var c=Vector2(x+width*.5,y+height*.5)
+		var sign_x=1 if id in ["right","next"] else -1
+		draw_colored_polygon(PackedVector2Array([c+Vector2(11*sign_x,0),c+Vector2(-8*sign_x,11),c+Vector2(-8*sign_x,-11)]),tint)
+	else: label(title,x+6,y+height*.5+5,16,tint,width-12,HORIZONTAL_ALIGNMENT_CENTER,true)
 
 func map_path(course,box,progress=-1.0):
 	var pts=PackedVector2Array()
@@ -170,7 +175,8 @@ func dashboard():
 	label("%03d"%roundi(state.speed*3.6),24,58,35,Color.WHITE,88,0,true)
 	label("KM/H",108,57,11,SILVER)
 	label("$ %d"%state.wallet.money,156,45,20,amber,139,0,true)
-	label("♥  %d"%state.lives,156,67,16,RED,-1,0,true)
+	draw_texture_rect(game.road.heart_texture(),Rect2(155,51,18,18),false)
+	label("%d"%state.lives,178,67,16,RED,47,0,true)
 	label("NIV. %02d"%state.level(),229,67,13,MINT)
 	button("pause","II",326,25,49,46)
 	label("%.2f  /  %.1f km"%[state.distance/1000,state.course.length/1000.0],24,92,13,SILVER)
