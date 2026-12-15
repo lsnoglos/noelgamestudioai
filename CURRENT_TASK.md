@@ -1,3 +1,9 @@
+# Combate 3D desde Alpha 10
+
+Rama feature/combat-3d: cuatro cápsulas FPS/arsenal/shield/pulse_fx, estado independiente, apuntado, efectos y HUD, audio original, controles, compositor selectivo y exportación. Guía docs/COMBAT_3D.md. Prueba tests/combat3d.gd incluida en Linux y Windows. Pendiente validar Actions y aspecto real. No se ha ejecutado Godot ni Qwen localmente durante esta intervención. Siguiente: adaptador LAN de combate, equipos y reaparición por sesión. Conservar Racing y no repetir inferencias innecesariamente.
+
+---
+
 # Editor visual desde Alpha 9
 
 Rama editor-visual. Primer incremento tras observar el editor en Windows:
