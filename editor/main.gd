@@ -34,6 +34,7 @@ var layer_panel
 var filter
 var inspector
 var level_select
+var view_select
 var status
 var status_bar
 var game_stats
@@ -155,12 +156,14 @@ func build_shell():
 		guide.button_pressed=true
 	else:
 		var views=["3D","2D","Cenital","Frente","Lado"]
-		UI.choice(row,views,"3D",func(v):
-			design.visible=false
-			layout_pad.hide()
-			stage.visible=true
-			stage.set_view(v))
-	UI.action(row,"Centrar",center_on)
+		if db.data.has("racing"): views.append("Recorrido")
+		view_select=UI.choice(row,views,"3D",show_stage_view)
+	if not flat:
+		var hand=UI.action(row,"Mano",func(): stage.hand=not stage.hand)
+		hand.toggle_mode=true
+		hand.tooltip_text="Arrastra con el botón izquierdo para navegar; clic en la vista y WASD o flechas"
+		UI.action(row,"Ver área",func(): stage.fit_world()).tooltip_text="Encuadrar toda el área sin cambiar la selección"
+	UI.action(row,"Centrar",center_on).tooltip_text="Encuadrar selección"
 	UI.action(row,"Duplicar",duplicate_selected)
 	UI.action(row,"Eliminar",delete_selected)
 	UI.action(row,"Paneles",func():
@@ -396,6 +399,18 @@ func thumbnail(key):
 func area(): return db.data.levels[idx]
 func obj(): return Model.locate(area(),selected)
 
+func show_stage_view(v):
+	if flat or game: return
+	design.hide()
+	layout_pad.hide()
+	stage.show()
+	stage.set_view(v)
+	if view_select:
+		for i in view_select.item_count:
+			if view_select.get_item_text(i)==v:
+				view_select.select(i)
+				break
+
 func navigate(k):
 	page=k
 	inspector.get_parent().scroll_vertical=0
@@ -429,6 +444,9 @@ func switch_level(i):
 		stage.auto_fit()
 	selected=""
 	refresh()
+	if not flat:
+		stage.route_at=0
+		stage.fit_world()
 
 func center_on():
 	var o=obj()
@@ -438,10 +456,9 @@ func center_on():
 		else: stage.auto_fit()
 		stage.queue_redraw()
 		return
-	stage.focus=Vector2(o.x,o.z) if o else Vector2.ZERO
-	stage.distance=9 if o else 48
-	stage.zoom=28 if o else 8
-	stage.align_camera()
+	if stage.mode=="Recorrido": show_stage_view("3D")
+	if o: stage.frame_object(o.id)
+	else: stage.fit_world()
 
 func refresh(rebuild=true):
 	idx=clampi(idx,0,db.data.levels.size()-1)
@@ -650,6 +667,22 @@ func clear_recovery():
 
 func import_dialog():
 	choose(FileDialog.FILE_MODE_OPEN_FILE,["*.glb,*.gltf ; GLB y glTF 2.0"],services.import_glb)
+
+func preview_route():
+	if game or not db.data.has("racing"): return
+	var at=clampf(stage.route_at,0,maxf(0,area().course.length-1))
+	play()
+	if not game: return
+	# Independent inspection, not a saved race or a modification of the project.
+	game.drive.path=""
+	game.load_area(idx)
+	game.drive.start(game.data.levels[idx],idx,0,false)
+	game.drive.distance=at
+	game.drive.immune=0
+	if not is_instance_valid(game.motor): game.motor=game.audio.play("motor")
+	game.set_mode("play")
+	game.road.frame(0,"play")
+	message("Vista de prueba desde %d m · sesión sin guardar"%roundi(at))
 
 func play(at=null):
 	if game: return

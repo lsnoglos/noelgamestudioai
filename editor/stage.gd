@@ -11,6 +11,11 @@ var world
 var mode="3D"
 var zoom=8.0
 var focus=Vector2(0,-2)
+var focus_height=0.0
+var hand=false
+var route_at=0.0
+const Drive=preload("res://runtime/drive.gd")
+const Journey=preload("res://runtime/journey.gd")
 var distance=53.0
 var yaw=-.42
 var pitch=.72
@@ -28,6 +33,7 @@ var overlay:Control
 
 func _ready():
 	clip_contents=true
+	focus_mode=FOCUS_ALL
 	mouse_filter=MOUSE_FILTER_STOP
 	view=SubViewportContainer.new()
 	view.stretch=true
@@ -63,7 +69,8 @@ func refresh():
 
 func set_view(value):
 	mode=value
-	view.visible=mode!="2D"
+	view.visible=mode not in ["2D","Recorrido"]
+	if mode=="Recorrido": route_at=0.0
 	if mode=="Cenital": pitch=1.569
 	if mode=="Frente": pitch=.075
 	if mode=="Lado": pitch=.075
@@ -77,10 +84,89 @@ func set_view(value):
 func align_camera():
 	cam.projection=Camera3D.PROJECTION_PERSPECTIVE if mode=="3D" else Camera3D.PROJECTION_ORTHOGONAL
 	cam.size=distance
-	var target=Vector3(focus.x,0,focus.y)
+	var target=Vector3(focus.x,focus_height,focus.y)
 	cam.position=target+Vector3(0,sin(pitch),cos(pitch)).rotated(Vector3.UP,yaw)*distance
 	cam.look_at(target)
 	redraw()
+
+func fit_world():
+	if not world: return
+	var a=world.area
+	focus=Vector2.ZERO
+	focus_height=0.0
+	zoom=clampf(minf(size.x/maxf(a.width,1),size.y/maxf(a.depth,1))*.82,.15,120)
+	distance=clampf(Vector2(a.width,a.depth).length()*1.25,8,2100)
+	align_camera()
+
+func frame_object(id):
+	if not world or not world.nodes.has(id): return
+	var obj=Model.locate(world.area,id)
+	if not obj: return
+	var node=world.nodes[id]
+	var bounds=AABB()
+	var first=true
+	for mesh in node.find_children("*","MeshInstance3D",true,false):
+		if not mesh.mesh: continue
+		var box=mesh.global_transform*mesh.get_aabb()
+		bounds=box if first else bounds.merge(box)
+		first=false
+	var mid=node.position if first else bounds.get_center()
+	var extent=2.0 if first else maxf(1.0,bounds.size.length())
+	focus=Vector2(mid.x,mid.z)
+	focus_height=maxf(0,mid.y)
+	distance=clampf(extent*2.4,8,2100)
+	zoom=clampf(minf(size.x,size.y)/maxf(extent*2.0,1),.15,120)
+	if mode=="Recorrido": route_at=0
+	align_camera()
+
+func move_camera(direction:Vector2,dt):
+	if mode=="Recorrido": return
+	var delta=direction.rotated(-yaw) if mode!="2D" else direction
+	focus+=delta*maxf(4.0,(1.0/zoom*size.y if mode=="2D" else distance))*.75*dt
+	align_camera()
+
+func _process(dt):
+	if not is_visible_in_tree() or not has_focus() or studio.game or mode=="Recorrido" or Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_ALT): return
+	var direction=Vector2(float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))-float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
+	if direction.length_squared()>0: move_camera(direction.normalized(),dt)
+	if mode!="2D":
+		var vertical=float(Input.is_key_pressed(KEY_E))-float(Input.is_key_pressed(KEY_Q))
+		if vertical:
+			focus_height=clampf(focus_height+vertical*distance*dt*.6,-120,300)
+			align_camera()
+
+func route_box():
+	return Rect2(Vector2(40,size.y*.20),Vector2(maxf(1,size.x-80),maxf(1,size.y*.55)))
+
+func route_distance(p):
+	var r=route_box()
+	return clampf((p.x-r.position.x)/r.size.x,0,1)*world.area.course.length
+
+func draw_route():
+	draw_rect(Rect2(Vector2.ZERO,size),Color("101922"))
+	if not world or not world.area.has("course"): return
+	var a=world.area
+	var r=route_box()
+	var model=Drive.new()
+	model.course=a.course
+	var pts=PackedVector2Array()
+	for i in 241:
+		var f=i/240.0
+		pts.append(r.position+r.size*Vector2(f,.5+model.curve(a.course.length*f)/65.0))
+	draw_rect(r,Color("273b33"))
+	draw_polyline(pts,Color("606b74"),12,true)
+	draw_polyline(pts,Color("e6e1bd"),2,true)
+	var font=ThemeDB.fallback_font
+	draw_string(font,Vector2(24,30),a.name+" · "+str(roundi(a.course.length))+" m · Vista de la ruta generada",0,-1,18,Color("ffffff"))
+	draw_string(font,Vector2(24,54),"Amarillo: restaurantes · clic para consultar distancia",0,-1,13,Color("bcd1e1"))
+	for stop in Journey.layout(a):
+		var p=pts[clampi(roundi(stop.at/a.course.length*240),0,240)]
+		draw_circle(p,7,Color("ffe048"))
+		draw_string(font,p+Vector2(-18,-13),str(roundi(stop.at))+" m",0,-1,12,Color("ffe048"))
+	var point=pts[clampi(roundi(route_at/a.course.length*240),0,240)]
+	draw_circle(point,8,Color("64efd6"))
+	draw_string(font,Vector2(24,size.y-32),"Posición: %d m   /   %d m · decoración repetida cada %d m"%[roundi(route_at),roundi(a.course.length),roundi(a.depth)],0,-1,14,Color("ffffff"))
+	draw_string(font,Vector2(24,size.y-12),"Vista esquemática; tráfico y peatones aparecen durante la simulación.",0,-1,12,Color("bcd1e1"))
 
 func redraw():
 	queue_redraw()
@@ -112,7 +198,14 @@ func quantize(p:Vector2):
 	return p.clamp(Vector2(-a.width*.5,-a.depth*.5),Vector2(a.width*.5,a.depth*.5))
 
 func _gui_input(e):
+	if mode=="Recorrido":
+		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			route_at=route_distance(e.position)
+			redraw()
+			accept_event()
+		return
 	if e is InputEventMouseButton:
+		if e.pressed: grab_focus()
 		match e.button_index:
 			MOUSE_BUTTON_MIDDLE: pan=e.pressed
 			MOUSE_BUTTON_RIGHT:
@@ -128,6 +221,13 @@ func _gui_input(e):
 				focus+=before-ground(e.position)
 				align_camera()
 			MOUSE_BUTTON_LEFT:
+				if hand or e.shift_pressed:
+					pan=e.pressed
+					if not e.pressed: drag=""
+					return
+				if not e.pressed and pan:
+					pan=false
+					return
 				if e.pressed:
 					var id=find_at(e.position)
 					studio.select(id)
@@ -155,12 +255,15 @@ func _gui_input(e):
 			redraw()
 
 func _can_drop_data(_p,data):
-	return data is String and studio.db.data.assets.has(data)
+	return mode!="Recorrido" and data is String and studio.db.data.assets.has(data)
 
 func _drop_data(p,data):
 	studio.place(data,quantize(ground(p)))
 
 func _draw():
+	if mode=="Recorrido":
+		draw_route()
+		return
 	if not world or mode!="2D": return
 	draw_rect(Rect2(Vector2.ZERO,size),Color("101922"))
 	var a=world.area
@@ -192,7 +295,7 @@ func _draw():
 		if names: draw_string(ThemeDB.fallback_font,p+Vector2(5,-8),obj.label,0,115,12)
 
 func draw_overlay():
-	if not world or not world.nodes.has(studio.selected): return
+	if mode=="Recorrido" or not world or not world.nodes.has(studio.selected): return
 	var node=world.nodes[studio.selected]
 	if mode!="2D" and cam.is_position_behind(node.position): return
 	var p=project(Vector2(node.position.x,node.position.z)) if mode=="2D" else cam.unproject_position(node.position)

@@ -1,3 +1,17 @@
+# Editor visual desde Alpha 9
+
+Rama editor-visual. Primer incremento tras observar el editor en Windows:
+- Selección independiente del encuadre, cámara por teclado, mano, encuadre de área y AABB de modelos.
+- Mapa de longitud completa, curvas base y restaurantes reales; prueba aislada desde una distancia elegida. El módulo decorativo sigue siendo repetido.
+- Botones nativos de Inicio de Racing editables y validados en NLS, misma rutina de dibujo en editor y runtime; acciones originales conservadas. Las demás pantallas internas todavía no son editables completamente.
+- Personajes y Eventos muestran ajustes reales de Racing y accesos a cápsulas. Instalación directa del laboratorio con consentimiento. Misiones y reglas personalizadas siguen limitadas al modo individual.
+- Prueba editor_visual incluida en Linux y Windows. Pendiente comprobar CI y experiencia visual física; no se ha ejecutado Godot localmente en esta intervención.
+- Pendientes de siguiente incremento: colocación única a lo largo de ruta, edición individual de restaurantes, conductor y civiles con modelos/rig/animaciones propios, pantallas restantes y reglas personalizadas autoritativas en LAN.
+
+No modificar mecánicas o reejecutar inferencia innecesariamente.
+
+---
+
 # Carreras LAN desde Alpha 7
 
 Rama feature/local-lan creada desde 5d69af3. Godot 4.7.2, NLS 1.

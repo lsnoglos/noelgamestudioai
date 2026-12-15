@@ -76,8 +76,7 @@ func draw():
 		button("Detener para editar",app.stop)
 		return
 	if d.has("racing") and app.page in ["Personajes","Animaciones"]:
-		button("Opciones del vehículo",app.navigate.bind("Mundos"))
-		text("Usa el taller para el automóvil y Recursos 3D para incorporar modelos.")
+		racing_actors()
 		return
 	if app.page=="Personajes":
 		var active=preload("res://editor/roster.gd").draw(self)
@@ -106,8 +105,14 @@ func draw():
 		"Multijugador": preload("res://editor/lan_panel.gd").draw(self)
 		"Mundos": world_options()
 		"Propiedades","Personajes","Animaciones": objects()
-		"Historia","Misiones": story.draw(self)
-		"Eventos": rules()
+		"Historia","Misiones":
+			if d.has("racing") and app.page=="Misiones":
+				text("Objetivos opcionales del modo individual. Se evalúan al avanzar en la historia. Ejemplos: dinero ≥ 500, distancia ≥ 2000, vidas ≥ 1.")
+				if not d.get("sequence",[]): text("Este proyecto aún no tiene una ruta de misiones personalizada.")
+			story.draw(self)
+		"Eventos":
+			if d.has("racing"): racing_events()
+			rules()
 		"Menús":
 			app.design.inspector(self)
 			for k in ["play","win","lose"]: line({"play":"Botón de inicio","win":"Victoria","lose":"Derrota"}[k],"menu",k,d.menu[k])
@@ -160,6 +165,9 @@ func draw():
 		"Recursos 3D": resources()
 		"Laboratorio 3D":
 			text("TripoSR · una imagen centrada, preferiblemente con fondo transparente. Las zonas ocultas son estimaciones.")
+			if not FileAccess.file_exists(s.python) or not FileAccess.file_exists(s.lab_script):
+				button("Instalar laboratorio TripoSR",func():app.confirm("Descargar Python, PyTorch, TripoSR y pesos localmente. Requiere varios GB. ¿Continuar?",s.install.bind("TripoSR")),true)
+			text("Al terminar, el GLB se incorpora a Recursos 3D. Revisa la licencia y arrástralo al escenario. No crea automáticamente un esqueleto animado.")
 			UI.number(body,"Resolución",s.lab_resolution,48,256,16,func(v):s.lab_resolution=int(v))
 			button("Reconstruir imagen",func(): app.choose(FileDialog.FILE_MODE_OPEN_FILE,["*.png,*.jpg,*.jpeg,*.webp ; Fotografía"],s.reconstruct),true)
 			if FileAccess.file_exists(s.lab_output): button("Guardar GLB…",func():app.choose(FileDialog.FILE_MODE_SAVE_FILE,["*.glb ; Modelo"],func(path):DirAccess.copy_absolute(s.lab_output,path)))
@@ -186,6 +194,49 @@ func draw():
 			text(app.console.right(650))
 		"Exportar": export_page()
 		"Configuración": settings_page()
+
+func open_capsule(key):
+	var index=preload("res://runtime/capsules.gd").find(a,key)
+	if index>=0: capsules.focused=a.capsules[index].uid
+	capsules.chosen=key
+	app.navigate("Cápsulas")
+
+func racing_actors():
+	section("Vehículo y actores generados")
+	var driver=preload("res://runtime/drive.gd").player(a)
+	if driver:
+		button(driver.label+" · Editar vehículo",func():
+			app.select(driver.id)
+			app.navigate("Propiedades"))
+	section("Perro y obstáculos · todo el juego")
+	for key in ["dog","obstacle"]:
+		var selected=d.racing[key]
+		var keys=d.assets.keys().filter(func(k):return d.assets[k].get("role") in ["adorno","enemigo"] or k==selected)
+		var names=keys.map(func(k):return d.assets[k].label+" · "+k)
+		text("Modelo del perro" if key=="dog" else "Modelo del obstáculo")
+		UI.choice(body,names,names[keys.find(selected)],func(v):update("racing",key,keys[names.find(v)]))
+	section("Tráfico y peatones")
+	text("Los vehículos, perros y peatones se generan durante la carrera. No son instancias fijas de este módulo.")
+	number("Densidad del tráfico","course","traffic",a.course.traffic,.25,3,.05)
+	button("Configurar peatones",open_capsule.bind("walkers"))
+	button("Configurar restaurantes",open_capsule.bind("stops"))
+	section("Conductor y animaciones")
+	text("El conductor y los civiles son modelos procedurales; todavía no admiten reemplazo visual ni clips personalizados.")
+	button("Duración de la cinemática",open_capsule.bind("sequence"))
+	button("Importar modelos con clips",app.navigate.bind("Recursos 3D"))
+
+func racing_events():
+	section("Reglas del motor · editables")
+	text("Estas reglas ya funcionan en la carrera. No es necesario duplicarlas como eventos personalizados.")
+	number("Premio por adelantar ($)","racing","reward",d.racing.reward,1,10000,1)
+	number("Vidas iniciales","racing","lives",d.racing.lives,1,9,1)
+	number("Multa veterinario ($)","racing","fine",d.racing.fine,0,10000,1)
+	button("Multa y cruces peatonales",open_capsule.bind("walkers"))
+	button("Energía y agotamiento",open_capsule.bind("energy"))
+	button("Compra y recuperación",open_capsule.bind("shop"))
+	button("Turbo y recarga",open_capsule.bind("boost"))
+	section("Reglas personalizadas · modo individual")
+	text("Ejemplo: adelantar → vidas ≥ 1 → dinero +15. Las reglas personalizadas aún no se ejecutan en LAN.")
 
 func world_options():
 	if d.has("racing"): return preload("res://editor/racing.gd").inspector(self)
@@ -222,8 +273,7 @@ func objects():
 	var labels=visible.map(func(item):return item.label+" · "+item.id.left(6))
 	if visible:
 		var picker=UI.choice(body,labels,o.label+" · "+o.id.left(6) if o else "",func(t):
-			app.select(visible[labels.find(t)].id)
-			app.center_on())
+			app.select(visible[labels.find(t)].id))
 		if not o: picker.text="Buscar instancia…"
 	if app.page=="Personajes": preload("res://editor/character3.gd").panel(self)
 	if not o:
@@ -234,10 +284,9 @@ func objects():
 		for item in a.objects:
 			if item.role in ["jugador","salida","edificio","enemigo","puente"]:
 				button(item.label+"    ›",func():
-					app.select(item.id)
-					app.center_on())
+					app.select(item.id))
 		section("Navegación")
-		text("Órbita con botón derecho. Rueda para acercar. Botón central para desplazar. Arrastra para mover.")
+		text("Clic en la vista y WASD/flechas para navegar; Q/E para bajar/subir. Botón derecho: órbita. Rueda: zoom. Mano o botón central: desplazar. Centrar encuadra el objeto seleccionado.")
 		return
 	text(o.id)
 	line("Nombre","object","label",o.label)

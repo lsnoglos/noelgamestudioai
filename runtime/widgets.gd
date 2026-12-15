@@ -14,7 +14,31 @@ var editing=false
 var mode=""
 var host
 
+# Native Racing main menu. Stable action IDs keep gameplay and touch input intact.
+static func race_defaults(d):
+	return {"lan/open":["Multijugador LAN",61,326,278,47,true],"new":[d.menu.play,31,437,338,47,true],"continue":["Continuar",31,495,164,44,false],"tracks":["Circuitos",205,495,164,44,false],"garage":["Taller",31,550,164,44,false],"settings":["Controles",205,550,164,44,false],"exit":["Salir",31,605,338,42,false]}
+
+static func race_buttons(d):
+	var result=race_defaults(d)
+	for key in d.menu.get("race_buttons",{}):
+		if result.has(key): result[key]=d.menu.race_buttons[key].duplicate()
+	return result
+
+static func validate_race_buttons(d):
+	var custom=d.menu.get("race_buttons",{})
+	if not custom is Dictionary or custom.size()>7: return false
+	if not d.has("racing"): return custom.is_empty()
+	var defaults=race_defaults(d)
+	for key in custom:
+		var b=custom[key]
+		if not defaults.has(key) or not b is Array or b.size()!=6: return false
+		if not b[0] is String or b[0].strip_edges().is_empty() or b[0].length()>80 or not b[5] is bool: return false
+		if not V.finite(b[1],0,380) or not V.finite(b[2],0,680) or not V.finite(b[3],20,400) or not V.finite(b[4],24,720): return false
+		if b[1]+b[3]>400 or b[2]+b[4]>720: return false
+	return true
+
 static func validate(d):
+	if not validate_race_buttons(d): return "Botones de inicio Racing inválidos"
 	var pictures=d.menu.get("pictures",{})
 	var list=d.menu.get("items",[])
 	if not pictures is Dictionary or pictures.size()>64 or not list is Array or list.size()>100: return "Demasiados elementos de interfaz"

@@ -166,6 +166,15 @@ func areas(panel):
 	p.section("Área seleccionada")
 	p.line("Nombre","area","name",p.a.name)
 	p.text(("%d × %d %s · %d objetos")%[p.a.width,p.a.height if app.flat else p.a.depth,"px" if app.flat else "m",p.a.objects.size()])
+	if p.d.has("racing"):
+		p.text("Recorrido completo: %d m · módulo repetido cada %d m"%[p.a.course.length,p.a.depth])
+		p.button("Ver mapa del recorrido",func():app.show_stage_view("Recorrido"),true)
+		p.button("Ver módulo 3D",func():app.show_stage_view("3D"))
+		p.button("Probar desde el punto del mapa",app.preview_route)
+		p.text("Selecciona la distancia en el mapa. La prueba comienza allí con energía completa y no guarda progreso.")
+		for stop in preload("res://runtime/journey.gd").layout(p.a):
+			p.text("%s · %d m"%[stop.name,roundi(stop.at)])
+		p.button("Configurar restaurantes",p.open_capsule.bind("stops"))
 	area_ai(panel)
 	p.button(("Ocultar" if world_details else "Mostrar")+" propiedades y ajustes",func():
 		world_details=not world_details

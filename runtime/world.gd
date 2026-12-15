@@ -77,7 +77,7 @@ func spawn(d,obj,root,playing):
 	if actor and entry.get("author")=="Kay Lousberg": model.rotation.y=PI
 	bank.appearance(model,obj,d.graphics,root)
 	for mi in model.find_children("*","MeshInstance3D",true,false):
-		mi.visibility_range_end=d.graphics.distance
+		mi.visibility_range_end=d.graphics.distance if playing else 0.0
 	nodes[obj.id]=body
 	place(obj)
 	if actor: Library.animate(body,obj,"idle")
