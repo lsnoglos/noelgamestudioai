@@ -2,6 +2,7 @@ extends Node
 ## LAN combat presentation. The room and authoritative field are independent of the UI.
 const Room=preload("res://runtime/combat_room.gd")
 const Field=preload("res://runtime/combat_field.gd")
+const State=preload("res://runtime/combat_state.gd")
 const C=preload("res://runtime/capsules.gd")
 var game
 var room=Room.new()
@@ -257,7 +258,7 @@ func cue(kind,payload):
 	if local:
 		state.recoil=1
 		if is_instance_valid(game.combat_fx.glow): origin=game.combat_fx.glow.global_position
-	if state.effects>0: game.combat_fx.pulse(game.world,origin,payload[2],Color(state.COLORS[payload[3]]),state.effects,payload[4])
+	if state.effects>0: game.combat_fx.pulse(game.world,origin,payload[2],Color(State.COLORS[payload[3]]),state.effects,payload[4])
 	game.audio.play(Field.SOUNDS[payload[3]])
 
 func host_step(dt):
