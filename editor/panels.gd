@@ -222,8 +222,7 @@ func objects():
 	var labels=visible.map(func(item):return item.label+" · "+item.id.left(6))
 	if visible:
 		var picker=UI.choice(body,labels,o.label+" · "+o.id.left(6) if o else "",func(t):
-			app.select(visible[labels.find(t)].id)
-			app.center_on())
+			app.select(visible[labels.find(t)].id))
 		if not o: picker.text="Buscar instancia…"
 	if app.page=="Personajes": preload("res://editor/character3.gd").panel(self)
 	if not o:
@@ -234,10 +233,9 @@ func objects():
 		for item in a.objects:
 			if item.role in ["jugador","salida","edificio","enemigo","puente"]:
 				button(item.label+"    ›",func():
-					app.select(item.id)
-					app.center_on())
+					app.select(item.id))
 		section("Navegación")
-		text("Órbita con botón derecho. Rueda para acercar. Botón central para desplazar. Arrastra para mover.")
+		text("Clic en la vista y WASD/flechas para navegar; Q/E para bajar/subir. Botón derecho: órbita. Rueda: zoom. Mano o botón central: desplazar. Centrar encuadra el objeto seleccionado.")
 		return
 	text(o.id)
 	line("Nombre","object","label",o.label)
