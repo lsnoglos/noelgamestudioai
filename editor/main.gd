@@ -155,12 +155,18 @@ func build_shell():
 		guide.button_pressed=true
 	else:
 		var views=["3D","2D","Cenital","Frente","Lado"]
+		if db.data.has("racing"): views.append("Recorrido")
 		UI.choice(row,views,"3D",func(v):
 			design.visible=false
 			layout_pad.hide()
 			stage.visible=true
 			stage.set_view(v))
-	UI.action(row,"Centrar",center_on)
+	if not flat:
+		var hand=UI.action(row,"Mano",func(): stage.hand=not stage.hand)
+		hand.toggle_mode=true
+		hand.tooltip_text="Arrastra con el botón izquierdo para navegar; clic en la vista y WASD o flechas"
+		UI.action(row,"Ver área",func(): stage.fit_world()).tooltip_text="Encuadrar toda el área sin cambiar la selección"
+	UI.action(row,"Centrar",center_on).tooltip_text="Encuadrar selección"
 	UI.action(row,"Duplicar",duplicate_selected)
 	UI.action(row,"Eliminar",delete_selected)
 	UI.action(row,"Paneles",func():
@@ -429,6 +435,9 @@ func switch_level(i):
 		stage.auto_fit()
 	selected=""
 	refresh()
+	if not flat:
+		stage.route_at=0
+		stage.fit_world()
 
 func center_on():
 	var o=obj()
@@ -438,10 +447,8 @@ func center_on():
 		else: stage.auto_fit()
 		stage.queue_redraw()
 		return
-	stage.focus=Vector2(o.x,o.z) if o else Vector2.ZERO
-	stage.distance=9 if o else 48
-	stage.zoom=28 if o else 8
-	stage.align_camera()
+	if o: stage.frame_object(o.id)
+	else: stage.fit_world()
 
 func refresh(rebuild=true):
 	idx=clampi(idx,0,db.data.levels.size()-1)
