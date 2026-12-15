@@ -22,7 +22,7 @@ def write_updates(dest, out, tag):
         if not p.is_file() or p.name == "version.json":
             continue
         rel = p.relative_to(dest).as_posix()
-        group = "tools" if rel.startswith(("tools/", "licenses/")) or rel.endswith(".exe") else "core"
+        group = "tools" if rel.startswith(("tools/llama/", "tools/templates/")) or rel.endswith(".exe") else "core"
         groups[group].append(p)
     manifest = {"schema": 1, "tag": tag, "groups": []}
     for group, paths in groups.items():
