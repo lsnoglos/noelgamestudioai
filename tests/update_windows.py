@@ -71,7 +71,7 @@ def main():
         run(root, "-Rollback")
         assert tag(root).endswith(".1")
         assert (root / "NoelGameStudioAI.pck").read_bytes() == b"old core"
-        print("PASS rollback")
+        print("PASS rollback of multiple individual files")
         # Corruption must be rejected before any installed files are modified.
         p = bundle / "NoelStudio-core.zip"
         original = p.read_bytes()
@@ -92,6 +92,7 @@ def main():
         sums(bundle)
         # A changed dependency is updated as a group, but extra installed tools stay.
         write(source, "tools/llama/llama-server.exe", b"new llama")
+        write(source, "tools/llama/new.dll", b"new dependency")
         write_updates(source, bundle, "v0.2.0-alpha.4")
         sums(bundle)
         run(root, "-Tag", "v0.2.0-alpha.4", "-LocalBundle", str(bundle))
@@ -99,7 +100,23 @@ def main():
         assert all((root / n).read_bytes() == v for n, v in protected.items())
         run(root, "-Rollback")
         assert tag(root).endswith(".1") and (root / "tools/llama/llama-server.exe").read_bytes() == b"same llama"
+        assert not (root / "tools/llama/new.dll").exists(), "Rollback must remove only the newly installed dependency"
+        assert all((root / n).read_bytes() == v for n, v in protected.items())
         print("PASS corrupt bundle refused, traversal refused, changed tools upgraded and restored")
+        # Same files, higher version: exercise a single backup record and zero ZIP downloads.
+        write(source, "NoelGameStudioAI.pck", b"old core")
+        write(source, "tools/llama/llama-server.exe", b"same llama")
+        (source / "tools/llama/new.dll").unlink()
+        write_updates(source, bundle, "v0.2.0-alpha.5")
+        sums(bundle)
+        (bundle / "NoelStudio-core.zip").unlink()
+        (bundle / "NoelStudio-tools.zip").unlink()
+        run(root, "-Tag", "v0.2.0-alpha.5", "-LocalBundle", str(bundle))
+        assert tag(root).endswith(".5")
+        run(root, "-Rollback")
+        assert tag(root).endswith(".1")
+        assert all((root / n).read_bytes() == v for n, v in protected.items())
+        print("PASS single-record rollback and zero ZIP downloads")
 
 
 if __name__ == "__main__":

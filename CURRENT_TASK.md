@@ -1,3 +1,9 @@
+# Corrección de restauración · Alpha 13 no publicada
+
+Actions 49456435026: instalación real de Alpha 13 y prueba de actualización desde Python correctas; el rollback falló al enumerar el JSON de archivos en Windows PowerShell. Se usa un objeto con esquema y array files, se valida cada ruta y se restaura individualmente. Se amplían casos de uno o varios registros y nueva dependencia. Las pruebas de Windows PowerShell pasan a updater-check antes de compilar paquetes; la prueba del portátil real sigue intacta. Pendiente CI. No se modifican juegos.
+
+---
+
 # Corrección del actualizador · Alpha 12 no publicada
 
 Actions 49448712110: compilación y actualización real del portátil correctas (core 10.9 MB, tools sin cambios, tres NLS abiertos). La prueba adicional lanzada desde Python falló porque Get-FileHash no se encontró. Se sustituye por SHA-256 mediante .NET con lectura por flujo y se fija la ruta de módulos al motor de PowerShell activo. Prueba reforzada con PSModulePath ajeno y mensajes de rechazo específicos. Pendiente repetir todas las validaciones; no se desactivó ninguna prueba.

@@ -7,7 +7,18 @@ on:
 permissions:
   contents: read
 jobs:
+  updater-check:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify Windows PowerShell update and rollback before building packages
+        shell: pwsh
+        run: python tests/update_windows.py
   build:
+    needs: updater-check
     runs-on: ubuntu-24.04
     timeout-minutes: 22
     steps:
@@ -75,9 +86,6 @@ jobs:
             if ($p.ExitCode -ne 0 -or (Select-String -Path err.txt,out.txt -Pattern 'ERROR:|^FAIL ')) { throw 'Windows portable failed' }
             if (!(Select-String -SimpleMatch -Path out.txt -Pattern 'NLS open |')) { throw 'Project failed to open' }
           }
-      - name: Test update installation, integrity and rollback in Windows PowerShell
-        shell: pwsh
-        run: python tests/update_windows.py
   preview:
     needs: windows
     if: github.ref == 'refs/heads/main'
