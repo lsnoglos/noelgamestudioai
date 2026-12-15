@@ -445,6 +445,12 @@ func export_page():
 	feedback()
 
 func settings_page():
+	section("Actualizaciones del editor")
+	var updater=preload("res://editor/updater.gd")
+	var version=updater.version_at(updater.directory())
+	text(version if version else "Versión de desarrollo")
+	text("Guarda el proyecto y vuelve a Inicio → Buscar actualizaciones para instalar o restaurar una versión.")
+	if app.home: button("Volver a Inicio",app.go_home)
 	text(OS.get_processor_name())
 	text(s.hardware.summarize())
 	text(RenderingServer.get_video_adapter_name()+" · "+RenderingServer.get_current_rendering_method())
