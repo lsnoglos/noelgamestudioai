@@ -6,7 +6,7 @@ const VERSION = 1
 const ROLES = ["jugador","enemigo","árbol","adorno","sólido","edificio","puente","colección","salud","salida"]
 const TRIGGERS = ["temporizador","colisión","misión","poder","adelantar","recoger","eliminar","daño","inicio","entrada","salud","salida"]
 const ACTIONS = ["variable","sumar","dinero","inventario","poder","misión","transición","puntos","curar","vidas","mensaje","sonido"]
-const SOUNDS = ["ruta","motor","freno","perro","turbo","acelerar","ambiente","salto","paso","pulso","impacto","premio","daño","victoria","derrota","fortaleza","jefe","cura"]
+const SOUNDS = ["ruta","motor","freno","perro","turbo","acelerar","ambiente","salto","paso","pulso","impacto","premio","daño","victoria","derrota","fortaleza","jefe","cura","energy_pulse","energy_plasma","energy_nova","shield_hit","energy_reload"]
 const ANIMS = {"idle":"Idle","walk":"Walking_A","run":"Running_A","jump":"Jump_Idle","cast":"Spellcast_Shoot","attack":"Unarmed_Melee_Attack_Punch_A","death":"Death_A","hit":"Hit_A"}
 const DIFFICULTIES = [
 	{"name":"Fácil","health":125,"lives":4,"speed":0.7,"damage":0.55,"hp":0.75,"cooldown":1.4,"points":0.8},
