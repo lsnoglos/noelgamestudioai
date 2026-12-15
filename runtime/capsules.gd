@@ -30,11 +30,13 @@ const DEFINITIONS={
 	"arsenal":["Armas de energía","Tres armas ficticias, cargadores independientes y recarga.","Capacidad",6,60,24,1,["fps"],["arma","munición"],["inicio"],"Aventura"],
 	"shield":["Escudo regenerativo","Absorbe daño antes de la salud y se recupera después de una pausa.","Escudo máximo",10,250,100,1,["fps"],["indicador"],["daño"],"Aventura"],
 	"pulse_fx":["Efectos de disparo","Pulsos de energía, destello, partículas, iluminación y retroceso visual.","Intensidad",.2,2,1,.1,["arsenal"],["partículas","luz","audio"],["inicio"],"Aventura"],
+	"arena":["Arena multijugador","Reglas de combate por equipos o todos contra todos, con reaparición.","Duración (s)",60,3600,300,1,["shield","pulse_fx"],["red local","puntuación"],["inicio"],"Aventura"],
 	"combat":["Combate","Daño de los enemigos a pie","Daño ×",.1,3,1,.1,["motion"],["enemigo"],["daño","eliminar"],"Aventura"]
 }
 
 # Extra fields travel with a specific instance, including copies and area reuse.
 const OPTIONS={
+	"arena":{"teams":["Equipos (0=no, 1=sí)",0,1,1,1],"respawn":["Reaparición (s)",2,15,5,.5],"score":["Bajas para ganar",5,100,15,1]},
 	"arsenal":{"reload":["Recarga (s)",.5,5,1.4,.1],"interval":["Intervalo (s)",.1,1,.18,.01],"power":["Daño de juego",5,80,24,1]},
 	"shield":{"delay":["Espera sin impactos (s)",1,15,4,.5],"rate":["Recuperación/s",5,60,20,1]},
 	"boost":{"duration":["Impulso (s)",1,10,3,.1],"extra":["Aumento (km/h)",10,140,54,1]},

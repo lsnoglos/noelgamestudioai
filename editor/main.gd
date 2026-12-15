@@ -116,7 +116,7 @@ func build_shell():
 		nav.insert(2,"Cápsulas")
 		nav.insert(3,"Gráficos")
 		nav.insert(4,"Modelos 3D")
-		if db.data.has("racing"): nav.insert(5,"Multijugador")
+		nav.insert(5,"Multijugador")
 	if flat:
 		for k in ["Animaciones","Recursos 3D","Laboratorio 3D"]: nav.erase(k)
 		nav.insert(2,"Capas")
