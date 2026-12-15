@@ -128,7 +128,7 @@ func import_glb(path:String,meta={}):
 			return
 	var entry={"file":name,"original":path.get_file(),"label":path.get_file().get_basename(),"role":"adorno","local":true,"author":"","source":"local","license":"Sin confirmar","sha256":name.get_basename(),"date":Time.get_date_string_from_system()}
 	entry.merge(bank.metadata,true)
-	for k in ["label","role","license","author","source","tags","original","recipe","version"]:
+	for k in ["label","role","license","author","source","tags","original","recipe","version","boxes"]:
 		if meta.has(k): entry[k]=meta[k]
 	d.assets[key]=entry
 	if entry.has("recipe"):
@@ -261,7 +261,10 @@ func review(value):
 	elif not app.flat and is_model(value):
 		if Studio.valid(value.ops[0].get("recipe")): next={"valid":true}
 		else:
-			agent_log="Parámetros de modelo no admitidos"
+			var recipe_value=value.ops[0].get("recipe",{})
+			agent_log="No se generó ningún objeto: "+str(recipe_value.get("label","Geometría o parámetros no admitidos")).left(200) if recipe_value is Dictionary and recipe_value.get("kind")=="No compatible" else "Parámetros de modelo no admitidos; ajusta la descripción o reduce las piezas."
+			proposal={}
+			if app.page=="Asistente IA": app.panel.draw()
 			return
 	else: next=app.tools.plan(app.db.data,level,value)
 	if not next:
