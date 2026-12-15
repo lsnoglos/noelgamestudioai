@@ -59,7 +59,14 @@ func run():
 			OS.delay_msec(25)
 			await process_frame
 		var key=app.panel.asset_key
-		check(app.db.data.assets.size()==count+1 and app.db.data.assets.has(key),"Blender genera e importa el muro")
+		var imported=app.db.data.assets.size()==count+1 and app.db.data.assets.has(key)
+		check(imported,"Blender genera e importa el muro")
+		if not imported:
+			print("DIAGNOSTIC Blender import: ",services.info)
+			home.queue_free()
+			for i in 6: await process_frame
+			quit(1)
+			return
 		var asset=app.db.data.assets.get(key,{})
 		check(asset.get("role")=="sólido" and asset.get("recipe",{}).get("kind")=="Composición" and asset.get("boxes",[])==G.boxes(wall),"Metadatos y colisión importados")
 		var bounds=asset.get("dimensions",[0,0,0])
