@@ -47,7 +47,7 @@ $platformer = Get-ChildItem -Path "$build/Windows-*/Noel_Adventure.exe" | Select
 if (!$platformer) { throw 'Adventure EXE missing' }
 Invoke-SmokeTest $platformer.FullName '--headless --quit-after 45' 'platformer'
 if (!(Select-String -Path "$build/platformer.out" -Pattern 'Noel runtime.*Noel Adventure')) { throw 'Platformer scene missing' }
-foreach ($test in 'canvas','progression','menus','drive','journey','route_ops','stop_scene','race_scene','race_plan','endurance','capsules','graphics','models','avenue','wizard','composition','worlds','lan_field','editor_visual','combat3d','updater') {
+foreach ($test in 'canvas','progression','menus','drive','journey','route_ops','stop_scene','race_scene','race_plan','endurance','capsules','graphics','models','avenue','wizard','composition','worlds','lan_field','editor_visual','combat3d','updater','procedural_models') {
     Invoke-SmokeTest $godot ("--headless --fixed-fps 60 --script tests/"+$test+".gd") $test
 }
 Invoke-SmokeTest $godot '--headless --script tests/lan_room.gd' 'lan_room'

@@ -1,3 +1,9 @@
+# Composición procedural Blender desde Alpha 15
+
+Nueva composición acotada de primitivas, ladrillos y escaleras, repetición, materiales PBR y colisiones. Se conserva el catálogo de 14 recetas, se restringe el tipo solicitado y se rechazan propuestas incompatibles. Interfaz de muro manual y plan de modelo con Qwen. tests/procedural_models.gd y prueba real Blender en CI Linux; pendiente validar Actions, Qwen y Blender Windows. Guía docs/PROCEDURAL_MODELS.md. No se modifican Racing, red de combate ni el actualizador. Limitaciones: sin rotación por pieza, booleanas, rigging ni texturas fotográficas.
+
+---
+
 # Combate LAN · primer incremento desde Alpha 14
 
 Rama feature/combat-lan: cápsula arena, protocolo FPS derivado de salas ENet, anfitrión autoritativo y snapshots, equipos, reaparición y clasificación, editor Multijugador y demostración Noel Combat. Se conservan Racing y modo individual. tests/combat_lan.gd incluye dos instancias aisladas, guardado y staging native/Web; añadido a CI. docs/COMBAT_LAN.md. Pendiente validar CI y dispositivos físicos. No se ha ejecutado Godot localmente. Modelos provisionales, sin predicción local ni puntos de reaparición editables todavía. Próximo: validar la actualización integrada y el combate entre equipos reales antes de acabado artístico.

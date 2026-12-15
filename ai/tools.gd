@@ -52,7 +52,7 @@ func road_edit(d,a,p,_o):
 	return Racing.change(d,a,p)
 
 func compact(d,index,prompt):
-	if "blender" in prompt.to_lower() or "model.generate" in prompt: return preload("res://editor/model_studio.gd").compact()
+	if area_scope<0 and d.get("mode","3D")=="3D" and ("blender" in prompt.to_lower() or "model.generate" in prompt): return preload("res://editor/model_studio.gd").compact(prompt)
 	if area_scope<0:
 		var lan=LanPlan.compact(d,prompt)
 		if lan: return lan

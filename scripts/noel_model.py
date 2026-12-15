@@ -288,8 +288,126 @@ def export(path, scale):
                               export_animations=False,export_extras=False,export_cameras=False)
 
 
+
+# Declarative composition: all lengths are metres, Y is up in Godot.
+SHAPES = ("box", "cylinder", "cone", "sphere", "brick_wall", "stairs")
+SURFACES = {"brick": (.88, 0), "concrete": (.82, 0), "metal": (.27, .82),
+            "wood": (.7, 0), "glass": (.16, .2), "plastic": (.38, 0),
+            "energy": (.25, .15, 2.5), "stone": (.95, 0)}
+ROLES = ("sólido", "adorno", "edificio", "puente")
+FIELDS = {"shape", "at", "size", "color", "material", "copies", "step"}
+
+
+def rounded(v):
+    return int(v + .5)
+
+
+def step_count(p):
+    return max(2, min(12, rounded(p["size"][1]/.18)))
+
+
+def brick_counts(p):
+    w,h,_ = p["size"]
+    return max(1,min(64,rounded(w/.24))), max(1,min(48,rounded(h/.085)))
+
+
+def validate_composition(recipe):
+    if set(recipe) != {"kind","label","role","parts"} or recipe["kind"] != "Composición":
+        raise ValueError("Invalid composition fields")
+    if not isinstance(recipe["label"],str) or not recipe["label"].strip() or len(recipe["label"])>80 or recipe["role"] not in ROLES:
+        raise ValueError("Invalid model name or role")
+    items = recipe["parts"]
+    if not isinstance(items,list) or not 1<=len(items)<=12:
+        raise ValueError("Invalid parts")
+    total = cost = colliders = 0
+    for p in items:
+        if not isinstance(p,dict) or set(p)!=FIELDS or p["shape"] not in SHAPES or p["material"] not in SURFACES:
+            raise ValueError("Invalid part")
+        if not isinstance(p["color"],str) or not re.fullmatch(r"#[0-9a-fA-F]{6}",p["color"]):
+            raise ValueError("Invalid color")
+        for key,lo,hi in (("at",-80,80),("size",.05,40),("step",-40,40)):
+            v=p[key]
+            if not isinstance(v,list) or len(v)!=3 or any(type(x) not in (int,float) or not isfinite(x) or not lo<=x<=hi for x in v):
+                raise ValueError("Invalid dimensions")
+        n=p["copies"]
+        if type(n) not in (int,float) or not isfinite(n) or not 1<=n<=12 or int(n)!=n:
+            raise ValueError("Invalid repetition")
+        n=int(n)
+        total+=n
+        for i in (0,n-1):
+            for axis in range(3):
+                center=p["at"][axis]+p["step"][axis]*i
+                if abs(center)+p["size"][axis]>120 or (axis==1 and center<0):
+                    raise ValueError("Part out of bounds")
+        cols,rows=brick_counts(p)
+        units=(cols+1)*rows+1 if p["shape"]=="brick_wall" else step_count(p) if p["shape"]=="stairs" else 1
+        cost+=units*n
+        colliders+=(step_count(p) if p["shape"]=="stairs" else 1)*n
+        if total>48 or cost>6000 or colliders>128:
+            raise ValueError("Geometry budget exceeded")
+
+
+def composition(recipe):
+    validate_composition(recipe)
+    for idx,p in enumerate(recipe["parts"]):
+        key=f"Part_{idx}"
+        color=p["color"][1:]
+        PALETTE[key]=(color,*SURFACES[p["material"]])
+        w,h,d=p["size"]
+        for i in range(int(p["copies"])):
+            x,y,z=(p["at"][j]+i*p["step"][j] for j in range(3))
+            # Blender Z-up, converted by the GLB exporter to Godot Y-up.
+            cy=-z
+            shape=p["shape"]
+            if shape=="box":
+                box(key,x,cy,y+h/2,w,d,h)
+            elif shape=="stairs":
+                n=step_count(p)
+                for j in range(n):
+                    height=h*(j+1)/n
+                    box(key,x,cy+d/2-d*(j+.5)/n,y+height/2,w,d/n,height)
+            elif shape=="brick_wall":
+                cols,rows=brick_counts(p)
+                bw,bh=w/cols,h/rows
+                gap=min(.012,bw*.09,bh*.12,d*.1)
+                mortar=key+"_Mortar"
+                PALETTE[mortar]=("a59b8e",.92,0)
+                box(mortar,x,cy,y+h/2,w,max(.03,d-gap*2),h)
+                base=tuple(int(color[k:k+2],16) for k in (0,2,4))
+                for variant,factor in enumerate((.83,.91,1,1.07,1.14)):
+                    rgb="".join(f"{min(255,rounded(c*factor)):02x}" for c in base)
+                    PALETTE[key+f"_Brick{variant}"]=(rgb,.86,0)
+                for row in range(rows):
+                    shift=.5*bw if row%2 else 0
+                    for col in range(-1,cols):
+                        left=max(-w/2,-w/2+col*bw+shift)
+                        right=min(w/2,-w/2+(col+1)*bw+shift)
+                        if right-left<=gap: continue
+                        mat=key+f"_Brick{(row*17+col*7+i)%5}"
+                        box(mat,x+(left+right)/2,cy,y+(row+.5)*bh,right-left-gap,d,bh-gap)
+            else:
+                # Lathe surfaces are elliptical in X/depth. Rings use fixed bounded tessellation.
+                if shape=="sphere":
+                    profile=[(h*j/12,max(.001,sin(pi*j/12))) for j in range(13)]
+                    profile=[(h*(1-cos(pi*j/12))/2,r) for j,(_,r) in enumerate(profile)]
+                elif shape=="cone":
+                    profile=[(0,1),(h,.001)]
+                else:
+                    profile=[(0,1),(h,1)]
+                rings=[[(x+w*.5*r*cos(tau*j/24),cy+d*.5*r*sin(tau*j/24),y+height)
+                        for j in range(24)] for height,r in profile]
+                loft(key,rings)
+
+
 def generate(recipe, output):
     global rng
+    if recipe.get("kind") == "Composición":
+        validate_composition(recipe)
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        parts.clear()
+        composition(recipe)
+        export(output,1)
+        return
     if set(recipe)!={"kind","color","floors","scale","bend","high"}:
         raise ValueError("Campos inesperados")
     kind=recipe["kind"]
