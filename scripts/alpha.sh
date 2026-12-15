@@ -24,6 +24,10 @@ for test in studio2 route2 gltf acceptance inspect route canvas progression menu
     timeout 150 "$godot" --headless --fixed-fps 60 --script "tests/$test.gd" 2>&1 | tee "$cache/$test.log"
     if grep -E 'ERROR:|^FAIL ' "$cache/$test.log"; then exit 1; fi
 done
+
+# Arena uses real elapsed time and two isolated ENet peers and physics worlds.
+timeout 150 "$godot" --headless --script tests/combat_lan.gd 2>&1 | tee "$cache/combat_lan.log"
+if grep -E 'ERROR:|^FAIL ' "$cache/combat_lan.log"; then exit 1; fi
 # The two-peer check uses real elapsed time and separate ENet processes.
 python3 -u tests/lan_pair.py "$godot" | tee "$cache/lan_pair.log"
 "$godot" --headless --script scripts/projects.gd -- "$out"
