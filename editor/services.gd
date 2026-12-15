@@ -259,7 +259,7 @@ func review(value):
 	if area_only:
 		next=app.tools.plan_area(app.db.data,level,value)
 	elif not app.flat and is_model(value):
-		if Studio.valid(value.ops[0].get("recipe")): next={"valid":true}
+		if Studio.matches_request(value.ops[0].get("recipe"),prompt): next={"valid":true}
 		else:
 			var recipe_value=value.ops[0].get("recipe",{})
 			agent_log="No se generó ningún objeto: "+str(recipe_value.get("label","Geometría o parámetros no admitidos")).left(200) if recipe_value is Dictionary and recipe_value.get("kind")=="No compatible" else "Parámetros de modelo no admitidos; ajusta la descripción o reduce las piezas."
