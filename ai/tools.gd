@@ -84,7 +84,8 @@ func schema(d:Dictionary,prompt=""):
 		count_limit=clampi(words.get(value,value.to_int()),1,24)
 	for key in tools:
 		if area_scope>=0 and not key in AREA_OPS: continue
-		if (key.begins_with("race.") or key.begins_with("route.") or key=="lan.configure") and not d.has("racing"): continue
+		if (key.begins_with("race.") or key.begins_with("route.")) and not d.has("racing"): continue
+		if key=="lan.configure" and not LanPlan.Policy.supports(d): continue
 		if requested.size() and not key in requested: continue
 		var props=tools[key].params.duplicate(true)
 		if key=="game.rule": props.event={"enum":Model.triggers(d)}
@@ -104,7 +105,8 @@ func context(d,index,selection):
 	for key in d.assets.keys().slice(0,16): inventory[key]=d.assets[key].role
 	var catalog={}
 	for key in tools:
-		if d.has("racing") or not (key.begins_with("race.") or key.begins_with("route.") or key=="lan.configure"): catalog[key]=tools[key].params.keys()
+		if key=="lan.configure" and not LanPlan.Policy.supports(d): continue
+		if d.has("racing") or not (key.begins_with("race.") or key.begins_with("route.")): catalog[key]=tools[key].params.keys()
 	return {"area":[area.name,area.width,area.depth],"selected":selection,"objects":active,"assets":inventory,"goal":d.goal,"story":d.story.left(350),"recent":d.memory.slice(-3),"tools":catalog}
 
 # Scoped editing is selected by the world manager, never by model instructions.
