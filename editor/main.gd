@@ -668,6 +668,22 @@ func clear_recovery():
 func import_dialog():
 	choose(FileDialog.FILE_MODE_OPEN_FILE,["*.glb,*.gltf ; GLB y glTF 2.0"],services.import_glb)
 
+func preview_route():
+	if game or not db.data.has("racing"): return
+	var at=clampf(stage.route_at,0,maxf(0,area().course.length-1))
+	play()
+	if not game: return
+	# Independent inspection, not a saved race or a modification of the project.
+	game.drive.path=""
+	game.load_area(idx)
+	game.drive.start(game.data.levels[idx],idx,0,false)
+	game.drive.distance=at
+	game.drive.immune=0
+	if not is_instance_valid(game.motor): game.motor=game.audio.play("motor")
+	game.set_mode("play")
+	game.road.frame(0,"play")
+	message("Vista de prueba desde %d m · sesión sin guardar"%roundi(at))
+
 func play(at=null):
 	if game: return
 	var reason=Model.check(db.data,true)
