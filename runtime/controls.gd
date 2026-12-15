@@ -10,6 +10,7 @@ var origin=Vector2.ZERO
 var look=Vector2.ZERO
 var touch=false
 var drag=false
+var combat_mode=false
 signal command(action:String)
 
 func _ready():
@@ -17,7 +18,7 @@ func _ready():
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 func action_at(k):
-	var coords=config.get("positions",{}).get(k,LAYOUT[k])
+	var coords=config.get("positions",{}).get(k,LAYOUT.get(k,[.65,.1]))
 	var p=Vector2(coords[0],coords[1])
 	if config.left: p.x=1-p.x
 	return p*size
@@ -45,7 +46,7 @@ func feed(e):
 		touch=true
 		if e.pressed:
 			var job="look"
-			for k in ["fire","jump","sprint","pause","inventory"]:
+			for k in (["fire","jump","sprint","pause","inventory","switch_weapon"] if combat_mode else ["fire","jump","sprint","pause","inventory"]):
 				if e.position.distance_to(action_at(k))<radius()*1.3: job=k
 			if job=="look" and ((e.position.x<size.x*.5)!=config.left) and not fingers.values().has("move"):
 				job="move"
@@ -93,6 +94,9 @@ func _draw():
 	draw_circle(pad,r*1.7,Color(0,0,0,.25))
 	draw_circle(pad+joy*r*1.55,r*.72,ink)
 	var labels={"fire":"Pulso","jump":"Saltar","sprint":"Correr","pause":"II","inventory":"Bolsa"}
+	if combat_mode:
+		labels.inventory="Recarga"
+		labels.switch_weapon="Arma"
 	for k in labels:
 		var p=action_at(k)
 		draw_circle(p,r,Color(.05,.13,.17,config.opacity))
