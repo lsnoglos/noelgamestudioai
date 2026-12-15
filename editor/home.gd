@@ -54,6 +54,7 @@ func landing():
 	UI.action(left,"Plataformas · plantilla",new2.bind(true))
 	UI.action(left,"Noel Adventure   /   2D",open.bind("res://examples/NoelAdventure.noel"))
 	UI.action(left,"Noel Racing   /   3D",func(): start(preload("res://editor/racing.gd").create(),"Mundos"),true)
+	UI.action(left,"Noel Combat   /   3D",func(): start(preload("res://editor/combat_arena.gd").create(),"Mundos"),true)
 	UI.action(left,"Bosque abandonado   /   3D",open.bind("res://examples/Bosque.noel"))
 	UI.section(left,"Recursos y sistema")
 	var version=Updater.version_at(Updater.directory())
