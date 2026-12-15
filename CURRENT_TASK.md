@@ -1,3 +1,9 @@
+# Corrección de prueba del catálogo · Alpha 16 no publicada
+
+Windows 49465960104 y Alpha 49465960112 fallaron en tests/composition.gd: la prueba esperaba 14 opciones incluso al solicitar Casa. Se actualiza para verificar las 14 recetas completas, el filtro explícito Casa y el enrutamiento de muro a composición brick_wall. Android y Web pasaron. No se llegó a ejecutar la generación real del muro. Se mantienen todas las pruebas y la política de rechazo; pendiente CI de la corrección.
+
+---
+
 # Composición procedural Blender desde Alpha 15
 
 Nueva composición acotada de primitivas, ladrillos y escaleras, repetición, materiales PBR y colisiones. Se conserva el catálogo de 14 recetas, se restringe el tipo solicitado y se rechazan propuestas incompatibles. Interfaz de muro manual y plan de modelo con Qwen. tests/procedural_models.gd y prueba real Blender en CI Linux; pendiente validar Actions, Qwen y Blender Windows. Guía docs/PROCEDURAL_MODELS.md. No se modifican Racing, red de combate ni el actualizador. Limitaciones: sin rotación por pieza, booleanas, rigging ni texturas fotográficas.
