@@ -3,6 +3,8 @@
 Usage: python scripts/portable.py CACHE OUT [--godot /path] [--probe /path]
 """
 import argparse
+import os
+from update_bundle import write_updates
 import hashlib
 import shutil
 import subprocess
@@ -78,10 +80,14 @@ def main():
     shutil.copytree(ROOT/"third_party",dest/"licenses")
     shutil.copy(ROOT/"THIRD_PARTY_NOTICES.md",dest)
     if (ROOT/"docs/INICIO.md").exists(): shutil.copy(ROOT/"docs/INICIO.md",dest)
+    shutil.copy(ROOT/"scripts/NoelUpdate.ps1",dest)
+    tag="v0.2.0-alpha."+os.environ.get("GITHUB_RUN_NUMBER","0")
+    write_updates(dest,out,tag)
     with zipfile.ZipFile(out/"NoelGameStudioAI-Win64.zip","w",zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         for p in sorted(dest.rglob("*")):
             if p.is_file(): z.write(p,p.relative_to(out))
     print(out/"NoelGameStudioAI-Win64.zip")
+    print("Update assets:",tag)
 
 
 if __name__=="__main__": main()
