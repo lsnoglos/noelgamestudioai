@@ -1,3 +1,9 @@
+# Actualizador Windows desde Alpha 11
+
+Rama feature/studio-updater: Inicio → Buscar actualizaciones, selección de Alpha superior, versión instalada, confirmación y rollback. Publicación acumulativa con grupos core/tools y manifiesto SHA-256; se omiten grupos iguales. Instalador PowerShell externo espera el cierre, valida, respalda y reinicia. Pruebas de detección, integridad, actualización del portátil real y transacciones de Windows incluidas en Actions. Pendiente verificar CI; no se ejecutó PowerShell/Godot localmente. Guía docs/ACTUALIZACIONES.md. No se modificaron las mecánicas de Racing ni combate. Siguiente: adaptar combate LAN.
+
+---
+
 # Combate 3D desde Alpha 10
 
 Rama feature/combat-3d: cuatro cápsulas FPS/arsenal/shield/pulse_fx, estado independiente, apuntado, efectos y HUD, audio original, controles, compositor selectivo y exportación. Guía docs/COMBAT_3D.md. Prueba tests/combat3d.gd incluida en Linux y Windows. Pendiente validar Actions y aspecto real. No se ha ejecutado Godot ni Qwen localmente durante esta intervención. Siguiente: adaptador LAN de combate, equipos y reaparición por sesión. Conservar Racing y no repetir inferencias innecesariamente.

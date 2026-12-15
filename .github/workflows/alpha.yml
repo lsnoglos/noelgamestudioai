@@ -32,6 +32,9 @@ jobs:
             dist/NoelRacing.nls
             dist/NoelRacing-Android.apk
             dist/SHA256SUMS.txt
+            dist/NoelStudio-Update.json
+            dist/NoelStudio-core.zip
+            dist/NoelStudio-tools.zip
       - name: Install the packaged APKs and test touch movement, jump and steering on API 33
         run: |
           export GODOT_BIN="$RUNNER_TEMP/verified/Godot_v4.7.2-stable_linux.x86_64"
@@ -45,8 +48,11 @@ jobs:
   windows:
     needs: build
     runs-on: windows-2022
-    timeout-minutes: 10
+    timeout-minutes: 14
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: NoelGameStudioAI-alpha
@@ -54,6 +60,14 @@ jobs:
         shell: pwsh
         run: |
           Expand-Archive NoelGameStudioAI-Win64.zip .
+          $installed=(Resolve-Path .\NoelGameStudioAI).Path
+          $tag=(Get-Content (Join-Path $installed 'version.json') -Raw | ConvertFrom-Json).tag
+          # Exercise the actual release bundle before opening the real portable.
+          '{"schema":1,"tag":"v0.2.0-alpha.0"}' | Set-Content (Join-Path $installed 'version.json') -Encoding ascii
+          'old core fixture' | Set-Content (Join-Path $installed 'NoelGameStudioAI.pck') -Encoding ascii
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $installed 'NoelUpdate.ps1') -NoRestart -Tag $tag -LocalBundle $PWD.Path
+          if ($LASTEXITCODE -ne 0) { throw 'Actual portable update failed' }
+          if ((Get-Content (Join-Path $installed 'version.json') -Raw | ConvertFrom-Json).tag -ne $tag) { throw 'Incorrect updated version' }
           foreach ($file in 'NoelAdventure.nls','Bosque.nls','NoelRacing.nls') {
             $path=(Resolve-Path $file).Path
             $p=Start-Process -PassThru -Wait -NoNewWindow -FilePath .\NoelGameStudioAI\NoelGameStudioAI.exe -ArgumentList "--headless --quit-after 18 -- `"$path`"" -RedirectStandardError err.txt -RedirectStandardOutput out.txt
@@ -61,6 +75,9 @@ jobs:
             if ($p.ExitCode -ne 0 -or (Select-String -Path err.txt,out.txt -Pattern 'ERROR:|^FAIL ')) { throw 'Windows portable failed' }
             if (!(Select-String -SimpleMatch -Path out.txt -Pattern 'NLS open |')) { throw 'Project failed to open' }
           }
+      - name: Test update installation, integrity and rollback in Windows PowerShell
+        shell: pwsh
+        run: python tests/update_windows.py
   preview:
     needs: windows
     if: github.ref == 'refs/heads/main'
@@ -97,6 +114,10 @@ jobs:
           src="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
           raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA"
           cat > "$RUNNER_TEMP/notes.md" <<EOF
+          ## Actualizaciones desde el editor · Windows
+
+          Extrae esta versión completa una sola vez. En Inicio → Buscar actualizaciones se consulta el canal Alpha, se descargan los grupos modificados y se conserva un respaldo. El editor y las herramientas se actualizan por separado. Los NLS y modelos locales no se reemplazan. [Guía de actualización]($src/docs/ACTUALIZACIONES.md)
+
           ## Noel Racing · Multijugador LAN
 
           Extrae todo el ZIP y abre NoelRacing.nls en el editor para Windows x64. Para Android descarga el APK de depuración ARM64 o x86-64. Si Android indica una firma diferente, conserva la instalación antigua hasta tener una copia del progreso. Se migran las mejoras cuando el archivo de partida está disponible.
@@ -117,4 +138,5 @@ jobs:
           gh release create "v0.2.0-alpha.$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Noel Game Studio AI 0.2 · Alpha $GITHUB_RUN_NUMBER" \
             --notes-file "$RUNNER_TEMP/notes.md" \
-            NoelGameStudioAI-Win64.zip NoelRacing.nls NoelRacing-Android.apk SHA256SUMS.txt
+            NoelGameStudioAI-Win64.zip NoelRacing.nls NoelRacing-Android.apk SHA256SUMS.txt \
+            NoelStudio-Update.json NoelStudio-core.zip NoelStudio-tools.zip

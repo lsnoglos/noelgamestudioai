@@ -37,6 +37,9 @@ def verify(folder):
     hashes = {name: digest for digest, name in (line.split() for line in sums)}
     racing = "NoelRacing.nls" in hashes
     products = RACING if racing else LEGACY
+    updates = {"NoelStudio-Update.json", "NoelStudio-core.zip", "NoelStudio-tools.zip"}
+    if updates & hashes.keys():
+        products = products | updates
     check(set(hashes) == products and len(sums) == len(products), "Unexpected product list")
     for name in sorted(products):
         with (folder / name).open("rb") as f:

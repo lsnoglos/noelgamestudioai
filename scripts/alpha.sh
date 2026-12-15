@@ -20,7 +20,7 @@ python3 scripts/portable.py "$cache" "$out" --godot "$godot" --probe "$cache/har
 templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
 mkdir -p "$templates"
 unzip -qoj "$cache/Godot_v4.7.2-stable_export_templates.tpz" templates/android_debug.apk templates/version.txt -d "$templates"
-for test in studio2 route2 gltf acceptance inspect route canvas progression menus drive journey route_ops stop_scene race_scene race_plan endurance capsules graphics models avenue wizard composition worlds lan_field lan_room lan_export editor_visual combat3d; do
+for test in studio2 route2 gltf acceptance inspect route canvas progression menus drive journey route_ops stop_scene race_scene race_plan endurance capsules graphics models avenue wizard composition worlds lan_field lan_room lan_export editor_visual combat3d updater; do
     timeout 150 "$godot" --headless --fixed-fps 60 --script "tests/$test.gd" 2>&1 | tee "$cache/$test.log"
     if grep -E 'ERROR:|^FAIL ' "$cache/$test.log"; then exit 1; fi
 done
@@ -31,5 +31,7 @@ python3 -u tests/lan_pair.py "$godot" | tee "$cache/lan_pair.log"
 python3 tests/apk.py "$out" "$ANDROID_HOME/build-tools/36.0.0"
 "$godot" --headless --script tests/race_delivery.gd -- "$out" Android
 python3 tests/race_apk.py "$out" "$ANDROID_HOME/build-tools/36.0.0"
-(cd "$out" && sha256sum NoelGameStudioAI-Win64.zip NoelRacing.nls NoelRacing-Android.apk > SHA256SUMS.txt)
+(cd "$out" && sha256sum NoelGameStudioAI-Win64.zip NoelRacing.nls NoelRacing-Android.apk NoelStudio-Update.json NoelStudio-core.zip NoelStudio-tools.zip > SHA256SUMS.txt)
 python3 tests/verify_release.py "$out"
+
+python3 scripts/update_bundle.py "$out"

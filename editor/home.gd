@@ -4,6 +4,7 @@ const M=preload("res://runtime/model.gd")
 const DB=preload("res://editor/storage.gd")
 const F=preload("res://editor/platforms.gd")
 const NLS=preload("res://editor/nls.gd")
+const Updater=preload("res://editor/updater.gd")
 var frame
 var recent
 var items=[]
@@ -55,6 +56,9 @@ func landing():
 	UI.action(left,"Noel Racing   /   3D",func(): start(preload("res://editor/racing.gd").create(),"Mundos"),true)
 	UI.action(left,"Bosque abandonado   /   3D",open.bind("res://examples/Bosque.noel"))
 	UI.section(left,"Recursos y sistema")
+	var version=Updater.version_at(Updater.directory())
+	UI.label(left,version if version else "Versión de desarrollo",13,UI.DIM)
+	UI.action(left,"Buscar actualizaciones",show_updates)
 	for pair in [["Biblioteca 2D","Personajes"],["Biblioteca 3D","Recursos 3D"],["Modelos locales","Asistente IA"],["Configuración y hardware","Configuración"],["Dependencias","Configuración"]]:
 		UI.action(left,pair[0],func():
 			var d=F.create("Mi juego 2D") if pair[1]=="Personajes" else M.create("Mi juego 3D")
@@ -86,6 +90,14 @@ func landing():
 	recent=UI.stretch(UI.column(scroll))
 	status=UI.label(v,"NLS  1    ·    Guardado local    ·    Los modelos se inician solo al usarlos",14,UI.DIM)
 	refresh()
+
+func show_updates():
+	if current: return
+	var popup=Updater.new()
+	add_child(popup)
+	popup.setup(self)
+	popup.popup_centered(Vector2i(540,340))
+	if Updater.portable(): popup.check()
 
 func refresh():
 	UI.clear(recent)
