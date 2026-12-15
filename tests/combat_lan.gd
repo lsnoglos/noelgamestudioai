@@ -91,5 +91,8 @@ func run():
 		if ok:
 			var packaged=Factory.M.read(build.work.path_join("game.noel"))
 			check(Policy.enabled(packaged)==(platform!="Web"),"Política de red "+platform)
-			check(Field.fingerprint(packaged)==Field.fingerprint(store.data,store.root),"Identidad compatible "+platform)
+			check(Field.fingerprint(packaged,build.work)==Field.fingerprint(store.data,store.root),"Identidad compatible "+platform)
+			if platform=="Android":
+				var config=ConfigFile.new()
+				check(config.load(build.work.path_join("export_presets.cfg"))==OK and config.get_value("preset.0.options","permissions/internet",false),"Permiso de red Android")
 	await finish()
