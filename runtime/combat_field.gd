@@ -107,6 +107,8 @@ func withdraw(id):
 	row.body.hide()
 	row.body.collision_layer=0
 	row.body.collision_mask=0
+	var active=actors.values().filter(func(other):return other.active)
+	if active.size()<2 or (teams and not active.any(func(other):return other.team==0)) or (teams and not active.any(func(other):return other.team==1)): complete=true
 
 func reset_actor(row):
 	row.body.position=row.start
@@ -217,7 +219,9 @@ func apply_snapshot(body):
 	complete=body[1]
 	for r in body[2]:
 		var row=actors[r[0]]
+		var moving=row.body.position.distance_to(r[1])>.025
 		row.body.position=r[1]
+		Library.animate(row.body,row.obj,"walk" if moving else "idle")
 		row.aim=r[2]
 		row.body.rotation.y=r[2].x
 		row.health=r[3]
