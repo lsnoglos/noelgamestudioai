@@ -2,8 +2,18 @@ extends Control
 var app
 var drag=false
 var center=Vector2.ZERO
+var race_preview=preload("res://runtime/race_ui.gd").new()
+var native_menu=true
+var race_selected="new"
 
 func _gui_input(e):
+	if app.db.data.has("racing") and native_menu:
+		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			var id=race_preview.hit(e.position)
+			if id:
+				race_selected=id
+				app.panel.draw()
+		return
 	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
 		if e.pressed:
 			var ids=preview.elements.keys()
@@ -42,6 +52,9 @@ func _gui_input(e):
 
 func _draw():
 	var d=app.db.data
+	if d.has("racing") and native_menu:
+		draw_rect(Rect2(Vector2.ZERO,size),Color("101922"))
+		return
 	if not drag: center=Vector2(d.menu.x,d.menu.y)*size
 	draw_rect(Rect2(Vector2.ZERO,size),Color("253e42"))
 	var font=ThemeDB.fallback_font
@@ -63,12 +76,22 @@ var grab=Vector2.ZERO
 
 func _ready():
 	add_child(preview)
+	add_child(race_preview)
+	race_preview.hide()
+	resized.connect(func():race_preview.queue_redraw())
 
 func items():
 	return app.db.data.menu.get("items",[])
 
 func refresh():
-	preview.build(app.db.data,app.db.root,page)
+	var native=app.db.data.has("racing") and native_menu
+	race_preview.visible=native
+	preview.visible=not native
+	if native:
+		race_preview.preview_doc=app.db.data
+		race_preview.preview_selection=race_selected
+		race_preview.queue_redraw()
+	else: preview.build(app.db.data,app.db.root,page)
 	queue_redraw()
 
 func add_element(kind):
@@ -101,7 +124,47 @@ func import_image(path):
 	copy.menu.items[current].picture=key
 	app.commit(copy,"Imagen de interfaz",false)
 
+func update_native(index,value):
+	var copy=app.db.data.duplicate(true)
+	if not copy.menu.has("race_buttons"): copy.menu.race_buttons={}
+	var b=W.race_buttons(copy)[race_selected]
+	b[index]=value
+	b[1]=clampf(b[1],0,400-b[3])
+	b[2]=clampf(b[2],0,720-b[4])
+	copy.menu.race_buttons[race_selected]=b
+	app.commit(copy,"Botón de inicio · "+race_selected,false)
+
+func native_inspector(p):
+	p.section("Menú original de Racing")
+	p.text("Selecciona un botón en la vista o en la lista. Su acción se conserva. Los cambios se aplican al juego exportado.")
+	var all=W.race_buttons(app.db.data)
+	var keys=all.keys()
+	if not preload("res://runtime/lan_config.gd").enabled(app.db.data): keys.erase("lan/open")
+	if not race_selected in keys: race_selected="new"
+	var labels=keys.map(func(k):return all[k][0]+" · "+k)
+	UI.choice(p.body,labels,labels[keys.find(race_selected)],func(v):
+		race_selected=keys[labels.find(v)]
+		p.draw())
+	var b=all[race_selected]
+	UI.field(p.body,b[0],func(v):update_native(0,v.left(80)))
+	for f in [["X",1,0,380],["Y",2,0,680],["Ancho",3,20,400],["Alto",4,24,720]]:
+		UI.number(p.body,f[0],b[f[1]],f[2],f[3],1,func(v):update_native(f[1],v))
+	UI.check(p.body,"Color de acento",b[5],func(v):update_native(5,v))
+	p.button("Restaurar botón",func():
+		var copy=app.db.data.duplicate(true)
+		if copy.menu.has("race_buttons"): copy.menu.race_buttons.erase(race_selected)
+		app.commit(copy,"Restaurar botón",false))
+	p.text("Vista de interfaz real sobre fondo neutro. El escenario 3D aparece al probar. Las otras pantallas todavía usan su diseño interno.")
+	refresh()
+
 func inspector(p):
+	if app.db.data.has("racing"):
+		UI.choice(p.body,["Inicio de Racing","Elementos adicionales"],"Inicio de Racing" if native_menu else "Elementos adicionales",func(v):
+			native_menu=v=="Inicio de Racing"
+			p.draw())
+		if native_menu:
+			native_inspector(p)
+			return
 	p.section("Elementos de pantalla")
 	var screens=["Inicio","En juego","Pausa","Victoria","Derrota"]
 	UI.choice(p.body,screens,screens[W.SCREENS.find(page)],func(v):
