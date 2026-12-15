@@ -101,7 +101,7 @@ func command(job):
 			load_area(start_area)
 			set_mode("menu")
 		"inventory":
-			if combat.armed: combat.reload()
+			if combat.armed: reload_energy()
 			else: message("Inventario   ·   "+(", ".join(collected) if collected else "vacío"))
 		"switch_weapon": combat.select((combat.slot+1)%3)
 		"jump": jumping=true
@@ -146,6 +146,7 @@ func load_area(number):
 	if flow.messages: message(" · ".join(flow.messages))
 	flow.messages.clear()
 	if hero: follow()
+	if mode=="play": capture_pointer(combat.first_person and not hud.pad.touch)
 	emit_rule("entrada")
 
 func capture_pointer(active):
@@ -164,7 +165,7 @@ func _input(e):
 	if not hud: return
 	if mode=="play" and combat.armed and e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
-			KEY_R: combat.reload(); return
+			KEY_R: reload_energy(); return
 			KEY_1: combat.select(0); return
 			KEY_2: combat.select(1); return
 			KEY_3: combat.select(2); return
@@ -201,9 +202,10 @@ func add_inventory(count):
 
 func damage(amount):
 	if immune>0 or mode!="play": return
+	var shield_before=combat.shield
 	health=maxf(0,health-combat.absorb(amount))
 	immune=.55
-	audio.play("daño")
+	audio.play("shield_hit" if combat.shield<shield_before else "daño")
 	emit_rule("colisión")
 	emit_rule("daño")
 	if health<=0:
@@ -224,7 +226,7 @@ func ray(a,b,except):
 	return world.get_world_3d().direct_space_state.intersect_ray(q)
 
 func fire():
-	if combat.armed:
+	if combat.first_person:
 		fire_energy()
 		return
 	if wait_time>0 or mode!="play": return
@@ -275,11 +277,18 @@ func hit_enemy(target,amount):
 		emit_rule("eliminar")
 	else: Library.animate(target.body,target.obj,"hit",false)
 
+func reload_energy():
+	if combat.reload(): audio.play("energy_reload")
+
 func fire_energy():
 	if mode!="play": return
-	var amount=combat.shoot()
-	if amount<=0: return
-	wait_time=combat.cooldown
+	var before=combat.reload_left
+	if not combat.armed and wait_time>0: return
+	var amount=combat.shoot() if combat.armed else player.components.power
+	if amount<=0:
+		if before<=0 and combat.reload_left>0: audio.play("energy_reload")
+		return
+	wait_time=combat.cooldown if combat.armed else player.components.interval
 	var from=camera.global_position
 	var to=from-camera.global_transform.basis.z*75
 	var hit=ray(from,to,hero)
@@ -289,10 +298,10 @@ func fire_energy():
 			if foe.hp>0 and foe.body==hit.collider:
 				hit_enemy(foe,amount)
 				break
-	if combat.effects>0:
-		var muzzle=combat_fx.glow.global_position if is_instance_valid(combat_fx.glow) else from
-		combat_fx.pulse(world,muzzle,to,combat.color(),combat.effects,not hit.is_empty())
-	audio.play("pulso")
+	if combat.effects>0 or not combat.armed:
+		var muzzle=combat_fx.glow.global_position if combat.armed and is_instance_valid(combat_fx.glow) else from-camera.global_transform.basis.y*.14
+		combat_fx.pulse(world,muzzle,to,combat.color(),maxf(.5,combat.effects),not hit.is_empty())
+	audio.play(["energy_pulse","energy_plasma","energy_nova"][combat.slot] if combat.armed else "pulso")
 	hero.rotation.y=yaw
 
 func walk(body,v,dt):
