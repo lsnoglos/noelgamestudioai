@@ -1,3 +1,9 @@
+# Corrección de CI · Alpha 17 no publicada
+
+Actions 49466856477: todas las validaciones declarativas pasaron; Blender 4.0.2 instalado con apt sin recomendaciones falló al exportar GLB por falta de numpy y avisó de ausencia de Draco. Se usa Blender oficial 4.5.13 con SHA-256 publicado, preflight numpy y exportador, prueba GLB obligatoria antes de empaquetar. Windows 49466856437: fallo intermitente en la prueba de baja LAN; la prueba anterior teletransportaba al invitado mientras podían llegar controles pendientes. Se espera que el anfitrión reciba movimiento cero, piso y fin de protección, se calcula apuntado a centro de hitbox, se comprueba consumo de munición, baja real, sincronización y reaparición; diagnósticos si falla. Causa exacta del fallo LAN no demostrada hasta repetir CI. No se cambia la lógica de combate ni se omiten pruebas. Android y Web pasaron. Pendiente nueva ejecución.
+
+---
+
 # Corrección de prueba del catálogo · Alpha 16 no publicada
 
 Windows 49465960104 y Alpha 49465960112 fallaron en tests/composition.gd: la prueba esperaba 14 opciones incluso al solicitar Casa. Se actualiza para verificar las 14 recetas completas, el filtro explícito Casa y el enrutamiento de muro a composición brick_wall. Android y Web pasaron. No se llegó a ejecutar la generación real del muro. Se mantienen todas las pruebas y la política de rechazo; pendiente CI de la corrección.
