@@ -67,7 +67,7 @@ func ask(prompt,registry,project,index,selection):
 			guide=compact.guide
 			schema=compact.schema
 			decode=compact.decode
-			output_limit=mini(maxi(output_limit,int(compact.get("min_tokens",0))),maxi(128,int(config.context)-1024))
+			if compact.has("min_tokens"): output_limit=mini(maxi(output_limit,int(compact.min_tokens)),maxi(128,int(config.context)-1024))
 	var fmt={"type":"json_schema","json_schema":{"name":"plan","strict":true,"schema":schema}}
 	usage={}
 	body=JSON.stringify({"stream_options":{"include_usage":true},"messages":[{"role":"system","content":guide},{"role":"user","content":prompt}],"stream":true,"max_tokens":output_limit,"temperature":config.temperature,"response_format":fmt},"",false)
