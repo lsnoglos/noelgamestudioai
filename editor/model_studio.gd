@@ -15,14 +15,16 @@ static func valid(r):
 
 static func compact(prompt=""):
 	# Keep legacy recipes for simple, explicitly named objects; use composition for everything else.
+	var allowed=TYPES.duplicate()
 	if not prompt.is_empty():
 		var q=prompt.to_lower()
 		var matches=[]
 		for kind in TYPES:
 			if RegEx.create_from_string("(?<![\\p{L}])"+kind.to_lower()+"(?![\\p{L}])").search(q): matches.append(kind)
 		if matches.size()!=1 or ["muro","pared","ladrillo","escalera","puerta","ventana","plataforma","base militar","contenedor","barrera","compuesto","combina","primitiva","cilindro","esfera","caja","tubería","columna","puente","arco","hueco","cerca","arma","robot"].any(func(word):return word in q): return Geometry.compact(prompt)
-	var props={"kind":{"enum":TYPES},"color":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"floors":{"type":"integer","minimum":1,"maximum":12},"scale":{"type":"number","minimum":.25,"maximum":3},"bend":{"type":"number","minimum":-90,"maximum":90},"high":{"type":"boolean"}}
-	return {"schema":{"type":"object","properties":props,"required":props.keys(),"additionalProperties":false},"guide":"model.generate. Elige un GLB de Blender para la biblioteca. Tipos disponibles "+JSON.stringify(TYPES)+". Casa admite 1 a 3 plantas. Usa escala 1, bend 0 grados, floors 1, high true salvo petición distinta y color hexadecimal #RRGGBB. Solo datos JSON.","decode":func(r): return {"ops":[{"tool":"model.generate","recipe":r}]}}
+		allowed=matches
+	var props={"kind":{"enum":allowed},"color":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"floors":{"type":"integer","minimum":1,"maximum":12},"scale":{"type":"number","minimum":.25,"maximum":3},"bend":{"type":"number","minimum":-90,"maximum":90},"high":{"type":"boolean"}}
+	return {"schema":{"type":"object","properties":props,"required":props.keys(),"additionalProperties":false},"guide":"model.generate. Elige un GLB de Blender para la biblioteca. Tipos disponibles "+JSON.stringify(allowed)+". Casa admite 1 a 3 plantas. Usa escala 1, bend 0 grados, floors 1, high true salvo petición distinta y color hexadecimal #RRGGBB. Solo datos JSON.","decode":func(r): return {"ops":[{"tool":"model.generate","recipe":r}]}}
 
 static func meta(r):
 	if r.get("kind")==Geometry.KIND:
