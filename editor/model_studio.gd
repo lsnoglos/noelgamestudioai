@@ -26,6 +26,16 @@ static func compact(prompt=""):
 	var props={"kind":{"enum":allowed},"color":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"floors":{"type":"integer","minimum":1,"maximum":12},"scale":{"type":"number","minimum":.25,"maximum":3},"bend":{"type":"number","minimum":-90,"maximum":90},"high":{"type":"boolean"}}
 	return {"schema":{"type":"object","properties":props,"required":props.keys(),"additionalProperties":false},"guide":"model.generate. Elige un GLB de Blender para la biblioteca. Tipos disponibles "+JSON.stringify(allowed)+". Casa admite 1 a 3 plantas. Usa escala 1, bend 0 grados, floors 1, high true salvo petición distinta y color hexadecimal #RRGGBB. Solo datos JSON.","decode":func(r): return {"ops":[{"tool":"model.generate","recipe":r}]}}
 
+static func matches_request(r,prompt):
+	if not valid(r): return false
+	var schema=compact(prompt).schema.properties
+	if not r.kind in schema.kind["enum"]: return false
+	if r.kind==Geometry.KIND:
+		var allowed=schema.parts.items.properties.shape["enum"]
+		for part in r.parts:
+			if not part.shape in allowed: return false
+	return true
+
 static func meta(r):
 	if r.get("kind")==Geometry.KIND:
 		return {"label":r.label,"tags":"Composición procedural PBR "+r.label,"role":r.role,"source":"Noel Model Studio · Blender","author":"Noel Game Studio AI","version":"3","license":"CC0-1.0","recipe":r.duplicate(true),"boxes":Geometry.boxes(r)}
