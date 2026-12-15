@@ -34,6 +34,7 @@ var layer_panel
 var filter
 var inspector
 var level_select
+var view_select
 var status
 var status_bar
 var game_stats
@@ -156,11 +157,7 @@ func build_shell():
 	else:
 		var views=["3D","2D","Cenital","Frente","Lado"]
 		if db.data.has("racing"): views.append("Recorrido")
-		UI.choice(row,views,"3D",func(v):
-			design.visible=false
-			layout_pad.hide()
-			stage.visible=true
-			stage.set_view(v))
+		view_select=UI.choice(row,views,"3D",show_stage_view)
 	if not flat:
 		var hand=UI.action(row,"Mano",func(): stage.hand=not stage.hand)
 		hand.toggle_mode=true
@@ -402,6 +399,18 @@ func thumbnail(key):
 func area(): return db.data.levels[idx]
 func obj(): return Model.locate(area(),selected)
 
+func show_stage_view(v):
+	if flat or game: return
+	design.hide()
+	layout_pad.hide()
+	stage.show()
+	stage.set_view(v)
+	if view_select:
+		for i in view_select.item_count:
+			if view_select.get_item_text(i)==v:
+				view_select.select(i)
+				break
+
 func navigate(k):
 	page=k
 	inspector.get_parent().scroll_vertical=0
@@ -447,6 +456,7 @@ func center_on():
 		else: stage.auto_fit()
 		stage.queue_redraw()
 		return
+	if stage.mode=="Recorrido": show_stage_view("3D")
 	if o: stage.frame_object(o.id)
 	else: stage.fit_world()
 
