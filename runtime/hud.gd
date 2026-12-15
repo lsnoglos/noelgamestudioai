@@ -107,6 +107,7 @@ func screen(mode,score):
 		diff.select(clampi(choice,0,ui.difficulties.size()-1))
 		body.add_child(diff)
 		button(ui.menu.play,"start")
+		if not OS.has_feature("web") and not ui.has("racing") and preload("res://runtime/lan_config.gd").enabled(ui): button("Multijugador LAN","lan/open")
 	elif mode=="paused":
 		button("Continuar","resume")
 		button("Reiniciar","restart")
