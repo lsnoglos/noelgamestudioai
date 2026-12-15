@@ -1,3 +1,9 @@
+# Corrección del actualizador · Alpha 12 no publicada
+
+Actions 49448712110: compilación y actualización real del portátil correctas (core 10.9 MB, tools sin cambios, tres NLS abiertos). La prueba adicional lanzada desde Python falló porque Get-FileHash no se encontró. Se sustituye por SHA-256 mediante .NET con lectura por flujo y se fija la ruta de módulos al motor de PowerShell activo. Prueba reforzada con PSModulePath ajeno y mensajes de rechazo específicos. Pendiente repetir todas las validaciones; no se desactivó ninguna prueba.
+
+---
+
 # Actualizador Windows desde Alpha 11
 
 Rama feature/studio-updater: Inicio → Buscar actualizaciones, selección de Alpha superior, versión instalada, confirmación y rollback. Publicación acumulativa con grupos core/tools y manifiesto SHA-256; se omiten grupos iguales. Instalador PowerShell externo espera el cierre, valida, respalda y reinicia. Pruebas de detección, integridad, actualización del portátil real y transacciones de Windows incluidas en Actions. Pendiente verificar CI; no se ejecutó PowerShell/Godot localmente. Guía docs/ACTUALIZACIONES.md. No se modificaron las mecánicas de Racing ni combate. Siguiente: adaptar combate LAN.
