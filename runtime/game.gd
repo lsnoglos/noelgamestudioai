@@ -38,6 +38,7 @@ var combat=preload("res://runtime/combat_state.gd").new()
 var combat_fx=preload("res://runtime/combat_fx.gd").new()
 var combat_hud=preload("res://runtime/combat_hud.gd").new()
 var captured=false
+var net=null
 
 func setup(project:Dictionary,folder:String,level=0,touch=false):
 	data=project.duplicate(true)
@@ -64,6 +65,10 @@ func setup(project:Dictionary,folder:String,level=0,touch=false):
 	combat_hud.state=combat
 	combat_hud.hide()
 	load_area(level)
+	if not OS.has_feature("web") and preload("res://runtime/lan_config.gd").enabled(data):
+		net=preload("res://runtime/combat_lan.gd").new()
+		add_child(net)
+		net.setup(self)
 	set_mode("menu")
 	audio.play("ambiente")
 
@@ -77,6 +82,9 @@ func set_mode(value):
 	if mode in ["win","lose"]: audio.play("victoria" if mode=="win" else "derrota")
 
 func command(job):
+	if net and (job=="lan/open" or net.active):
+		net.command(job)
+		return
 	match job:
 		"start","restart":
 			difficulty=data.difficulties[clampi(hud.choice,0,data.difficulties.size()-1)]
@@ -163,6 +171,21 @@ func _exit_tree():
 
 func _input(e):
 	if not hud: return
+	if net and net.active:
+		if net.overlay:
+			if net.field and e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE: net.command("pause")
+			return
+		if mode=="play" and e is InputEventKey and e.pressed and not e.echo:
+			match e.keycode:
+				KEY_R: net.command("reload"); return
+				KEY_1: net.command("weapon/0"); return
+				KEY_2: net.command("weapon/1"); return
+				KEY_3: net.command("weapon/2"); return
+		if mode=="play" and captured and e is InputEventMouseMotion:
+			hud.pad.look+=e.relative
+			return
+		if mode=="play": hud.pad.feed(e)
+		return
 	if mode=="play" and combat.armed and e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
 			KEY_R: reload_energy(); return
@@ -395,6 +418,9 @@ func follow():
 	camera.v_offset=(data.touch.get("camera_y",.5)-.5)*4
 
 func _physics_process(dt):
+	if net and net.active:
+		net.tick(dt)
+		return
 	if mode!="play" or not hero: return
 	emit_rule("temporizador",dt)
 	if lives<=0: return set_mode("lose")
