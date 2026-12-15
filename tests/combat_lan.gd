@@ -64,18 +64,31 @@ func run():
 	guest.hud.pad.held.clear()
 	check(await until(func():return guest.hero.position.distance_to(remote.body.position)<.6),"Posición sincronizada")
 	check(not h.valid_input(9,Vector2(2,0),Vector2.ZERO,0),"Rechazar movimiento fuera de rango")
-	# Return to clear test coordinates, then fire from the actual guest controller.
-	remote.body.position=remote.start
-	remote.body.velocity=Vector3.ZERO
-	field.actors[1].body.position=field.actors[1].start
-	field.actors[1].protect=0
-	remote.protect=0
-	guest.net.aim=Vector2.ZERO
+	# Do not teleport CharacterBody3D nodes from a process-frame callback:
+	# a queued movement packet can move the shooter again before physics catches up.
+	var target=field.actors[1]
+	var stopped=await until(func():return remote.move.is_zero_approx() and remote.body.is_on_floor() and target.body.is_on_floor() and target.protect<=0 and remote.protect<=0)
+	check(stopped,"Movimiento detenido y protección inicial agotada")
+	if failures: await finish(); return
+	# Aim from the authoritative camera origin to the actual capsule centre.
+	var origin=remote.body.global_position+Vector3.UP*1.55
+	var center=target.body.global_position+Vector3.UP*.875
+	var delta=center-origin
+	var heading=Vector2(atan2(-delta.x,-delta.z),atan2(-delta.y,Vector2(delta.x,delta.z).length()))
+	guest.net.aim=heading
+	check(await until(func():return remote.aim.distance_to(heading)<.001),"Orientación recibida por anfitrión")
+	if failures: await finish(); return
+	var ammo=remote.state.mags[remote.state.slot]
 	guest.hud.pad.held["fire"]=true
-	check(await until(func():return field.actors[1].deaths>=1),"Disparos reales y baja resuelta por anfitrión")
+	var fired=await until(func():return remote.state.mags[remote.state.slot]<ammo)
+	check(fired,"Munición consumida por disparo real")
+	var killed=await until(func():return target.deaths>=1)
 	guest.hud.pad.held.clear()
+	if not killed: print("DIAGNOSTIC shooter=",remote.body.global_position," target=",target.body.global_position," aim=",remote.aim," health=",target.health," shield=",target.state.shield," ammo=",remote.state.mags," flags=",remote.flags)
+	check(killed,"Disparos reales y baja resuelta por anfitrión")
+	if failures: await finish(); return
 	check(await until(func():return guest.net.field.actors[1].deaths>=1 and guest.net.field.actors[peer].kills>=1),"Escudo, bajas y clasificación sincronizados")
-	check(await until(func():return field.actors[1].dead<=0 and field.actors[1].health==100,4000),"Reaparición y recuperación de salud")
+	check(await until(func():return target.deaths>=1 and target.dead<=0 and target.health==100,5000),"Reaparición y recuperación de salud")
 	guest.net.leave()
 	check(await until(func():return not remote.active and field.complete),"Desconexión y final de partida")
 	host.net.leave()

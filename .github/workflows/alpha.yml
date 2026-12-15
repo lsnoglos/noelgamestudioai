@@ -25,11 +25,23 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Install Blender for real procedural geometry integration tests
+      - name: Install verified Blender 4.5.13 LTS for real geometry integration tests
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends blender
-          blender --version
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          version=blender-4.5.13
+          archive="$version-linux-x64.tar.xz"
+          base=https://download.blender.org/release/Blender4.5
+          curl -fsSL --retry 3 "$base/$version.sha256" -o "$version.sha256"
+          curl -fsSL --retry 3 "$base/$archive" -o "$archive"
+          awk -v file="$archive" '$2 == file || $2 == "*"file {print}' "$version.sha256" > blender-linux.sha256
+          test "$(wc -l < blender-linux.sha256)" -eq 1
+          sha256sum -c blender-linux.sha256
+          tar -xf "$archive"
+          blender="$RUNNER_TEMP/$version-linux-x64/blender"
+          "$blender" --background --factory-startup --python-exit-code 1 --python-expr "import bpy, numpy; assert bpy.app.version == (4,5,13); assert hasattr(bpy.ops.export_scene, 'gltf'); print(numpy.__version__)"
+          echo "NOEL_BLENDER=$blender" >> "$GITHUB_ENV"
+          echo "$(dirname "$blender")" >> "$GITHUB_PATH"
       - name: Build Windows editor, editable projects and re-exported Android games
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0' 'platform-tools' </dev/null

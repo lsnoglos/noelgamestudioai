@@ -45,7 +45,10 @@ static func meta(r):
 	return {"label":r.kind+" · "+r.color,"tags":tags,"role":role,"source":"Noel Model Studio · Blender","author":"Noel Game Studio AI","version":"2","license":"CC0-1.0","recipe":r.duplicate(true)}
 
 static func binary(s):
-	return s.base.path_join("blender/blender.exe") if OS.get_name()=="Windows" else "/usr/bin/blender"
+	if OS.get_name()=="Windows": return s.base.path_join("blender/blender.exe")
+	# Linux developers/CI may select a verified standalone Blender distribution.
+	var configured=OS.get_environment("NOEL_BLENDER")
+	return configured if configured.is_absolute_path() else "/usr/bin/blender"
 
 func draw(p):
 	var s=p.s

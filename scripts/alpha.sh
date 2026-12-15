@@ -13,6 +13,15 @@ fi
 echo "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  $cache/$package.zip" | sha512sum -c
 unzip -oq "$cache/$package.zip" -d "$cache"
 godot="$cache/$package"
+# Fail before packaging if the required release integration cannot generate a real GLB.
+if [ -n "${NOEL_BLENDER:-}" ] || [ "${GITHUB_ACTIONS:-}" = true ]; then
+    test -x "${NOEL_BLENDER:-/usr/bin/blender}"
+    timeout 120 "$godot" --headless --script tests/procedural_models.gd -- --generate 2>&1 | tee "$cache/procedural_blender.log"
+    if grep -E 'ERROR:|^FAIL ' "$cache/procedural_blender.log"; then exit 1; fi
+elif [ -x /usr/bin/blender ]; then
+    timeout 120 "$godot" --headless --script tests/procedural_models.gd -- --generate 2>&1 | tee "$cache/procedural_blender.log"
+    if grep -E 'ERROR:|^FAIL ' "$cache/procedural_blender.log"; then exit 1; fi
+fi
 echo "ziglang==0.14.1 --hash=sha256:6eb9d4d759b292c83810dbee2e9e8e3fbfbf01d864e6e9811bae711fd74e1c2f" >"$cache/probe.lock"
 python3 -m pip install --target "$cache/zigpkg" --require-hashes --only-binary=:all: -r "$cache/probe.lock"
 "$cache/zigpkg/ziglang/zig" c++ -target x86_64-windows-gnu -O2 -s -fno-exceptions -fno-rtti engine/hardware.cpp -ldxgi -o "$cache/hardware.exe"
@@ -25,11 +34,6 @@ for test in studio2 route2 gltf acceptance inspect route canvas progression menu
     if grep -E 'ERROR:|^FAIL ' "$cache/$test.log"; then exit 1; fi
 done
 
-# Verify actual Blender geometry and import, in addition to the lightweight schema test.
-if command -v blender >/dev/null 2>&1; then
-    timeout 120 "$godot" --headless --script tests/procedural_models.gd -- --generate 2>&1 | tee "$cache/procedural_blender.log"
-    if grep -E 'ERROR:|^FAIL ' "$cache/procedural_blender.log"; then exit 1; fi
-fi
 # Arena uses real elapsed time and two isolated ENet peers and physics worlds.
 timeout 150 "$godot" --headless --script tests/combat_lan.gd 2>&1 | tee "$cache/combat_lan.log"
 if grep -E 'ERROR:|^FAIL ' "$cache/combat_lan.log"; then exit 1; fi
