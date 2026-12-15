@@ -31,5 +31,7 @@ python3 -u tests/lan_pair.py "$godot" | tee "$cache/lan_pair.log"
 python3 tests/apk.py "$out" "$ANDROID_HOME/build-tools/36.0.0"
 "$godot" --headless --script tests/race_delivery.gd -- "$out" Android
 python3 tests/race_apk.py "$out" "$ANDROID_HOME/build-tools/36.0.0"
-(cd "$out" && sha256sum NoelGameStudioAI-Win64.zip NoelRacing.nls NoelRacing-Android.apk > SHA256SUMS.txt)
+(cd "$out" && sha256sum NoelGameStudioAI-Win64.zip NoelRacing.nls NoelRacing-Android.apk NoelStudio-Update.json NoelStudio-core.zip NoelStudio-tools.zip > SHA256SUMS.txt)
 python3 tests/verify_release.py "$out"
+
+python3 scripts/update_bundle.py "$out"
