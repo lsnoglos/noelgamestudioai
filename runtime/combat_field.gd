@@ -20,16 +20,18 @@ var delay=5.0
 var ticks=0
 var shots=[]
 
-static func fingerprint(d):
+static func fingerprint(d,folder=""):
 	var areas=[]
+	var hashes={}
 	for a in d.levels:
 		var entries=[]
 		for o in a.objects:
 			var asset=d.assets[o.asset]
-			entries.append([o.asset,asset.get("sha256",""),asset.get("boxes",[]),o.role,o.x,o.y,o.z,o.angle,o.scale,o.hidden,o.components])
+			if not hashes.has(o.asset): hashes[o.asset]=FileAccess.get_sha256(Library.resolve(asset,folder))
+			entries.append([o.asset,hashes[o.asset],asset.get("boxes",[]),o.role,o.x,o.y,o.z,o.angle,o.scale,o.hidden,o.components])
 		var caps=[]
 		for c in a.get("capsules",[]): caps.append([c.key,c.value,c.get("options",{})])
-		areas.append([a.name,a.width,a.depth,a.river,a.river_z,a.river_width,entries,caps])
+		areas.append([a.name,a.width,a.depth,a.river,a.river_z,a.river_width,a.road,a.road_x,a.road_width,entries,caps])
 	var raw=JSON.parse_string(JSON.stringify(["noel-arena-1",areas],"",true))
 	return JSON.stringify(raw,"",true).sha256_text().left(24)
 
@@ -61,7 +63,7 @@ func setup(game,members,local_id,host):
 			body=world.nodes.get(obj.id)
 		if not is_instance_valid(body): continue
 		var team=i%2
-		var offset=Vector3((float(i/2)-.5)*3,0,(-1 if team==0 else 1)*6)
+		var offset=Vector3((float(floori(i/2.0))-.5)*3,0,(-1 if team==0 else 1)*6)
 		var start=origin+offset
 		start.x=clampf(start.x,2-area.width*.5,area.width*.5-2)
 		start.z=clampf(start.z,2-area.depth*.5,area.depth*.5-2)
@@ -170,7 +172,7 @@ func step(dt):
 		var body=row.body
 		var move=row.move if ticks-row.last<=30 else Vector2.ZERO
 		var flags=row.flags if ticks-row.last<=30 else 0
-		var speed=clampf(player.components.run if flags&2 else player.components.speed,1,20)*C.read(area,"motion",1)
+		var speed=clampf(player.components.run if (flags&2)!=0 else player.components.speed,1,20)*C.read(area,"motion",1)
 		var velocity=Vector3(move.x,0,move.y).rotated(Vector3.UP,row.aim.x)*speed
 		body.velocity.x=velocity.x
 		body.velocity.z=velocity.z
@@ -180,7 +182,8 @@ func step(dt):
 		body.position.z=clampf(body.position.z,1-area.depth*.5,area.depth*.5-1)
 		body.rotation.y=row.aim.x
 		if body.position.y< -8: reset_actor(row)
-		if flags&1: shoot(id,row)
+		Library.animate(body,row.obj,"jump" if not body.is_on_floor() else ("run" if velocity.length()>.1 and (flags&2)!=0 else ("walk" if velocity.length()>.1 else "idle")))
+		if (flags&1)!=0: shoot(id,row)
 		if complete: break
 
 func snapshot():
