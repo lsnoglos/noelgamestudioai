@@ -1,5 +1,8 @@
 extends Control
 const Drive=preload("res://runtime/drive.gd")
+const Widgets=preload("res://runtime/widgets.gd")
+var preview_doc={}
+var preview_selection=""
 const INK=Color("091322")
 const PANEL=Color("0d1c30ef")
 const MINT=Color("64efd6")
@@ -47,7 +50,7 @@ func center(text,y,px,col=Color.WHITE):
 	label(text,18,y,px,col,364,HORIZONTAL_ALIGNMENT_CENTER,true)
 
 func button(id,title,x,y,width,height,accent=false):
-	var pressed=id in game.held.values()
+	var pressed=game!=null and id in game.held.values()
 	panel(x,y+3,width,height,Color("040e1aa0"))
 	panel(x,y,width,height,MINT if pressed else (amber if accent else PANEL))
 	buttons[id]=Rect2(x,y,width,height)
@@ -86,6 +89,9 @@ func title(t):
 	label("%s    /    RONDA  %02d    /    %.1f km"%[game.data.levels[game.index].name,state.wallet.round,state.wallet.metres/1000.0],21,73,13,SILVER,355)
 
 func menu():
+	draw_menu(game.data,state.wallet,game.net!=null)
+
+func draw_menu(doc,wallet,lan):
 	panel(12,24,376,109,Color("081424e4"),18)
 	label("NOEL",32,77,39,Color.WHITE,113,0,true)
 	label("RACING",154,77,39,amber,209,0,true)
@@ -93,15 +99,14 @@ func menu():
 		draw_line(Vector2(316+12*j,80),Vector2(332+12*j,44),MINT,6,true)
 	center("D E   C H A T A R R A   A   L E Y E N D A",110,13,SILVER)
 	panel(14,388,372,316,Color("081424dc"),20)
-	label("RONDA  %02d"%state.wallet.round,33,420,14,MINT,154,0,true)
-	label("$ %d"%state.wallet.money,195,420,16,amber,170,2,true)
-	if game.net: button("lan/open","Multijugador LAN",61,326,278,47,true)
-	button("new",game.data.menu.play,31,437,338,47,true)
-	button("continue","Continuar",31,495,164,44)
-	button("tracks","Circuitos",205,495,164,44)
-	button("garage","Taller",31,550,164,44)
-	button("settings","Controles",205,550,164,44)
-	button("exit","Salir",31,605,338,42)
+	label("RONDA  %02d"%wallet.round,33,420,14,MINT,154,0,true)
+	label("$ %d"%wallet.money,195,420,16,amber,170,2,true)
+	var layout=Widgets.race_buttons(doc)
+	for id in layout:
+		if id=="lan/open" and not lan: continue
+		var b=layout[id]
+		button(id,b[0],b[1],b[2],b[3],b[4],b[5])
+		if preview_doc and id==preview_selection: draw_rect(Rect2(b[1],b[2],b[3],b[4]).grow(2),MINT,false,2)
 	center("Gana dinero al pasar cerca sin chocar",678,12,SILVER)
 
 func tracks():
@@ -265,6 +270,16 @@ func toast(y):
 	center(game.notice,y+24,14,amber)
 
 func _draw():
+	if preview_doc:
+		unit=minf(size.x/w,size.y/h)
+		if unit<=0: return
+		origin=(size-Vector2(w,h)*unit)*.5
+		draw_set_transform(origin,0,Vector2.ONE*unit)
+		buttons.clear()
+		amber=Color(preview_doc.menu.accent)
+		draw_rect(Rect2(0,0,w,h),Color("263d4b"))
+		draw_menu(preview_doc,{"round":1,"money":0},preload("res://runtime/lan_config.gd").enabled(preview_doc))
+		return
 	if not game or not game.road: return
 	state=game.drive
 	amber=Color(game.data.menu.accent)
