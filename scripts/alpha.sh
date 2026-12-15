@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reproducible prerequisites on an Ubuntu x86_64 developer host with Android SDK.
-# Exercise route capsules, LAN, and the Windows updater with validated rollback records on the release SHA.
+# Exercise route capsules, LAN, the updater, and the request-specific model catalog contract on the release SHA.
 set -euo pipefail
 : "${ANDROID_HOME:?Android SDK required}" "${JAVA_HOME:?JDK required}"
 cache=$(realpath -m "$1")
