@@ -34,6 +34,10 @@ var jumping=false
 var display_time=0.0
 var touch_preview=false
 var bank=Library.new()
+var combat=preload("res://runtime/combat_state.gd").new()
+var combat_fx=preload("res://runtime/combat_fx.gd").new()
+var combat_hud=preload("res://runtime/combat_hud.gd").new()
+var captured=false
 
 func setup(project:Dictionary,folder:String,level=0,touch=false):
 	data=project.duplicate(true)
@@ -55,6 +59,11 @@ func setup(project:Dictionary,folder:String,level=0,touch=false):
 	camera.far=300
 	add_child(camera)
 	camera.current=true
+	add_child(combat_fx)
+	combat_fx.build(camera)
+	hud.add_child(combat_hud)
+	combat_hud.state=combat
+	combat_hud.hide()
 	load_area(level)
 	set_mode("menu")
 	audio.play("ambiente")
@@ -62,6 +71,9 @@ func setup(project:Dictionary,folder:String,level=0,touch=false):
 func set_mode(value):
 	mode=value
 	hud.screen(mode,score)
+	combat_hud.visible=mode=="play" and combat.first_person
+	combat_fx.weapon.visible=mode=="play" and combat.first_person and combat.armed
+	capture_pointer(mode=="play" and combat.first_person and not hud.pad.touch)
 	if world: world.process_mode=PROCESS_MODE_INHERIT if mode in ["play","menu"] else PROCESS_MODE_DISABLED
 	if mode in ["win","lose"]: audio.play("victoria" if mode=="win" else "derrota")
 
@@ -88,7 +100,10 @@ func command(job):
 		"menu":
 			load_area(start_area)
 			set_mode("menu")
-		"inventory": message("Inventario   ·   "+(", ".join(collected) if collected else "vacío"))
+		"inventory":
+			if combat.armed: combat.reload()
+			else: message("Inventario   ·   "+(", ".join(collected) if collected else "vacío"))
+		"switch_weapon": combat.select((combat.slot+1)%3)
 		"jump": jumping=true
 
 func load_area(number):
@@ -100,12 +115,16 @@ func load_area(number):
 	world.bank=bank
 	add_child(world)
 	world.build(data,index,root,true)
-	camera.fov=preload("res://runtime/capsules.gd").read(data.levels[index],"camera",62)
+	combat.bind(data.levels[index])
+	hud.pad.combat_mode=combat.armed
+	camera.fov=preload("res://runtime/capsules.gd").read(data.levels[index],"fps",preload("res://runtime/capsules.gd").read(data.levels[index],"camera",62))
+	combat_fx.weapon.visible=mode=="play" and combat.first_person and combat.armed
+	combat_hud.visible=mode=="play" and combat.first_person
 	enemies.clear()
 	items.clear()
 	collected.clear()
 	yaw=0
-	pitch=.31
+	pitch=0.0 if combat.first_person else .31
 	wait_time=0
 	immune=0
 	jumping=false
@@ -118,6 +137,8 @@ func load_area(number):
 				hero=body
 				spawn=body.position
 				yaw=deg_to_rad(obj.angle)
+				var art=body.get_node_or_null("Art")
+				if art: art.visible=not combat.first_person
 			"enemigo":
 				enemies.append({"body":body,"obj":obj,"hp":obj.components.hp*difficulty.get("hp",1.0),"state":"reposo","start":body.position,"next":0.0,"hit":0.0})
 			"colección","salud","salida": items.append({"body":body,"obj":obj})
@@ -127,8 +148,29 @@ func load_area(number):
 	if hero: follow()
 	emit_rule("entrada")
 
+func capture_pointer(active):
+	if DisplayServer.get_name()=="headless": return
+	if active and not captured:
+		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+		captured=true
+	elif not active and captured:
+		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+		captured=false
+
+func _exit_tree():
+	capture_pointer(false)
+
 func _input(e):
 	if not hud: return
+	if mode=="play" and combat.armed and e is InputEventKey and e.pressed and not e.echo:
+		match e.keycode:
+			KEY_R: combat.reload(); return
+			KEY_1: combat.select(0); return
+			KEY_2: combat.select(1); return
+			KEY_3: combat.select(2); return
+	if mode=="play" and combat.first_person and captured and e is InputEventMouseMotion:
+		hud.pad.look+=e.relative
+		return
 	if mode=="play" or (mode=="paused" and e is InputEventKey): hud.pad.feed(e)
 
 func message(s):
@@ -159,7 +201,7 @@ func add_inventory(count):
 
 func damage(amount):
 	if immune>0 or mode!="play": return
-	health=maxf(0,health-amount)
+	health=maxf(0,health-combat.absorb(amount))
 	immune=.55
 	audio.play("daño")
 	emit_rule("colisión")
@@ -172,6 +214,7 @@ func damage(amount):
 			hero.position=spawn
 			hero.velocity=Vector3.ZERO
 			health=difficulty.health
+			combat.reset()
 			immune=2
 			message("Reaparición   ·   "+str(lives)+" vidas")
 
@@ -181,6 +224,9 @@ func ray(a,b,except):
 	return world.get_world_3d().direct_space_state.intersect_ray(q)
 
 func fire():
+	if combat.armed:
+		fire_energy()
+		return
 	if wait_time>0 or mode!="play": return
 	wait_time=player.components.interval
 	var from=hero.position+Vector3.UP*1.15
@@ -198,17 +244,7 @@ func fire():
 		best=dist
 		to=end
 		target=foe
-	if target:
-		target.hp-=player.components.power
-		target.hit=.2
-		audio.play("impacto",target.body.global_position)
-		if target.hp<=0:
-			target.state="muerte"
-			target.body.collision_layer=0
-			target.body.collision_mask=0
-			Library.animate(target.body,target.obj,"death",false)
-			emit_rule("eliminar")
-		else: Library.animate(target.body,target.obj,"hit",false)
+	if target: hit_enemy(target,player.components.power)
 	else:
 		to=ray(from,to,hero).get("position",to)
 	var fx=MeshInstance3D.new()
@@ -226,6 +262,38 @@ func fire():
 	hero.rotation.y=yaw
 	Library.animate(hero,player,"cast",false)
 	audio.play("pulso")
+
+func hit_enemy(target,amount):
+	target.hp-=amount
+	target.hit=.2
+	audio.play("impacto",target.body.global_position)
+	if target.hp<=0:
+		target.state="muerte"
+		target.body.collision_layer=0
+		target.body.collision_mask=0
+		Library.animate(target.body,target.obj,"death",false)
+		emit_rule("eliminar")
+	else: Library.animate(target.body,target.obj,"hit",false)
+
+func fire_energy():
+	if mode!="play": return
+	var amount=combat.shoot()
+	if amount<=0: return
+	wait_time=combat.cooldown
+	var from=camera.global_position
+	var to=from-camera.global_transform.basis.z*75
+	var hit=ray(from,to,hero)
+	if hit:
+		to=hit.position
+		for foe in enemies:
+			if foe.hp>0 and foe.body==hit.collider:
+				hit_enemy(foe,amount)
+				break
+	if combat.effects>0:
+		var muzzle=combat_fx.glow.global_position if is_instance_valid(combat_fx.glow) else from
+		combat_fx.pulse(world,muzzle,to,combat.color(),combat.effects,not hit.is_empty())
+	audio.play("pulso")
+	hero.rotation.y=yaw
 
 func walk(body,v,dt):
 	body.velocity.x=v.x
@@ -301,6 +369,12 @@ func interact():
 		i.body.queue_free()
 
 func follow():
+	if combat.first_person:
+		camera.position=hero.position+Vector3.UP*1.55
+		camera.rotation=Vector3(-pitch,yaw,0)
+		camera.h_offset=0
+		camera.v_offset=0
+		return
 	var center=hero.position+Vector3.UP*1.45
 	var dest=center+Vector3(0,sin(pitch),cos(pitch)).rotated(Vector3.UP,yaw)*5.4
 	var hit=ray(center,dest,hero)
@@ -323,13 +397,14 @@ func _physics_process(dt):
 	flow.distance+=hero.velocity.length()*dt
 	elapsed+=dt
 	wait_time-=dt
+	combat.tick(dt)
 	immune-=dt
 	display_time-=dt
 	if display_time<=0: hud.hint.visible=false
 	var pad=hud.pad
 	var move=pad.axis()
 	yaw-=pad.look.x*data.touch.sensitivity
-	pitch=clampf(pitch+pad.look.y*data.touch.sensitivity,-.1,1.22)
+	pitch=clampf(pitch+pad.look.y*data.touch.sensitivity,-1.42 if combat.first_person else -.1,1.42 if combat.first_person else 1.22)
 	pad.look=Vector2.ZERO
 	var cfg=player.components
 	if jumping and hero.is_on_floor():
@@ -339,6 +414,12 @@ func _physics_process(dt):
 	var sprint=pad.held.get("sprint",false)
 	var step=Vector3(move.x,0,move.y).rotated(Vector3.UP,yaw)*(cfg.run if sprint else cfg.speed)*preload("res://runtime/capsules.gd").read(world.area,"motion",1)
 	walk(hero,step,dt)
+	if combat.first_person:
+		hero.rotation.y=yaw
+		follow()
+		combat_fx.update_view(combat,move.length()>.05,dt)
+		combat_hud.health=health
+		combat_hud.queue_redraw()
 	if hero.position.y<-.48: damage(15)
 	if pad.held.get("fire",false): fire()
 	if wait_time<.12:
