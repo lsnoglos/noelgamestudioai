@@ -151,7 +151,7 @@ try {
         }
         if (!$seen.ContainsKey('NoelGameStudioAI.pck') -or !$seen.ContainsKey('NoelGameStudioAI.exe') -or !$seen.ContainsKey('NoelUpdate.ps1')) { throw 'Incomplete portable manifest' }
         $changed+=@('version.json')
-        [IO.File]::WriteAllText((Join-Path $stage 'version.json'), (@{schema=1;tag=$Tag} | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
+        [IO.File]::WriteAllText((Join-Path $stage 'version.json'), (@{schema=1;tag=$Tag} | ConvertTo-Json), ([Text.UTF8Encoding]::new($false)))
         BackupFiles $changed $backup
         foreach ($rel in $changed) { WriteFile (Join-Path $stage $rel) (ManagedPath $rel) }
     }
