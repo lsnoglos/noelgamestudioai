@@ -51,6 +51,7 @@ foreach ($test in 'canvas','progression','menus','drive','journey','route_ops','
     Invoke-SmokeTest $godot ("--headless --fixed-fps 60 --script tests/"+$test+".gd") $test
 }
 Invoke-SmokeTest $godot '--headless --script tests/lan_room.gd' 'lan_room'
+Invoke-SmokeTest $godot '--headless --script tests/combat_lan.gd' 'combat_lan'
 Invoke-SmokeTest $godot ('--headless --script scripts/export.gd -- Windows "'+$build+'" "'+$build+'/NoelRacing.nls"') 'exportRace'
 $race = Get-ChildItem -Path "$build/Windows-*/Noel_Racing*.exe" | Select-Object -First 1
 if (!$race) { throw 'Race EXE missing' }
