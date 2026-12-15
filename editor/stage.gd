@@ -126,7 +126,7 @@ func move_camera(direction:Vector2,dt):
 	align_camera()
 
 func _process(dt):
-	if not is_visible_in_tree() or not has_focus() or studio.game or mode=="Recorrido": return
+	if not is_visible_in_tree() or not has_focus() or studio.game or mode=="Recorrido" or Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_ALT): return
 	var direction=Vector2(float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))-float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
 	if direction.length_squared()>0: move_camera(direction.normalized(),dt)
 	if mode!="2D":
