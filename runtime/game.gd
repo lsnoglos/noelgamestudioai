@@ -60,7 +60,6 @@ func setup(project:Dictionary,folder:String,level=0,touch=false):
 	add_child(camera)
 	camera.current=true
 	add_child(combat_fx)
-	combat_fx.build(camera)
 	hud.add_child(combat_hud)
 	combat_hud.state=combat
 	combat_hud.hide()
@@ -72,7 +71,7 @@ func set_mode(value):
 	mode=value
 	hud.screen(mode,score)
 	combat_hud.visible=mode=="play" and combat.first_person
-	combat_fx.weapon.visible=mode=="play" and combat.first_person and combat.armed
+	if is_instance_valid(combat_fx.weapon): combat_fx.weapon.visible=mode=="play" and combat.first_person and combat.armed
 	capture_pointer(mode=="play" and combat.first_person and not hud.pad.touch)
 	if world: world.process_mode=PROCESS_MODE_INHERIT if mode in ["play","menu"] else PROCESS_MODE_DISABLED
 	if mode in ["win","lose"]: audio.play("victoria" if mode=="win" else "derrota")
@@ -116,9 +115,10 @@ func load_area(number):
 	add_child(world)
 	world.build(data,index,root,true)
 	combat.bind(data.levels[index])
+	if combat.armed and not is_instance_valid(combat_fx.weapon): combat_fx.build(camera)
 	hud.pad.combat_mode=combat.armed
 	camera.fov=preload("res://runtime/capsules.gd").read(data.levels[index],"fps",preload("res://runtime/capsules.gd").read(data.levels[index],"camera",62))
-	combat_fx.weapon.visible=mode=="play" and combat.first_person and combat.armed
+	if is_instance_valid(combat_fx.weapon): combat_fx.weapon.visible=mode=="play" and combat.first_person and combat.armed
 	combat_hud.visible=mode=="play" and combat.first_person
 	enemies.clear()
 	items.clear()
