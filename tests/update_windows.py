@@ -1,6 +1,7 @@
 """Offline transaction tests using the same PowerShell installer shipped to Windows."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -19,12 +20,17 @@ def write(root, rel, data):
     p.write_bytes(data)
 
 
-def run(root, *args, success=True):
+def run(root, *args, success=True, expected_error=None):
+    # Reproduce module discovery problems caused by a foreign host environment.
+    env = dict(os.environ)
+    env["PSModulePath"] = str(root / "unavailable modules")
     p = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
                         "-File", str(root / "NoelUpdate.ps1"), "-NoRestart", *args],
-                       capture_output=True, text=True, timeout=100)
+                       capture_output=True, text=True, errors="replace", timeout=100, env=env)
     print(p.stdout, p.stderr)
     assert (p.returncode == 0) == success, p.returncode
+    if expected_error:
+        assert expected_error in p.stdout + p.stderr, (p.stdout, p.stderr)
 
 
 def tag(root):
@@ -70,7 +76,7 @@ def main():
         p = bundle / "NoelStudio-core.zip"
         original = p.read_bytes()
         p.write_bytes(original + b"corruption")
-        run(root, "-Tag", "v0.2.0-alpha.3", "-LocalBundle", str(bundle), success=False)
+        run(root, "-Tag", "v0.2.0-alpha.3", "-LocalBundle", str(bundle), success=False, expected_error="Update ZIP checksum mismatch")
         assert tag(root).endswith(".1") and (root / "NoelGameStudioAI.pck").read_bytes() == b"old core"
         p.write_bytes(original)
         # A manifest with a path outside the allowlist must be rejected even if hashed.
@@ -80,7 +86,7 @@ def main():
         doc["groups"][0]["files"][0]["path"] = "../outside.txt"
         manifest.write_text(json.dumps(doc))
         sums(bundle)
-        run(root, "-Tag", "v0.2.0-alpha.3", "-LocalBundle", str(bundle), success=False)
+        run(root, "-Tag", "v0.2.0-alpha.3", "-LocalBundle", str(bundle), success=False, expected_error="Invalid path: ../outside.txt")
         assert not (folder / "outside.txt").exists() and tag(root).endswith(".1")
         manifest.write_bytes(initial)
         sums(bundle)

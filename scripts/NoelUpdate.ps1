@@ -9,6 +9,8 @@ param(
 )
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
+# Use the modules of this PowerShell engine, not paths inherited from pwsh/Python.
+$env:PSModulePath=[IO.Path]::Combine($PSHOME,'Modules')
 $root=$PSScriptRoot
 $work=Join-Path $root '.noel-update'
 $exe=Join-Path $root 'NoelGameStudioAI.exe'
@@ -21,7 +23,15 @@ $success=$false
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
 
-function Hash($p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() }
+function Hash([string]$p) {
+    # Stream the file using .NET; no Get-FileHash cmdlet or module discovery required.
+    $algorithm=[Security.Cryptography.SHA256]::Create()
+    try {
+        $stream=[IO.File]::OpenRead($p)
+        try { return [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
+        finally { $stream.Dispose() }
+    } finally { $algorithm.Dispose() }
+}
 function ManagedPath([string]$rel) {
     if ($rel -notmatch '^[A-Za-z0-9_ ./()+-]+$' -or $rel -match '(^|/)\.{1,2}(/|$)' -or $rel -match '//' -or $rel.StartsWith('/')) { throw "Invalid path: $rel" }
     if ($rel -notin @('NoelGameStudioAI.exe','NoelGameStudioAI.pck','NoelUpdate.ps1','THIRD_PARTY_NOTICES.md','INICIO.md','version.json') -and
