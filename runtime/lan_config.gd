@@ -13,8 +13,7 @@ static func valid(c):
 static func supports(d):
 	if d.get("mode","3D")!="3D": return false
 	if d.has("racing"): return true
-	var c=preload("res://runtime/capsules.gd")
-	return d.get("levels") is Array and not d.levels.is_empty() and d.levels.all(func(a):return c.find(a,"arena")>=0)
+	return d.get("levels") is Array and not d.levels.is_empty() and d.levels.all(func(a):return a is Dictionary and a.get("capsules") is Array and a.capsules.any(func(item):return item is Dictionary and item.get("key")=="arena"))
 
 static func configure(d,p):
 	if not supports(d) or p.size()!=4 or p.get("tool")!="lan.configure": return false
