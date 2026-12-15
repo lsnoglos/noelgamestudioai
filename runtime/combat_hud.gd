@@ -1,4 +1,5 @@
 extends Control
+const State=preload("res://runtime/combat_state.gd")
 var state
 var health=100.0
 func _ready():
@@ -24,7 +25,7 @@ func _draw():
 	if state.armed:
 		var pos=Vector2(size.x-190,size.y*.35)
 		draw_rect(Rect2(pos-Vector2(8,28),Vector2(180,74)),Color("081321d9"))
-		draw_string(font,pos,state.NAMES[state.slot].to_upper(),0,-1,17,state.color())
+		draw_string(font,pos,State.NAMES[state.slot].to_upper(),0,-1,17,state.color())
 		var ammo="RECARGANDO" if state.reload_left>0 else "%d / %d"%[state.mags[state.slot],state.reserves[state.slot]]
 		draw_string(font,pos+Vector2(0,28),ammo,0,-1,23,ink)
 	if state.shield_flash>0:
