@@ -164,24 +164,7 @@ try {
     try {
         Remove-Item -LiteralPath $stage -Recurse -Force
         Get-ChildItem -LiteralPath $tx -Filter "*.zip" | Remove-Item -Force
-        if ($previousId -match '^[0-9a-f]{32} { 'Previous version restored.' } else { "Installed $Tag successfully." }
-    Set-Content -LiteralPath $result -Value $message -Encoding UTF8
-    Write-Host $message
-} catch {
-    $message=$_.Exception.Message
-    if (!$success -and $tx -and $changed.Count -gt 0 -and (Test-Path -LiteralPath (Join-Path $tx 'backup/records.json'))) {
-        try { RestoreFiles (Join-Path $tx 'backup'); $message+=" Previous files restored." }
-        catch { $message+=" Rollback failed: $($_.Exception.Message). Backup: $tx"; $NoRestart=$true }
-    }
-    Write-Warning $message
-    Set-Content -LiteralPath $result -Value "Update failed: $message" -Encoding UTF8
-} finally {
-    if ($lock) { $lock.Dispose() }
-    if (!$NoRestart -and (Test-Path -LiteralPath $exe)) { Start-Process -FilePath $exe -WorkingDirectory $root }
-}
-if (!$success) { exit 1 }
-exit 0
- -and $previousId -ne $id) {
+        if ($previousId -match '^[0-9a-f]{32}$' -and $previousId -ne $id) {
             $oldTx=Join-Path $work $previousId
             if ((Test-Path -LiteralPath $oldTx) -and !((Get-Item -LiteralPath $oldTx -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { Remove-Item -LiteralPath $oldTx -Recurse -Force }
         }
@@ -191,7 +174,7 @@ exit 0
     Write-Host $message
 } catch {
     $message=$_.Exception.Message
-    if ($tx -and $changed.Count -gt 0 -and (Test-Path -LiteralPath (Join-Path $tx 'backup/records.json'))) {
+    if (!$success -and $tx -and $changed.Count -gt 0 -and (Test-Path -LiteralPath (Join-Path $tx 'backup/records.json'))) {
         try { RestoreFiles (Join-Path $tx 'backup'); $message+=" Previous files restored." }
         catch { $message+=" Rollback failed: $($_.Exception.Message). Backup: $tx"; $NoRestart=$true }
     }
