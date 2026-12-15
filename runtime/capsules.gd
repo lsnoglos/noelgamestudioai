@@ -26,11 +26,17 @@ const DEFINITIONS={
 	"stops":["Restaurantes","Bahías a la derecha. La longitud y autonomía limitan la cantidad.","Paradas",1,16,3,1,["shop","sequence"],["fachada","barra","mapa"],["estacionado","salida local"],"Carreras"],
 	"walkers":["Peatones","Civiles en aceras y cruces con aviso.","Multa ($)",0,10000,300,1,["traffic"],["civil animado"],["cruce","peatón"],"Carreras"],
 	"dust":["Partículas de suelo","Polvo o agua al despegar y aterrizar.","Intensidad",.1,2,1,.1,["drive"],["partículas"],["salto","caída"],"Carreras"],
+	"fps":["Primera persona","Cámara y apuntado libre en proyectos 3D a pie.","Campo de visión (°)",60,105,85,1,["motion"],["camera"],["inicio"],"Aventura"],
+	"arsenal":["Armas de energía","Tres armas ficticias, cargadores independientes y recarga.","Capacidad",6,60,24,1,["fps"],["arma","munición"],["inicio"],"Aventura"],
+	"shield":["Escudo regenerativo","Absorbe daño antes de la salud y se recupera después de una pausa.","Escudo máximo",10,250,100,1,["fps"],["indicador"],["daño"],"Aventura"],
+	"pulse_fx":["Efectos de disparo","Pulsos de energía, destello, partículas, iluminación y retroceso visual.","Intensidad",.2,2,1,.1,["arsenal"],["partículas","luz","audio"],["inicio"],"Aventura"],
 	"combat":["Combate","Daño de los enemigos a pie","Daño ×",.1,3,1,.1,["motion"],["enemigo"],["daño","eliminar"],"Aventura"]
 }
 
 # Extra fields travel with a specific instance, including copies and area reuse.
 const OPTIONS={
+	"arsenal":{"reload":["Recarga (s)",.5,5,1.4,.1],"interval":["Intervalo (s)",.1,1,.18,.01],"power":["Daño de juego",5,80,24,1]},
+	"shield":{"delay":["Espera sin impactos (s)",1,15,4,.5],"rate":["Recuperación/s",5,60,20,1]},
 	"boost":{"duration":["Impulso (s)",1,10,3,.1],"extra":["Aumento (km/h)",10,140,54,1]},
 	"walkers":{"crossing":["Cruces (%)",0,100,30,1]},
 	"shop":{
