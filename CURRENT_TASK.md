@@ -1,3 +1,9 @@
+# Combate LAN · primer incremento desde Alpha 14
+
+Rama feature/combat-lan: cápsula arena, protocolo FPS derivado de salas ENet, anfitrión autoritativo y snapshots, equipos, reaparición y clasificación, editor Multijugador y demostración Noel Combat. Se conservan Racing y modo individual. tests/combat_lan.gd incluye dos instancias aisladas, guardado y staging native/Web; añadido a CI. docs/COMBAT_LAN.md. Pendiente validar CI y dispositivos físicos. No se ha ejecutado Godot localmente. Modelos provisionales, sin predicción local ni puntos de reaparición editables todavía. Próximo: validar la actualización integrada y el combate entre equipos reales antes de acabado artístico.
+
+---
+
 # Corrección de restauración · Alpha 13 no publicada
 
 Actions 49456435026: instalación real de Alpha 13 y prueba de actualización desde Python correctas; el rollback falló al enumerar el JSON de archivos en Windows PowerShell. Se usa un objeto con esquema y array files, se valida cada ruta y se restaura individualmente. Se amplían casos de uno o varios registros y nueva dependencia. Las pruebas de Windows PowerShell pasan a updater-check antes de compilar paquetes; la prueba del portátil real sigue intacta. Pendiente CI. No se modifican juegos.
