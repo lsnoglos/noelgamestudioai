@@ -13,9 +13,9 @@ func run():
 	check(S.valid(wall),"Validar muro procedural")
 	check(G.boxes(wall)==[[0,1.25,0,5,2.5,.24]],"Colisión de muro con dimensiones exactas")
 	var compact=S.compact("Genera con Blender un muro de ladrillo rojo")
-	check(compact.schema.properties.kind.enum.has("Composición") and compact.schema.properties.parts.items.properties.shape.enum==["brick_wall"],"No sustituir muro por montaña")
-	check(S.compact("Genera con Blender una torre azul de ocho plantas").schema.properties.kind.enum==["Torre"],"Conservar receta explícita y restringir tipo")
-	check(S.compact("Genera con Blender un elefante").schema.properties.kind.enum.has("No compatible"),"Permitir rechazo explícito")
+	check(compact.schema.properties.kind["enum"].has("Composición") and compact.schema.properties.parts.items.properties.shape["enum"]==["brick_wall"],"No sustituir muro por montaña")
+	check(S.compact("Genera con Blender una torre azul de ocho plantas").schema.properties.kind["enum"]==["Torre"],"Conservar receta explícita y restringir tipo")
+	check(S.compact("Genera con Blender un elefante").schema.properties.kind["enum"].has("No compatible"),"Permitir rechazo explícito")
 	var bad=wall.duplicate(true)
 	bad.parts[0].script="foreign"
 	check(not S.valid(bad),"Rechazar código")
@@ -45,6 +45,10 @@ func run():
 	services.prompt="Genera con Blender un muro de ladrillo rojo"
 	services.review(compact.decode.call({"kind":"No compatible","label":"No disponible","role":"adorno","parts":[]}))
 	check(services.proposal.is_empty() and services.pid<0,"Rechazo sin ejecutar Blender")
+	var wrong=S.DEFAULT.duplicate()
+	wrong.kind="Montaña"
+	services.review(compact.decode.call(wrong))
+	check(services.proposal.is_empty() and services.pid<0,"Rechazar montaña ante solicitud de muro")
 	services.review(compact.decode.call(wall))
 	check(not services.proposal.is_empty() and services.pid<0,"Revisión de modelo antes de ejecutar")
 	if "--generate" in OS.get_cmdline_user_args():
