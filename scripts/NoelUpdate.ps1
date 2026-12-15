@@ -74,13 +74,29 @@ function BackupFiles($paths,$folder) {
         }
         $records+=@{path=$rel;existed=$exists}
     }
-    ConvertTo-Json -InputObject @($records) -Depth 4 | Set-Content -LiteralPath (Join-Path $folder 'records.json') -Encoding UTF8
+    # An object envelope keeps the array shape consistent in Windows PowerShell 5.1 and pwsh.
+    ConvertTo-Json -InputObject @{schema=1;files=@($records)} -Depth 4 | Set-Content -LiteralPath (Join-Path $folder 'records.json') -Encoding UTF8
+}
+function ReadBackup($folder) {
+    $doc=ConvertFrom-Json -InputObject (Get-Content -LiteralPath (Join-Path $folder 'records.json') -Raw)
+    # Also accept the unpublished Alpha 12/13 array format without pipeline enumeration.
+    if ($doc -is [array]) { $doc=[PSCustomObject]@{schema=1;files=$doc} }
+    if ($doc.schema -ne 1 -or $doc.files -isnot [array] -or $doc.files.Count -lt 1) { throw 'Invalid backup records' }
+    $seen=@{}
+    foreach ($row in $doc.files) {
+        if ($row.path -isnot [string] -or $row.existed -isnot [bool] -or $seen.ContainsKey($row.path)) { throw 'Invalid backup file record' }
+        $null=ManagedPath $row.path
+        $seen[$row.path]=$true
+        if ($row.existed -and !(Test-Path -LiteralPath (Join-Path $folder $row.path) -PathType Leaf)) { throw "Missing backup: $($row.path)" }
+    }
+    return $doc
 }
 function RestoreFiles($folder) {
-    $records=@(Get-Content -LiteralPath (Join-Path $folder 'records.json') -Raw | ConvertFrom-Json)
-    foreach ($row in $records) {
-        $dest=ManagedPath $row.path
-        if ($row.existed) { WriteFile (Join-Path $folder $row.path) $dest }
+    $doc=ReadBackup $folder
+    foreach ($row in $doc.files) {
+        $rel=[string]$row.path
+        $dest=ManagedPath $rel
+        if ($row.existed) { WriteFile (Join-Path $folder $rel) $dest }
         elseif (Test-Path -LiteralPath $dest -PathType Leaf) { Remove-Item -LiteralPath $dest -Force }
     }
 }
@@ -104,9 +120,11 @@ try {
         $prev=(Get-Content -LiteralPath $pointer -Raw).Trim()
         if ($prev -notmatch '^[0-9a-f]{32}$') { throw 'Invalid backup' }
         $old=Join-Path (Join-Path $work $prev) 'backup'
-        $records=@(Get-Content -LiteralPath (Join-Path $old 'records.json') -Raw | ConvertFrom-Json)
-        BackupFiles @($records | ForEach-Object { $_.path }) $backup
-        $changed=@($records | ForEach-Object { $_.path })
+        $doc=ReadBackup $old
+        $paths=@()
+        foreach ($row in $doc.files) { $paths+=@([string]$row.path) }
+        BackupFiles $paths $backup
+        $changed=$paths
         RestoreFiles $old
     } else {
         if (!$Tag) { throw 'Missing version' }
