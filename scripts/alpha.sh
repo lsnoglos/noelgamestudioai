@@ -20,11 +20,16 @@ python3 scripts/portable.py "$cache" "$out" --godot "$godot" --probe "$cache/har
 templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
 mkdir -p "$templates"
 unzip -qoj "$cache/Godot_v4.7.2-stable_export_templates.tpz" templates/android_debug.apk templates/version.txt -d "$templates"
-for test in studio2 route2 gltf acceptance inspect route canvas progression menus drive journey route_ops stop_scene race_scene race_plan endurance capsules graphics models avenue wizard composition worlds lan_field lan_room lan_export editor_visual combat3d updater; do
+for test in studio2 route2 gltf acceptance inspect route canvas progression menus drive journey route_ops stop_scene race_scene race_plan endurance capsules graphics models avenue wizard composition worlds lan_field lan_room lan_export editor_visual combat3d updater procedural_models; do
     timeout 150 "$godot" --headless --fixed-fps 60 --script "tests/$test.gd" 2>&1 | tee "$cache/$test.log"
     if grep -E 'ERROR:|^FAIL ' "$cache/$test.log"; then exit 1; fi
 done
 
+# Verify actual Blender geometry and import, in addition to the lightweight schema test.
+if command -v blender >/dev/null 2>&1; then
+    timeout 120 "$godot" --headless --script tests/procedural_models.gd -- --generate 2>&1 | tee "$cache/procedural_blender.log"
+    if grep -E 'ERROR:|^FAIL ' "$cache/procedural_blender.log"; then exit 1; fi
+fi
 # Arena uses real elapsed time and two isolated ENet peers and physics worlds.
 timeout 150 "$godot" --headless --script tests/combat_lan.gd 2>&1 | tee "$cache/combat_lan.log"
 if grep -E 'ERROR:|^FAIL ' "$cache/combat_lan.log"; then exit 1; fi
