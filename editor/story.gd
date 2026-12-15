@@ -170,6 +170,8 @@ func areas(panel):
 		p.text("Recorrido completo: %d m · módulo repetido cada %d m"%[p.a.course.length,p.a.depth])
 		p.button("Ver mapa del recorrido",func():app.show_stage_view("Recorrido"),true)
 		p.button("Ver módulo 3D",func():app.show_stage_view("3D"))
+		p.button("Probar desde el punto del mapa",app.preview_route)
+		p.text("Selecciona la distancia en el mapa. La prueba comienza allí con energía completa y no guarda progreso.")
 		for stop in preload("res://runtime/journey.gd").layout(p.a):
 			p.text("%s · %d m"%[stop.name,roundi(stop.at)])
 		p.button("Configurar restaurantes",p.open_capsule.bind("stops"))
