@@ -1,4 +1,5 @@
 extends TextureRect
+const ROW_DEPTH = 1.0307764064 # Compensate for the orthographic camera tilt (sqrt(17)/4).
 var view=SubViewport.new()
 var pieces={}
 var squares=[]
@@ -16,17 +17,17 @@ func setup():
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
 	camera.size=8
 	view.add_child(camera)
-	camera.position=Vector3(0,16,7)
+	camera.position=Vector3(0,16,4)
 	camera.look_at(Vector3.ZERO)
 	sun.rotation_degrees=Vector3(-58,-32,0)
 	view.add_child(sun)
 	for i in 64:
 		var block=BoxMesh.new()
-		block.size=Vector3(1,.12,1)
+		block.size=Vector3(1,.12,ROW_DEPTH)
 		squares.append(part(view,block,point(i)-Vector3.UP*.06,"c99158"))
 
 func point(i):
-	return Vector3(i%8-3.5,0,i/8-3.5)
+	return Vector3(i%8-3.5,0,(i/8-3.5)*ROW_DEPTH)
 
 func material(hex):
 	if not mats.has(hex):
