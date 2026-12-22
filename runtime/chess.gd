@@ -43,6 +43,10 @@ func _exit_tree():
 	engine.close()
 
 func _process(_delta):
+	if peer: network()
+	if wood and wood.visible:
+		wood.global_position=grid.global_position
+		wood.size=grid.size
 	if paused or not waiting: return
 	var result=engine.poll()
 	if result:
@@ -132,7 +136,50 @@ func setup(data={},_root="",_idx=0,_mobile=false):
 		quality(i)
 		prefs.set_value("mobile","quality",i)
 		prefs.save("user://chess_quality.cfg"))
-	top.add_child(quality_menu)
+	var settings=AcceptDialog.new()
+	settings.title="Configuración"
+	add_child(settings)
+	var panel=VBoxContainer.new()
+	settings.add_child(panel)
+	button(top,"⚙ Ajustes",func(): settings.popup_centered(Vector2i(340,260)))
+	var info=Label.new()
+	info.text="Calidad visual y rendimiento\nBásico · 30 FPS, menos fragmentos\nEquilibrado · 45 FPS, sombras 3D\nAlto · 60 FPS, bordes suaves en 3D\nAutomático · según el dispositivo"
+	panel.add_child(info)
+	panel.add_child(quality_menu)
+	var guide=CheckButton.new()
+	guide.text="Mostrar destinos legales"
+	guide.button_pressed=true
+	panel.add_child(guide)
+	guide.toggled.connect(func(on):
+		hints=on
+		refresh())
+	button(top,"2D / 3D",func():
+		if busy: return
+		if not wood:
+			wood=preload("res://runtime/chess_wood.gd").new()
+			add_child(wood)
+			wood.setup()
+		else: wood.visible=not wood.visible
+		refresh())
+	if not OS.has_feature("web"):
+		var address=LineEdit.new()
+		address.placeholder_text="IP del anfitrión"
+		panel.add_child(address)
+		button(panel,"Crear sala LAN · blancas",func():
+			settings.hide()
+			connect_lan(""))
+		button(panel,"Unirse con IP · negras",func():
+			if address.text.is_valid_ip_address():
+				settings.hide()
+				connect_lan(address.text))
+	upper=Label.new()
+	upper.add_theme_font_size_override("font_size",20)
+	var line=HBoxContainer.new()
+	vertical.add_child(line)
+	face=preload("res://runtime/chess_face.gd").new()
+	face.custom_minimum_size=Vector2(44,44)
+	line.add_child(face)
+	line.add_child(upper)
 	claim=button(top,"Reclamar tablas",func():
 		ended=true
 		refresh())
@@ -142,6 +189,9 @@ func setup(data={},_root="",_idx=0,_mobile=false):
 	var center=CenterContainer.new()
 	center.size_flags_vertical=SIZE_EXPAND_FILL
 	vertical.add_child(center)
+	lower=Label.new()
+	lower.add_theme_font_size_override("font_size",20)
+	vertical.add_child(lower)
 	grid=GridContainer.new()
 	grid.columns=8
 	for key in ["h_separation","v_separation"]: grid.add_theme_constant_override(key,0)
@@ -149,11 +199,14 @@ func setup(data={},_root="",_idx=0,_mobile=false):
 	center.resized.connect(resize_board)
 	var font=SystemFont.new()
 	font.font_names=PackedStringArray(["DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2"])
+	upper.add_theme_font_override("font",font)
+	lower.add_theme_font_override("font",font)
 	for i in 64:
 		var button = Button.new()
 		button.add_theme_font_override("font",font)
 		button.focus_mode = Control.FOCUS_NONE
 		button.add_theme_font_size_override("font_size",40)
+		button.action_mode=BaseButton.ACTION_MODE_BUTTON_PRESS
 		button.pressed.connect(select_square.bind(i))
 		grid.add_child(button)
 		tiles.append(button)
@@ -170,10 +223,22 @@ func setup(data={},_root="",_idx=0,_mobile=false):
 	promotion_dialog.canceled.connect(func(): pending_destination = -1)
 	add_child(promotion_dialog)
 	resize_board.call_deferred()
+	mobile_save=OS.get_name()=="Android" and _root=="res://"
+	if mobile_save:
+		restore_game()
+		palette.select(theme_index)
+		rival.select(level+1 if ai_enabled else 0)
 	print("Ajedrez LR listo · ",PROFILES[profile])
 	refresh()
 
-func new_game():
+func new_game(lan=false):
+	saving=mobile_save and not lan
+	if peer: peer.close()
+	peer=null
+	captured=["",""]
+	mood="•‿•"
+	last_status=""
+	if saving: DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	promotion_dialog.hide()
 	pending_destination = -1
 	engine.close()
@@ -192,8 +257,9 @@ func new_game():
 
 func refresh():
 	if not message: return
-	var status = game.status()
-	claim.visible=status.begins_with("tablas reclamables") and not ended and not busy
+	if last_status=="": last_status=game.status()
+	var status=last_status
+	claim.visible=not peer and status.begins_with("tablas reclamables") and not ended and not busy
 	if status in ["jaque mate","ahogado"] or status.begins_with("tablas por"): ended=true
 	var who="Blancas" if game.turn=="w" else "Negras"
 	var cpu="Stockfish" if engine.process else "Motor básico"
@@ -201,23 +267,41 @@ func refresh():
 	message.text+=" · "+PROFILES[profile]
 	if ended: message.text="Fin · "+status+(" · Ganan "+("negras" if game.turn=="w" else "blancas") if status=="jaque mate" else "")
 	if paused: message.text="Pausa"
+	if peer:
+		message.text=("LAN · "+who+" · "+status) if connected else "Esperando conexión LAN…"
+		if not connected and mine=="w":
+			for ip in IP.get_local_addresses():
+				if ip.begins_with("192.168.") or ip.begins_with("10."):
+					message.text+=" "+ip
+					break
+	face.visible=ai_enabled
+	face.mood="⊙○⊙" if ended and game.turn=="b" else mood
+	face.queue_redraw()
+	upper.text=("PC  " if ai_enabled else "Negras  ")+captured[1]
+	lower.text="Blancas "+captured[0]
+	if wood and wood.visible: wood.sync(game.board,selected,legal_moves if hints else [],profile)
 	for i in 64:
 		var tile: Button = tiles[i]
 		var dark = (i/8+i%8)%2 == 1
 		var c = Color(THEMES[theme_index][1 if dark else 0])
 		if i == selected: c = Color("d7ae38")
-		elif i in legal_moves: c = c.lerp(Color("78bd75"),0.65)
-		for state in ["normal","hover","pressed"]:
+		elif hints and i in legal_moves: c = c.lerp(Color("78bd75"),0.65)
+		var piece: String = game.board[i]
+		var key=piece+c.to_html()
+		if tile.get_meta("paint","")==key and tile.text==PIECES.get(piece,""): continue
+		tile.set_meta("paint",key)
+		for state in ["normal","hover","pressed","hover_pressed"]:
 			var box=StyleBoxFlat.new()
 			box.bg_color=c.lightened(.1) if state=="hover" else c
 			tile.add_theme_stylebox_override(state,box)
-		var piece: String = game.board[i]
 		tile.text = PIECES.get(piece, "")
-		tile.add_theme_color_override("font_color",Color("182028") if game.color(piece) == "b" else Color("ffffff"))
+		for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]: tile.add_theme_color_override(state,Color("182028") if game.color(piece) == "b" else Color("ffffff"))
 		tile.add_theme_color_override("font_outline_color",Color("ffffff") if game.color(piece) == "b" else Color("15191c"))
 		tile.add_theme_constant_override("outline_size",2)
 
 func select_square(index: int):
+	if pending_destination>=0: return
+	if peer and (not connected or game.turn!=mine): return
 	if busy or ended or paused: return
 	if index in legal_moves:
 		var piece: String = game.board[selected]
@@ -238,13 +322,21 @@ func commit_move(src,dst,promotion):
 	var pawn=game.board[src].to_lower()=="p"
 	var capture=dst
 	if pawn and dst==game.ep: capture=src/8*8+dst%8
-	var victim=tiles[capture].text
+	var victim=PIECES.get(game.board[capture],"")
+	var lost=game.board[capture]
+	var mover=game.turn
 	if not game.play(src,dst,promotion): return
 	moves.append(game.notation(src)+game.notation(dst)+(promotion if pawn and dst/8 in [0,7] else ""))
+	last_status=""
+	if lost!="": captured[0 if mover=="w" else 1]+=victim
+	if peer and mover==mine: peer.put_packet(moves.back().to_ascii_buffer())
+	if saving and not peer: save_game()
+	mood="•︵•" if game.in_check("b") else ("⊙○⊙" if lost!="" and mover=="w" else ("¬‿¬" if lost!="" else ("－.－" if level<2 else "•_•")))
 	busy=true
 	selected=-1
 	legal_moves=[]
 	flight=tiles[src].duplicate(0)
+	flight.visible=not (wood and wood.visible)
 	flight.mouse_filter=MOUSE_FILTER_IGNORE
 	flight.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 	add_child(flight)
@@ -253,14 +345,17 @@ func commit_move(src,dst,promotion):
 	tiles[src].text=""
 	animation=create_tween()
 	animation.tween_method(func(t):
-		flight.global_position=origin.lerp(target,t)-Vector2(0,sin(t*PI)*flight.size.y*.46),0.0,1.0,move_time)
+		if wood and wood.visible: wood.jump(src,dst,t)
+		flight.global_position=origin.lerp(target,smoothstep(0,1,t))-Vector2(0,sin(t*PI)*flight.size.y*.38),0.0,1.0,move_time)
 	animation.tween_callback(func():
 		flight.queue_free()
-		if victim: fragments(tiles[capture],victim)
+		if victim!="": fragments(tiles[capture],victim)
 		busy=false
 		refresh()
+
 		if not ended and ai_enabled and game.turn=="b":
 			busy=true
+			if not victim and not game.in_check("b"): mood="•.o"
 			waiting=true
 			if engine.process: engine.search(moves,level)
 			refresh())
@@ -281,11 +376,17 @@ func fragments(tile,glyph):
 		add_child(clip)
 		var offset=Vector2(i%columns,i/columns)*clip.size
 		clip.global_position=tile.global_position+offset
+		var chip=ColorRect.new()
+		chip.color=Color("ffc04e") if i%2 else Color("ea7940")
+		chip.size=Vector2.ONE*tile.size.x*.17
+		chip.mouse_filter=MOUSE_FILTER_IGNORE
+		clip.add_child(chip)
 		clip.add_child(shard)
+		shard.reset_size()
 		shard.position=(tile.size-shard.size)*.5-offset
 		var t=create_tween().set_parallel()
-		t.tween_property(clip,"position",clip.position+Vector2.RIGHT.rotated(i*2.4)*tile.size.x*.85,.35)
-		t.tween_property(clip,"modulate:a",0.0,.35)
+		t.tween_property(clip,"position",clip.position+Vector2.RIGHT.rotated(i*2.4)*tile.size.x*1.15,.54)
+		t.tween_property(clip,"modulate:a",0.0,.54)
 		t.chain().tween_callback(clip.queue_free)
 
 # Evaluación deliberadamente sencilla mientras se integra y mide Stockfish.
@@ -344,3 +445,100 @@ func unpack_engine(path):
 		out.close()
 		return written and DirAccess.rename_absolute(tmp,ProjectSettings.globalize_path("user://stockfish18.exe"))==OK
 	return false
+
+var face
+var mobile_save=false
+var upper
+var lower
+var captured=["",""]
+var mood="•‿•"
+var last_status=""
+var wood
+var hints=true
+var saving=false
+var SAVE="user://chess_match.json"
+var peer
+var mine="w"
+var connected=false
+
+func save_game():
+	var f=FileAccess.open(SAVE+".tmp",FileAccess.WRITE)
+	if not f: return
+	f.store_string(JSON.stringify([moves,ai_enabled,level,theme_index]))
+	f.close()
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE+".tmp"),ProjectSettings.globalize_path(SAVE))
+
+func decode(g,s):
+	if not s is String or s.length() not in [4,5]: return []
+	for j in [0,2]:
+		if not "abcdefgh".contains(s[j]) or not "12345678".contains(s[j+1]): return []
+	var a=g.square(s.left(2))
+	var b=g.square(s.substr(2,2))
+	var promo=g.board[a].to_lower()=="p" and b/8 in [0,7]
+	if promo!=(s.length()==5) or (promo and not "qrnb".contains(s[4])): return []
+	return [a,b,s[4] if promo else "q"]
+
+func restore_game():
+	saving=true
+	if not FileAccess.file_exists(SAVE): return
+	var state=JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	if not state is Array or state.size()!=4 or not state[0] is Array or not state[1] is bool or typeof(state[2]) not in [TYPE_FLOAT,TYPE_INT] or typeof(state[3]) not in [TYPE_FLOAT,TYPE_INT]: return
+	var g=Rules.new()
+	var rows=["",""]
+	for s in state[0]:
+		var m=decode(g,s)
+		if not m: return
+		var victim=g.board[m[1]]
+		if m[1]==g.ep and g.board[m[0]].to_lower()=="p": victim=g.board[m[0]/8*8+m[1]%8]
+		var row=0 if g.turn=="w" else 1
+		if not g.play(m[0],m[1],m[2]): return
+		rows[row]+=PIECES.get(victim,"")
+	game=g
+	last_status=""
+	moves=state[0]
+	captured=rows
+	ai_enabled=state[1]
+	level=clampi(int(state[2]),0,10)
+	theme_index=clampi(int(state[3]),0,2)
+	refresh()
+	if ai_enabled and not ended and game.turn=="b":
+		busy=true
+		waiting=true
+		if engine.process: engine.search(moves,level)
+
+func connect_lan(ip):
+	var link=ENetMultiplayerPeer.new()
+	var err=link.create_server(31876,1) if ip=="" else link.create_client(ip,31876)
+	if err!=OK:
+		message.text="No se pudo abrir la sala"
+		return
+	saving=false
+	ai_enabled=false
+	new_game(true)
+	mine="w" if ip=="" else "b"
+	connected=false
+	peer=link
+	peer.peer_connected.connect(func(id):
+		connected=true
+		peer.set_target_peer(id)
+		refresh())
+	peer.peer_disconnected.connect(func(_id): disconnect_lan.call_deferred())
+	refresh()
+
+func disconnect_lan():
+	if peer: peer.close()
+	peer=null
+	ended=true
+	message.text="Conexión perdida · Nueva partida para salir"
+
+func network():
+	peer.poll()
+	if peer.get_connection_status()==MultiplayerPeer.CONNECTION_DISCONNECTED:
+		disconnect_lan()
+		return
+	if busy or paused or ended or not connected: return
+	if peer.get_available_packet_count():
+		var packet=peer.get_packet()
+		if packet.size()>5 or game.turn==mine: return
+		var m=decode(game,packet.get_string_from_ascii())
+		if m and m[1] in game.legal(m[0]): commit_move(m[0],m[1],m[2])
