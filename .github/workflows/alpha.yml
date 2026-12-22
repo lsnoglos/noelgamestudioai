@@ -57,6 +57,8 @@ jobs:
             dist/NoelAdventure-Android.apk
             dist/NoelAdventure.nls
             dist/Bosque.nls
+            dist/AjedrezLR.nls
+            dist/AjedrezLR-Android.apk
             dist/NoelRacing.nls
             dist/NoelRacing-Android.apk
             dist/SHA256SUMS.txt
@@ -96,7 +98,7 @@ jobs:
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $installed 'NoelUpdate.ps1') -NoRestart -Tag $tag -LocalBundle $PWD.Path
           if ($LASTEXITCODE -ne 0) { throw 'Actual portable update failed' }
           if ((Get-Content (Join-Path $installed 'version.json') -Raw | ConvertFrom-Json).tag -ne $tag) { throw 'Incorrect updated version' }
-          foreach ($file in 'NoelAdventure.nls','Bosque.nls','NoelRacing.nls') {
+          foreach ($file in 'AjedrezLR.nls','NoelAdventure.nls','Bosque.nls','NoelRacing.nls') {
             $path=(Resolve-Path $file).Path
             $p=Start-Process -PassThru -Wait -NoNewWindow -FilePath .\NoelGameStudioAI\NoelGameStudioAI.exe -ArgumentList "--headless --quit-after 18 -- `"$path`"" -RedirectStandardError err.txt -RedirectStandardOutput out.txt
             Get-Content out.txt,err.txt
