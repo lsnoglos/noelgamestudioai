@@ -4,7 +4,7 @@ func _ready():
 	if data.has("chess"):
 		var board=preload("res://runtime/chess.gd").new()
 		add_child(board)
-		board.setup(data)
+		board.setup(data,"res://")
 		return
 	if data.get("mode")=="2D":
 		var game2=preload("res://runtime/game2.gd").new()
