@@ -4,6 +4,11 @@ const ENEMIES=["patrulla","saltador","volador","perseguidor","tirador","jefe"]
 const SOLID=["suelo","móvil","bloque","rebote","puerta"]
 const ROLES=["jugador","adorno","salud","moneda","vida","escudo","velocidad","vuelo","doble","pulso","llave","trampa","bandera","salida","patrulla","saltador","volador","perseguidor","tirador","jefe","suelo","móvil","bloque","rebote","puerta"]
 static func check(d,playable):
+	if d.has("chess"):
+		var c=d.chess
+		if not c is Dictionary or c.size()!=3 or not c.get("cpu") is bool: return "Ajedrez inválido"
+		for k in ["palette","level"]:
+			if not V.finite(c.get(k),0,2 if k=="palette" else 10) or int(c[k])!=c[k]: return "Opción de ajedrez inválida"
 	if not d.get("progression") is Dictionary or not V.finite(d.progression.get("growth"),0,1) or not V.finite(d.progression.get("cap"),1,100): return "Progresión inválida"
 	if not d.get("sounds") is Dictionary: return "Falta el mapa de sonidos"
 	for key in d.sounds:
@@ -45,5 +50,5 @@ static func check(d,playable):
 				if not V.finite(value,0,100000): return "Componente inválido"
 			if not o.get("kind","") in ["","Jugador","Enemigo","Jefe","Aliado","NPC","Animal"]: return "Clase de personaje incorrecta"
 			if o.role=="jugador" and not o.hidden and layers[o.layer].visible: players+=1
-		if playable and players!=1: return "Área «%s» · %d jugadores, %d visibles. Deja uno visible. Revisa Personajes y la visibilidad."%[a.name,a.objects.filter(func(it):return it.role=="jugador").size(),players]
+		if playable and not d.has("chess") and players!=1: return "Área «%s» · %d jugadores, %d visibles. Deja uno visible. Revisa Personajes y la visibilidad."%[a.name,a.objects.filter(func(it):return it.role=="jugador").size(),players]
 	return ""
