@@ -194,6 +194,22 @@ func all_moves() -> Array:
 
 func status() -> String:
 	if all_moves().is_empty(): return "jaque mate" if in_check(turn) else "ahogado"
+	if dead_material(): return "tablas por material insuficiente"
+	if halfmove >= 150: return "tablas por 75 movimientos"
+	if history.count(position_key()) >= 5: return "tablas por cinco repeticiones"
 	if halfmove >= 100: return "tablas reclamables: 50 movimientos"
 	if history.count(position_key()) >= 3: return "tablas reclamables: repetición"
 	return "jaque" if in_check(turn) else "jugando"
+
+func dead_material():
+	var minors = 0
+	var bishop_colors = {}
+	for i in 64:
+		match board[i].to_lower():
+			"p","r","q": return false
+			"n": minors += 1
+			"b": bishop_colors[(i/8+i%8)%2] = true
+	return minors + bishop_colors.size() <= 1
+
+func notation(i):
+	return "abcdefgh"[i%8]+str(8-i/8)
