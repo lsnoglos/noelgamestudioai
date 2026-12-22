@@ -2,7 +2,7 @@ name: Noel Studio alpha
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/ajedrez-2d-prototipo]
     paths: ['.github/workflows/alpha.yml', 'scripts/alpha.sh']
 permissions:
   contents: read
