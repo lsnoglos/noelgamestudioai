@@ -2,7 +2,7 @@ extends RefCounted
 ## Runtime-only staging area. Never recursively copy the editor or a project directory.
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
-const RUNTIME=["combat_room.gd","combat_field.gd","combat_lan.gd","combat_state.gd","combat_fx.gd","combat_hud.gd","race_lan.gd","lan_ui.gd","race_field.gd","race_wire.gd","lan.gd","lan_config.gd","civil.gd","diner.gd","journey.gd","showroom.gd","surfaces.gd","quality.gd","look.gd","capsules.gd","widgets.gd","progression.gd","race.gd","race_ui.gd","road.gd","drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
+const RUNTIME=["chess.gd","chess_engine.gd","chess_rules.gd","combat_room.gd","combat_field.gd","combat_lan.gd","combat_state.gd","combat_fx.gd","combat_hud.gd","race_lan.gd","lan_ui.gd","race_field.gd","race_wire.gd","lan.gd","lan_config.gd","civil.gd","diner.gd","journey.gd","showroom.gd","surfaces.gd","quality.gd","look.gd","capsules.gd","widgets.gd","progression.gd","race.gd","race_ui.gd","road.gd","drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
 const PLATFORMS={"Windows":["Windows Desktop","exe"],"Android":["Android","apk"],"Linux":["Linux","x86_64"],"Web":["Web","html"]}
 const PACK_FIELDS=["format","name","genre","goal","levels","difficulties","keys","touch","menu","graphics","rules","volume","tempo"]
 var error=""
@@ -74,6 +74,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 	game.graphics=d.graphics.duplicate(true)
 	game.mode=d.get("mode","3D")
 	if game.mode=="2D":
+		if d.has("chess"): game.chess=d.chess
 		game.sounds=d.sounds
 		game.progression=d.progression
 	game.assets={}
@@ -146,6 +147,14 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 		var file=templates.path_join(filenames[target])
 		if not FileAccess.file_exists(file): return fail("Falta plantilla "+file.get_file())
 		presets.set_value(opt,"custom_template/debug" if target=="Android" else "custom_template/release",file)
+	if target=="Android" and d.has("chess"):
+		var chess_template=templates.path_join("android_chess.apk") if templates else OS.get_environment("NOEL_CHESS_TEMPLATE")
+		if chess_template:
+			presets.set_value(opt,"custom_template/debug",ProjectSettings.globalize_path(chess_template))
+		cfg.set_value("display","window/handheld/orientation",1)
+		cfg.set_value("display","window/size/viewport_width",480)
+		cfg.set_value("display","window/size/viewport_height",800)
+		if cfg.save(work.path_join("project.godot"))!=OK: return fail("Error de pantalla")
 	if presets.save(work.path_join("export_presets.cfg"))!=OK: return fail("Error en perfil de exportación")
 	return true
 

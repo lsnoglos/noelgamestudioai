@@ -55,3 +55,7 @@ La muestra pública conserva `racing.save_id` de Alpha 6. El archivo de partida 
 ## Política opcional LAN
 
 `lan` es opcional y se admite únicamente con el controlador `racing`: `{ "mode": "LAN" | "Individual", "players": 2..4, "discovery": boolean, "version": 1 }`. Ausencia equivale a modo individual. No se guardan IP, identidades de jugadores, sala, sockets ni progreso de la sesión. La política se exporta a Windows, Android y Linux; se omite en Web. El formato NLS se mantiene en versión 1.
+
+## Ajedrez LR
+
+En NLS 1 el campo opcional chess de proyectos 2D selecciona el tablero por turnos. Incluye palette (entero 0 a 2), level (entero 0 a 10) y cpu (booleano). Se crea con café, nivel 6 y computadora. Sin ese campo continúa el juego de plataformas. No incluye ejecutables ni rutas. Se requiere un editor compatible para jugar esta modalidad.

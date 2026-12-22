@@ -2,7 +2,7 @@ name: Noel Studio alpha
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/ajedrez-2d-prototipo]
     paths: ['.github/workflows/alpha.yml', 'scripts/alpha.sh']
 permissions:
   contents: read
@@ -32,11 +32,11 @@ jobs:
           version=blender-4.5.13
           archive="$version-linux-x64.tar.xz"
           base=https://download.blender.org/release/Blender4.5
-          curl -fsSL --retry 3 "$base/$version.sha256" -o "$version.sha256"
+          # Pin the known release digest: downloading the separate checksum file
+          # returned HTTP 403 on a GitHub runner. An altered archive still fails closed.
+          digest=da4e69b06b75b9e642d106496c50e7e240218b411d2f6e18271c1d1d819cef91
           curl -fsSL --retry 3 "$base/$archive" -o "$archive"
-          awk -v file="$archive" '$2 == file || $2 == "*"file {print}' "$version.sha256" > blender-linux.sha256
-          test "$(wc -l < blender-linux.sha256)" -eq 1
-          sha256sum -c blender-linux.sha256
+          printf '%s  %s\n' "$digest" "$archive" | sha256sum -c -
           tar -xf "$archive"
           blender="$RUNNER_TEMP/$version-linux-x64/blender"
           "$blender" --background --factory-startup --python-exit-code 1 --python-expr "import bpy, numpy; assert bpy.app.version == (4,5,13); assert hasattr(bpy.ops.export_scene, 'gltf'); print(numpy.__version__)"
@@ -57,6 +57,8 @@ jobs:
             dist/NoelAdventure-Android.apk
             dist/NoelAdventure.nls
             dist/Bosque.nls
+            dist/AjedrezLR.nls
+            dist/AjedrezLR-Android.apk
             dist/NoelRacing.nls
             dist/NoelRacing-Android.apk
             dist/SHA256SUMS.txt
@@ -96,7 +98,7 @@ jobs:
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $installed 'NoelUpdate.ps1') -NoRestart -Tag $tag -LocalBundle $PWD.Path
           if ($LASTEXITCODE -ne 0) { throw 'Actual portable update failed' }
           if ((Get-Content (Join-Path $installed 'version.json') -Raw | ConvertFrom-Json).tag -ne $tag) { throw 'Incorrect updated version' }
-          foreach ($file in 'NoelAdventure.nls','Bosque.nls','NoelRacing.nls') {
+          foreach ($file in 'AjedrezLR.nls','NoelAdventure.nls','Bosque.nls','NoelRacing.nls') {
             $path=(Resolve-Path $file).Path
             $p=Start-Process -PassThru -Wait -NoNewWindow -FilePath .\NoelGameStudioAI\NoelGameStudioAI.exe -ArgumentList "--headless --quit-after 18 -- `"$path`"" -RedirectStandardError err.txt -RedirectStandardOutput out.txt
             Get-Content out.txt,err.txt

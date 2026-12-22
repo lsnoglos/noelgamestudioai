@@ -124,3 +124,12 @@ static func adventure():
 	for o in d.levels[1].objects:
 		if o.role in ["volador","tirador","patrulla"]: o.components.hp=58
 	return d
+
+static func chess():
+	var d=create("Ajedrez LR",640,640,80)
+	d.chess={"palette":1,"level":5,"cpu":true}
+	d.genre="Estrategia"
+	d.goal="Jaque mate"
+	d.rules=[]
+	d.levels[0].name="Tablero"
+	return d

@@ -1,6 +1,11 @@
 extends Node
 func _ready():
 	var data=preload("res://runtime/model.gd").read("res://game.noel")
+	if data.has("chess"):
+		var board=preload("res://runtime/chess.gd").new()
+		add_child(board)
+		board.setup(data)
+		return
 	if data.get("mode")=="2D":
 		var game2=preload("res://runtime/game2.gd").new()
 		add_child(game2)

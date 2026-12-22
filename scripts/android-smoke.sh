@@ -96,6 +96,16 @@ for _ in {1..40}; do
                     adb shell am force-stop "$package"
                     bash scripts/android-race.sh "${race[0]}" "$sandbox"
                 fi
+                if [[ -n "${1:-}" && -f "$(dirname "$1")/AjedrezLR-Android.apk" ]]; then
+                    adb install -r "$(dirname "$1")/AjedrezLR-Android.apk"
+                    adb logcat -c
+                    adb shell monkey -p org.noel.ajedrez 1
+                    sleep 8
+                    adb shell pidof org.noel.ajedrez
+                    adb logcat -d > "$sandbox/chess.log"
+                    grep -F "Ajedrez LR listo" "$sandbox/chess.log"
+                    if grep -E 'SCRIPT ERROR|FATAL EXCEPTION' "$sandbox/chess.log"; then exit 1; fi
+                fi
                 exit 0
             fi
         done

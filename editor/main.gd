@@ -64,6 +64,7 @@ func _ready():
 	if flat:
 		services.package="org.noel.adventure"
 		tools=preload("res://ai/tools2.gd").new()
+	if db.data.has("chess"): services.package="org.noel.ajedrez"
 	if db.data.has("racing"): services.package="org.noel.racing"
 	services.app=self
 	add_child(services)
@@ -354,7 +355,7 @@ func _process(_dt):
 	if game and db.data.has("racing") and page=="Pruebas" and is_instance_valid(panel.stats):
 		var v=game.drive
 		panel.stats.text="%s · %d km/h · %d m · %d vidas\n%s"%[game.mode,v.speed*3.6,v.distance,v.lives,", ".join(game.trace.slice(-5))]
-	if game and game.hero and page=="Pruebas" and is_instance_valid(panel.stats):
+	if game and not db.data.has("chess") and game.hero and page=="Pruebas" and is_instance_valid(panel.stats):
 		var states=game.enemies.map(func(f):return f.state)
 		panel.stats.text="%s\n%s\nSalud %d · Vidas %d\n%s\n%s"%[game.mode,game.hero.position.snapped(Vector2.ONE*.1) if flat else game.hero.position.snapped(Vector3.ONE*.1),game.health,game.lives,", ".join(states),", ".join(game.trace.slice(-5))]
 	if pending_thumbs and Engine.get_process_frames()%3==0 and DisplayServer.get_name()!="headless":
@@ -697,7 +698,9 @@ func play(at=null):
 	var view=SubViewport.new()
 	view.own_world_3d=true
 	active_view.add_child(view)
-	if db.data.has("racing"):
+	if db.data.has("chess"):
+		game=preload("res://runtime/chess.gd").new()
+	elif db.data.has("racing"):
 		game=preload("res://runtime/race.gd").new()
 		game.preview=true
 		game.leave_editor.connect(stop,CONNECT_DEFERRED)
@@ -724,6 +727,7 @@ func play(at=null):
 				obj2.y=clampf(at.y,0,area().height)
 	game.setup(simulation,db.root,idx,play_android)
 	navigate("Pruebas")
+	if db.data.has("chess"): return message("Selecciona una pieza y su destino.")
 	if db.data.has("racing"): return message("A/D girar · W acelerar · S frenar · Espacio saltar · Esc pausa")
 	message("A / D · Mayús correr · Espacio saltar · F pulso · I bolsa · Esc pausa" if flat else "WASD · Mayús correr · Espacio saltar · F o clic pulso · Botón derecho cámara · Esc pausa")
 
