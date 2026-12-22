@@ -1,11 +1,11 @@
-# Ajedrez 2D: prototipo inicial
+# Ajedrez LR
 
-Desde Inicio → Ajedrez 2D se abre una partida experimental independiente del editor de proyectos. Permite escoger tablero claro/oscuro, café o verde, jugar entre dos personas en el mismo equipo o contra un rival provisional que elige movimientos de manera simple en segundo plano. Se resaltan los movimientos permitidos; al promocionar se puede elegir reina, torre, alfil o caballo.
+En Inicio abre Ajedrez LR / 2D. Elige en Propiedades el color, el rival y el nivel inicial. Guarda con Ctrl+S y pulsa F5. La pantalla de partida permite cambiar el tablero y reiniciar con otro rival. El NLS guarda el diseño inicial. El historial de la partida se conserva en memoria hasta reiniciar o salir.
 
-El prototipo aún no crea ni exporta un proyecto NLS, no incluye multijugador LAN, Stockfish, niveles, animaciones, guardado ni efectos. No sustituye al ajedrez web anterior. No se ha medido en Android ni se han verificado todas las reglas de tablas; el motor indica las reclamaciones de 50 movimientos y repetición, pero la pantalla todavía no permite reclamarlas. La clave de repetición solo incluye la captura al paso si hay una captura legal disponible; falta ampliar las pruebas de tablas y las reclamaciones.
+Selecciona origen y destino. En la última fila elige la promoción. La pantalla admite reclamar tablas en la posición actual por tres repeticiones o 50 movimientos. Cinco repeticiones y 75 movimientos producen tablas automáticas. Se reconocen finales básicos de material insuficiente. No hay árbitro completo para posiciones muertas, reclamación anticipada ni reloj.
 
-Pruebas locales: `godot --headless --path . --script tests/chess_rules.gd` y `godot --headless --path . --script tests/chess_preview.gd`. La prueba de reglas verifica, entre otros casos, 8.902 posiciones a tres jugadas desde la posición inicial. Las pruebas actuales no acreditan conformidad total con las reglas oficiales.
+En Windows pulsa Instalar Stockfish 18 y luego Nueva partida. La aplicación descarga el ZIP x64 oficial, verifica SHA-256 y extrae el ejecutable al perfil del juego. Fuente y licencia GPLv3 disponibles en https://github.com/official-stockfish/Stockfish/tree/sf_18 . En Linux usa /usr/games/stockfish. El protocolo UCI asigna los niveles 1 a 11 a Skill Level 0 a 20 y solicita 450 ms por búsqueda. El nivel no corresponde a un Elo medido. Android, Web y equipos sin Stockfish usan un rival básico local con distinta probabilidad de elegir una jugada aleatoria.
 
-La última publicación falló antes de compilar durante la descarga del archivo SHA de Blender 4.5.13 (HTTP 403). El registro no demuestra por sí solo si el rechazo fue temporal o una política del servidor. No se ha alterado la comprobación ni publicado una corrección sin validar su origen.
+## Validación
 
-El flujo alpha fija ahora el SHA-256 del archivo de Blender y lo comprueba después de descargarlo; esta corrección es provisional hasta que GitHub Actions la ejecute. La descarga del archivo de Blender también podría verse afectada por un 403.
+Con Godot 4.7.2 en Linux pasaron chess_rules, chess_preview y chess_project. Ejecutar con godot --headless --fixed-fps 60 --script tests/NOMBRE.gd. Para Stockfish usar godot --headless --script tests/chess_engine.gd -- /ruta/stockfish sin fijar la velocidad de reloj. Con Stockfish 15.1 y e2e4 se midieron 629 ms (incluido inicio), 471 y 461 ms. No son mediciones de Android ni Windows.
