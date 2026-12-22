@@ -15,6 +15,10 @@ func run():
 	p.theme_index = 2
 	p.refresh()
 	assert(p.tiles[p.game.square("e4")].text != "")
+	p.game = preload("res://runtime/chess_rules.gd").new("4k3/P7/8/8/8/8/8/4K3 w - - 0 1")
+	p.selected = p.game.square("a7")
+	p.finish_player_move(p.game.square("a8"), "n")
+	assert(p.game.board[p.game.square("a8")] == "N")
 	p.queue_free()
 	print("OK chess preview")
 	quit()
