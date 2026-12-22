@@ -45,8 +45,8 @@ func _exit_tree():
 func _process(_delta):
 	if peer: network()
 	if wood and wood.visible:
-		wood.global_position=grid.global_position
-		wood.size=grid.size
+		wood.global_position=grid.global_position-Vector2(0,grid.size.y/8)
+		wood.size=grid.size*Vector2(1,1.125)
 	if paused or not waiting: return
 	var result=engine.poll()
 	if result:
@@ -153,6 +153,11 @@ func setup(data={},_root="",_idx=0,_mobile=false):
 	guide.toggled.connect(func(on):
 		hints=on
 		refresh())
+	var orbit=CheckButton.new()
+	orbit.text="Giro al capturar en 3D"
+	orbit.button_pressed=cinematic
+	panel.add_child(orbit)
+	orbit.toggled.connect(func(on): cinematic=on)
 	button(top,"2D / 3D",func():
 		if busy: return
 		if not wood:
@@ -279,7 +284,15 @@ func refresh():
 	face.queue_redraw()
 	upper.text=("PC  " if ai_enabled else "Negras  ")+captured[1]
 	lower.text="Blancas "+captured[0]
-	if wood and wood.visible: wood.sync(game.board,selected,legal_moves if hints else [],profile)
+	var reverse=peer!=null and mine=="b"
+	if reverse!=reversed_board:
+		reversed_board=reverse
+		for i in 64: grid.move_child(tiles[63-i if reverse else i],i)
+	if reverse:
+		upper.text="Blancas "+captured[0]
+		lower.text="Negras "+captured[1]
+	grid.modulate.a=0.0 if wood and wood.visible else 1.0
+	if wood and wood.visible: wood.sync(game.board,selected,legal_moves if hints else [],profile,reverse)
 	for i in 64:
 		var tile: Button = tiles[i]
 		var dark = (i/8+i%8)%2 == 1
@@ -343,10 +356,12 @@ func commit_move(src,dst,promotion):
 	var origin=tiles[src].global_position
 	var target=tiles[dst].global_position
 	tiles[src].text=""
+	var orbit=cinematic and victim!="" and wood!=null and wood.visible
+	var duration=.76 if orbit else move_time
 	animation=create_tween()
 	animation.tween_method(func(t):
-		if wood and wood.visible: wood.jump(src,dst,t)
-		flight.global_position=origin.lerp(target,smoothstep(0,1,t))-Vector2(0,sin(t*PI)*flight.size.y*.38),0.0,1.0,move_time)
+		if wood and wood.visible: wood.jump(src,dst,t,capture if orbit else -1)
+		flight.global_position=origin.lerp(target,smoothstep(0,1,t))-Vector2(0,sin(t*PI)*flight.size.y*.38),0.0,1.0,duration)
 	animation.tween_callback(func():
 		flight.queue_free()
 		if victim!="": fragments(tiles[capture],victim)
@@ -454,6 +469,8 @@ var captured=["",""]
 var mood="•‿•"
 var last_status=""
 var wood
+var cinematic=true
+var reversed_board=false
 var hints=true
 var saving=false
 var SAVE="user://chess_match.json"
