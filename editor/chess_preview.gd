@@ -14,6 +14,9 @@ var ai_enabled = true
 var busy = false
 var thread: Thread
 var generation = 0
+var promotion_dialog: ConfirmationDialog
+var promotion_choice = "q"
+var pending_destination = -1
 
 func setup():
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -50,10 +53,23 @@ func setup():
 		button.pressed.connect(select_square.bind(i))
 		grid.add_child(button)
 		tiles.append(button)
+	promotion_dialog = ConfirmationDialog.new()
+	promotion_dialog.title = "Elige una pieza"
+	promotion_dialog.ok_button_text = "Promocionar"
+	var choices = OptionButton.new()
+	for item in ["Reina", "Torre", "Alfil", "Caballo"]: choices.add_item(item)
+	choices.item_selected.connect(func(i): promotion_choice = ["q", "r", "b", "n"][i])
+	promotion_dialog.add_child(choices)
+	promotion_dialog.confirmed.connect(func():
+		if pending_destination >= 0: finish_player_move(pending_destination, promotion_choice)
+		pending_destination = -1)
+	promotion_dialog.canceled.connect(func(): pending_destination = -1)
+	add_child(promotion_dialog)
 	refresh()
 
 func new_game():
 	generation += 1
+	pending_destination = -1
 	if thread and thread.is_started(): thread.wait_to_finish()
 	game = Rules.new()
 	selected = -1
@@ -64,7 +80,7 @@ func new_game():
 func refresh():
 	if not message: return
 	var status = game.status()
-	message.text = ("Blancas" if game.turn == "w" else "Negras") + " · " + ("Computadora pensando…" if busy else status.capitalize()) + " · Promoción automática a reina"
+	message.text = ("Blancas" if game.turn == "w" else "Negras") + " · " + ("Computadora pensando…" if busy else status.capitalize())
 	for i in 64:
 		var tile: Button = tiles[i]
 		var dark = (i/8+i%8)%2 == 1
@@ -81,19 +97,27 @@ func refresh():
 func select_square(index: int):
 	if busy or game.status() in ["jaque mate","ahogado"]: return
 	if index in legal_moves:
-		game.play(selected,index)
-		selected = -1
-		legal_moves = []
-		refresh()
-		if ai_enabled and game.turn == "b" and not game.all_moves().is_empty():
-			busy = true
-			refresh()
-			thread = Thread.new()
-			thread.start(computer_move.bind(game.clone(), generation))
+		var piece: String = game.board[selected]
+		if piece.to_lower() == "p" and index / 8 in [0, 7]:
+			pending_destination = index
+			promotion_dialog.popup_centered(Vector2i(320, 150))
+		else:
+			finish_player_move(index, "q")
 		return
 	selected = index if game.color(game.board[index]) == game.turn else -1
 	legal_moves = game.legal(selected)
 	refresh()
+
+func finish_player_move(index: int, promotion: String):
+	if not game.play(selected,index,promotion): return
+	selected = -1
+	legal_moves = []
+	refresh()
+	if ai_enabled and game.turn == "b" and not game.all_moves().is_empty():
+		busy = true
+		refresh()
+		thread = Thread.new()
+		thread.start(computer_move.bind(game.clone(), generation))
 
 # Evaluación deliberadamente sencilla mientras se integra y mide Stockfish.
 func computer_move(snapshot, run_generation):
