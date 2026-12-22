@@ -75,6 +75,24 @@ func draw():
 		text("Partida en curso")
 		button("Detener para editar",app.stop)
 		return
+	if d.has("chess") and app.page in ["Propiedades","Mundos","Personajes"]:
+		section("Ajedrez LR")
+		var colors=["Blanco y negro","Café y blanco","Verde y blanco"]
+		UI.choice(body,colors,colors[int(d.chess.palette)],func(v):
+			var copy=d.duplicate(true)
+			copy.chess.palette=colors.find(v)
+			app.commit(copy,"Color del tablero"))
+		UI.check(body,"Contra computadora",d.chess.cpu,func(v):
+			var copy=d.duplicate(true)
+			copy.chess.cpu=v
+			app.commit(copy,"Rival"))
+		UI.number(body,"Nivel",d.chess.level+1,1,11,1,func(v):
+			var copy=d.duplicate(true)
+			copy.chess.level=int(v)-1
+			app.commit(copy,"Nivel"))
+		button("Jugar partida",app.play,true)
+		text("F5 abre el tablero. Guarda el proyecto para conservar estas opciones.")
+		return
 	if d.has("racing") and app.page in ["Personajes","Animaciones"]:
 		racing_actors()
 		return
