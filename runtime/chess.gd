@@ -20,7 +20,26 @@ func command(key):
 		refresh()
 	else: new_game()
 
+var profile=1
+var previous_fps=0
+var effect_count=8
+var move_time=.25
+const PROFILES=["Automático","Básico","Equilibrado","Alto"]
+
+func quality(choice):
+	var ram=OS.get_memory_info().get("physical",0)
+	profile=choice
+	if choice==0:
+		profile=1 if ram<=3200000000 or OS.get_processor_count()<=4 else (2 if ram<=5500000000 else 3)
+	effect_count=[0,4,8,12][profile]
+	move_time=[0,.18,.23,.28][profile]
+	engine.hash_mb=[0,4,8,16][profile]
+	engine.think_ms=[0,250,350,450][profile]
+	if OS.get_name()=="Android": Engine.max_fps=[0,30,45,60][profile]
+	if message: refresh()
+
 func _exit_tree():
+	if OS.get_name()=="Android": Engine.max_fps=previous_fps
 	engine.close()
 
 func _process(_delta):
@@ -72,6 +91,11 @@ func setup(data={},_root="",_idx=0,_mobile=false):
 	theme_index=int(options.palette)
 	level=int(options.level)
 	ai_enabled=options.cpu
+	previous_fps=Engine.max_fps
+	var prefs=ConfigFile.new()
+	prefs.load("user://chess_quality.cfg")
+	var choice=clampi(int(prefs.get_value("mobile","quality",0)),0,3)
+	quality(choice)
 	if ai_enabled: engine.launch()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var outer = MarginContainer.new()
@@ -101,6 +125,14 @@ func setup(data={},_root="",_idx=0,_mobile=false):
 		level=maxi(0,i-1)
 		new_game())
 	top.add_child(rival)
+	var quality_menu=OptionButton.new()
+	for item in PROFILES: quality_menu.add_item(item)
+	quality_menu.select(choice)
+	quality_menu.item_selected.connect(func(i):
+		quality(i)
+		prefs.set_value("mobile","quality",i)
+		prefs.save("user://chess_quality.cfg"))
+	top.add_child(quality_menu)
 	claim=button(top,"Reclamar tablas",func():
 		ended=true
 		refresh())
@@ -138,6 +170,7 @@ func setup(data={},_root="",_idx=0,_mobile=false):
 	promotion_dialog.canceled.connect(func(): pending_destination = -1)
 	add_child(promotion_dialog)
 	resize_board.call_deferred()
+	print("Ajedrez LR listo · ",PROFILES[profile])
 	refresh()
 
 func new_game():
@@ -165,6 +198,7 @@ func refresh():
 	var who="Blancas" if game.turn=="w" else "Negras"
 	var cpu="Stockfish" if engine.process else "Motor básico"
 	message.text=who+" · "+status+"   /   "+(cpu if ai_enabled else "Dos jugadores")
+	message.text+=" · "+PROFILES[profile]
 	if ended: message.text="Fin · "+status+(" · Ganan "+("negras" if game.turn=="w" else "blancas") if status=="jaque mate" else "")
 	if paused: message.text="Pausa"
 	for i in 64:
@@ -219,7 +253,7 @@ func commit_move(src,dst,promotion):
 	tiles[src].text=""
 	animation=create_tween()
 	animation.tween_method(func(t):
-		flight.global_position=origin.lerp(target,t)-Vector2(0,sin(t*PI)*flight.size.y*.46),0.0,1.0,.28)
+		flight.global_position=origin.lerp(target,t)-Vector2(0,sin(t*PI)*flight.size.y*.46),0.0,1.0,move_time)
 	animation.tween_callback(func():
 		flight.queue_free()
 		if victim: fragments(tiles[capture],victim)
@@ -232,7 +266,8 @@ func commit_move(src,dst,promotion):
 			refresh())
 
 func fragments(tile,glyph):
-	for i in 12:
+	var columns=3 if effect_count==12 else 2
+	for i in effect_count:
 		var shard=Label.new()
 		shard.mouse_filter=MOUSE_FILTER_IGNORE
 		shard.text=glyph
@@ -242,9 +277,9 @@ func fragments(tile,glyph):
 		var clip=Control.new()
 		clip.mouse_filter=MOUSE_FILTER_IGNORE
 		clip.clip_contents=true
-		clip.size=tile.size/Vector2(3,4)
+		clip.size=tile.size/Vector2(columns,effect_count/columns)
 		add_child(clip)
-		var offset=Vector2(i%3,i/3)*clip.size
+		var offset=Vector2(i%columns,i/columns)*clip.size
 		clip.global_position=tile.global_position+offset
 		clip.add_child(shard)
 		shard.position=(tile.size-shard.size)*.5-offset
