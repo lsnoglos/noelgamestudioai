@@ -2,7 +2,7 @@ extends RefCounted
 ## Runtime-only staging area. Never recursively copy the editor or a project directory.
 const Model=preload("res://runtime/model.gd")
 const Library=preload("res://runtime/library.gd")
-const RUNTIME=["chess.gd","chess_engine.gd","chess_rules.gd","combat_room.gd","combat_field.gd","combat_lan.gd","combat_state.gd","combat_fx.gd","combat_hud.gd","race_lan.gd","lan_ui.gd","race_field.gd","race_wire.gd","lan.gd","lan_config.gd","civil.gd","diner.gd","journey.gd","showroom.gd","surfaces.gd","quality.gd","look.gd","capsules.gd","widgets.gd","progression.gd","race.gd","race_ui.gd","road.gd","drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
+const RUNTIME=["chess_face.gd","chess_wood.gd","chess.gd","chess_engine.gd","chess_rules.gd","combat_room.gd","combat_field.gd","combat_lan.gd","combat_state.gd","combat_fx.gd","combat_hud.gd","race_lan.gd","lan_ui.gd","race_field.gd","race_wire.gd","lan.gd","lan_config.gd","civil.gd","diner.gd","journey.gd","showroom.gd","surfaces.gd","quality.gd","look.gd","capsules.gd","widgets.gd","progression.gd","race.gd","race_ui.gd","road.gd","drive.gd","game2.gd","sprites.gd","session2.gd","validate2.gd","validate.gd","mark.svg","main.tscn","main.gd","model.gd","game.gd","controls.gd","audio.gd","hud.gd","library.gd","world.gd","terrain.gd"]
 const PLATFORMS={"Windows":["Windows Desktop","exe"],"Android":["Android","apk"],"Linux":["Linux","x86_64"],"Web":["Web","html"]}
 const PACK_FIELDS=["format","name","genre","goal","levels","difficulties","keys","touch","menu","graphics","rules","volume","tempo"]
 var error=""
@@ -130,7 +130,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 		presets.set_value(opt,"package/unique_name",package)
 		presets.set_value(opt,"package/signed",false)
 		if d.has("racing"): presets.set_value(opt,"permissions/vibrate",true)
-		if preload("res://runtime/lan_config.gd").enabled(d):
+		if d.has("chess") or preload("res://runtime/lan_config.gd").enabled(d):
 			presets.set_value(opt,"permissions/internet",true)
 			presets.set_value(opt,"permissions/access_network_state",true)
 		presets.set_value(opt,"architectures/arm64-v8a",true)
