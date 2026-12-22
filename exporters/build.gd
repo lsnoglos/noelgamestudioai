@@ -147,6 +147,14 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 		var file=templates.path_join(filenames[target])
 		if not FileAccess.file_exists(file): return fail("Falta plantilla "+file.get_file())
 		presets.set_value(opt,"custom_template/debug" if target=="Android" else "custom_template/release",file)
+	if target=="Android" and d.has("chess"):
+		var chess_template=templates.path_join("android_chess.apk") if templates else OS.get_environment("NOEL_CHESS_TEMPLATE")
+		if chess_template:
+			presets.set_value(opt,"custom_template/debug",ProjectSettings.globalize_path(chess_template))
+		cfg.set_value("display","window/handheld/orientation",1)
+		cfg.set_value("display","window/size/viewport_width",480)
+		cfg.set_value("display","window/size/viewport_height",800)
+		if cfg.save(work.path_join("project.godot"))!=OK: return fail("Error de pantalla")
 	if presets.save(work.path_join("export_presets.cfg"))!=OK: return fail("Error en perfil de exportación")
 	return true
 
