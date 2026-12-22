@@ -7,6 +7,10 @@ func run():
 	root.add_child(p)
 	p.setup()
 	assert(p.tiles.size() == 64)
+	for i in [1,2,3]:
+		p.quality(i)
+		assert(p.effect_count==4*i and p.engine.hash_mb==2**(i+1))
+	p.quality(1)
 	p.select_square(p.game.square("e2"))
 	assert(p.game.square("e4") in p.legal_moves)
 	p.ai_enabled = false
