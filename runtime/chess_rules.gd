@@ -36,7 +36,26 @@ func opposite(c: String) -> String:
 	return "b" if c == "w" else "w"
 
 func position_key() -> String:
-	return str(board) + turn + rights + str(ep)
+	# La casilla al paso solo distingue posiciones si existe una captura legal.
+	var effective_ep = -1
+	if ep >= 0:
+		var origin_y = ep / 8 + (1 if turn == "w" else -1)
+		for dx in [-1, 1]:
+			var origin_x = ep % 8 + dx
+			if origin_y < 0 or origin_y >= 8 or origin_x < 0 or origin_x >= 8: continue
+			var origin = origin_y * 8 + origin_x
+			var captured = origin_y * 8 + ep % 8
+			if board[origin] != ("P" if turn == "w" else "p") or board[captured] != ("p" if turn == "w" else "P") or board[ep] != "": continue
+			var saved = board.duplicate()
+			board[ep] = board[origin]
+			board[origin] = ""
+			board[captured] = ""
+			var permitted = not in_check(turn)
+			board = saved
+			if permitted:
+				effective_ep = ep
+				break
+	return str(board) + turn + rights + str(effective_ep)
 
 func attacked(pos: int, by: String) -> bool:
 	var x = pos % 8
