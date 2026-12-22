@@ -8,7 +8,7 @@ var halfmove := 0
 var history: Array = []
 
 func _init(fen := "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"):
-	load_fen(fen)
+	if fen!="": load_fen(fen)
 
 func load_fen(fen: String):
 	var fields = fen.split(" ", false)
@@ -147,7 +147,7 @@ func legal(from: int) -> Array:
 	return result
 
 func clone():
-	var copy = get_script().new()
+	var copy = get_script().new("")
 	copy.board = board.duplicate()
 	copy.turn = turn
 	copy.rights = rights
@@ -193,7 +193,7 @@ func all_moves() -> Array:
 	return result
 
 func status() -> String:
-	if all_moves().is_empty(): return "jaque mate" if in_check(turn) else "ahogado"
+	if not has_move(): return "jaque mate" if in_check(turn) else "ahogado"
 	if dead_material(): return "tablas por material insuficiente"
 	if halfmove >= 150: return "tablas por 75 movimientos"
 	if history.count(position_key()) >= 5: return "tablas por cinco repeticiones"
@@ -213,3 +213,8 @@ func dead_material():
 
 func notation(i):
 	return "abcdefgh"[i%8]+str(8-i/8)
+
+func has_move():
+	for i in 64:
+		if color(board[i])==turn and not legal(i).is_empty(): return true
+	return false
