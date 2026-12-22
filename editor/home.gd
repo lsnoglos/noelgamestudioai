@@ -55,7 +55,7 @@ func landing():
 	UI.action(left,"Noel Adventure   /   2D",open.bind("res://examples/NoelAdventure.noel"))
 	UI.action(left,"Noel Racing   /   3D",func(): start(preload("res://editor/racing.gd").create(),"Mundos"),true)
 	UI.action(left,"Noel Combat   /   3D",func(): start(preload("res://editor/combat_arena.gd").create(),"Mundos"),true)
-	UI.action(left,"Ajedrez 2D   /   Prototipo",open_chess)
+	UI.action(left,"Ajedrez LR   /   2D",open_chess)
 	UI.action(left,"Bosque abandonado   /   3D",open.bind("res://examples/Bosque.noel"))
 	UI.section(left,"Recursos y sistema")
 	var version=Updater.version_at(Updater.directory())
@@ -262,7 +262,4 @@ func new2(template=false):
 	dialog.popup_centered(Vector2i(495,605))
 
 func open_chess():
-	frame.hide()
-	current=preload("res://editor/chess_preview.gd").new()
-	add_child(current)
-	current.setup()
+	start(F.chess(),"Propiedades")
