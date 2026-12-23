@@ -63,3 +63,7 @@ En NLS 1 el campo opcional chess de proyectos 2D selecciona el tablero por turno
 ## Noel Asset Studio
 
 En NLS 1 una ficha GLB puede guardar `ambient_clip`, nombre de animación de hasta 128 caracteres. El valor predeterminado vacío mantiene la escena estática. En partida, las instancias que no son actores repiten el clip si existe. Los personajes conservan su controlador habitual. Las versiones antiguas ignoran este campo opcional. La biblioteca editable permanece fuera del NLS. El proyecto incorpora la variante GLB elegida por hash, junto con su licencia y colisiones.
+
+## Aventuras laterales 2.5D
+
+Extensión opcional de NLS 1 para documentos 2D mediante `tableau: 1`. Sin el campo se conserva el comportamiento habitual. Otras versiones de la extensión se rechazan. Cada nivel guarda su escena en `set`, incluidos panorama, diálogo, objetivo, uso del suero y lista de instancias. Cada instancia tiene cuatro referencias de articulación, numéricas para ilustraciones incorporadas o por clave del catálogo para dibujos PNG locales con hash. Los paneles y el generador usan las restricciones de runtime/tableau.gd. La partida exportada incluye los cuatro atlas WebP del motor y las piezas personalizadas referenciadas. El NLS conserva los dibujos personalizados y necesita un editor compatible para resolver los atlas integrados. No abrir estas aventuras en una edición anterior. [Guía y pruebas](TALLER_25D.md).
