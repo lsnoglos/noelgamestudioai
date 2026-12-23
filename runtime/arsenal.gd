@@ -4,10 +4,15 @@ const NAMES=["Tanqueta","Auto blindado","Auto carbonizado","Soldado","Caballero 
 const TAGS=["tanque orugas guerra militar cobertura","carro guerra militar patrulla","coche quemado accidente chatarra","humano militar aliado guardia","guerrero escudo espada","infectado escupida agarre mordida","ajedrez","fortaleza","corcel","ajedrez","ajedrez","ajedrez","arma quemadura","arma electricidad","salud mordida","balas recarga","salud alimento","cura antídoto"]
 static func search(q):
 	var result={}
+	var words=[]
+	var text=q.to_lower().replace("reyes","rey").replace("zombies","zombi")
+	for sep in [",",".","¿","?",";",":","\n"]: text=text.replace(sep," ")
+	for word in text.split(" ",false):
+		words.append(word)
+		words.append(word.trim_suffix("s"))
 	for i in NAMES.size():
-		var terms=(NAMES[i].to_lower()+" "+TAGS[i]).split(" ")
-		for term in terms:
-			if term.length()>=3 and term in Array(q.to_lower().replace("reyes","rey").replace("zombies","zombi").split(" ")).map(func(w):return w.trim_suffix(",").trim_suffix(".").trim_suffix("s")):
+		for term in (NAMES[i].to_lower()+" "+TAGS[i]).split(" "):
+			if term.length()>=3 and (term in words or term.trim_suffix("s") in words):
 				result[NAMES[i]]=TAGS[i]
 				break
 	return result
