@@ -235,6 +235,17 @@ func remove_model():
 
 func ask(text,only_area=false):
 	if pid>0 or app.game or worker or target or ai.pid>0: return report("Termina la otra operación antes de generar")
+	if not only_area and not app.flat:
+		var design=preload("res://runtime/arsenal.gd").exact(text)
+		if design:
+			revision=app.db.revision
+			level=app.idx
+			area_only=false
+			prompt=text
+			proposal={}
+			ai.usage={}
+			review({"ops":[{"tool":"model.generate","recipe":design}]})
+			return
 	if not model_path: return report("Descarga o selecciona un GGUF")
 	if ai.config.gpu>0:
 		var mem=hardware.sample()
