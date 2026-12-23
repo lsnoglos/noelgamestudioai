@@ -92,6 +92,29 @@ func run():
 	g.timer=10
 	g._process(.01)
 	assert(g.phase=="credits")
+	# Fixed-step navigation exercises collision, regular firing and ammunition.
+	seed(47)
+	g.set_process(false)
+	for i in 7:
+		g.begin(i)
+		g.advance(Vector2.ZERO)
+		for tick in 2700:
+			var dist=26.0
+			var enemy=null
+			for f in g.foes:
+				var q=g.flat(f.n)
+				if g.armed and g.hero.distance_to(q)<dist and g.clear_line(g.hero,q) and f.life>0:
+					enemy=q
+					dist=g.hero.distance_to(q)
+			if g.held!=null and tick%4==0: g.struggle(g.combo.left(1))
+			g.trigger=enemy!=null and g.ammo>0
+			g.stick=Vector2.ZERO if g.trigger else Vector2.UP
+			var dir=(enemy if g.trigger else g.target())-g.hero
+			g.yaw=atan2(dir.x,-dir.y)
+			g._process(1.0/30)
+			if g.phase!="play": break
+		assert(g.phase=="end","Ruta bloqueada "+str(i))
+		await process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(g.save_path))
 	print("PASS Leon 7 missions, grip, waves and 18 recipes")
 	quit()
