@@ -432,6 +432,16 @@ func agent():
 	prompt.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
 	prompt.custom_minimum_size.y=87
 	body.add_child(prompt)
+	if not app.flat:
+		var suggestions=VBoxContainer.new()
+		button("Buscar diseños locales sin gastar tokens",func():
+			UI.clear(suggestions)
+			var kit=preload("res://runtime/arsenal.gd")
+			var hits=kit.search(prompt.text)
+			if hits.is_empty(): UI.label(suggestions,"Sin coincidencias. Prueba tanqueta, zombi o ajedrez.",13)
+			for design in hits:
+				UI.action(suggestions,design+" · revisar diseño",s.ask.bind("Genera con Blender "+design)))
+		body.add_child(suggestions)
 	button("Generar plan",func():s.ask(prompt.text),true)
 	button("Cancelar / liberar modelo",s.cancel)
 	if s.proposal:
