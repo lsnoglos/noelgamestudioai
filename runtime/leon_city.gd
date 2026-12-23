@@ -6,7 +6,8 @@ var batches={}
 var fires=[]
 var rng=RandomNumberGenerator.new()
 var world_env
-var buildings=[]
+var flame_batch
+var flame_transforms=[]
 func block(p,s,c,angle=0.0,roll=0.0):
 	if not batches.has(c): batches[c]=[]
 	batches[c].append(Transform3D(Basis(Vector3.UP,angle)*Basis(Vector3.FORWARD,roll)*Basis.from_scale(s),p))
@@ -15,7 +16,17 @@ func bake():
 	for c in batches:
 		var m=MultiMesh.new()
 		m.transform_format=MultiMesh.TRANSFORM_3D
-		m.mesh=BoxMesh.new()
+		if c in ["494348","605758","ff8238"]:
+			var cloud=SphereMesh.new()
+			cloud.radial_segments=7
+			cloud.rings=4
+			cloud.height=1
+			cloud.radius=.51
+			m.mesh=cloud
+			if c=="ff8238":
+				flame_batch=m
+				flame_transforms=batches[c]
+		else: m.mesh=BoxMesh.new()
 		var mat=StandardMaterial3D.new()
 		mat.albedo_color=Color(c)
 		if c in ["ff8238","68fff1","ffe2a2"]:
@@ -35,14 +46,30 @@ func prop(id,p):
 	root.position=p
 	for part in Kit.recipe(id).parts:
 		var s=Vector3(part.size[0],part.size[1],part.size[2])
-		var mesh=BoxMesh.new()
-		mesh.size=s
+		var mesh
+		if part.shape=="sphere":
+			mesh=SphereMesh.new()
+			mesh.radial_segments=10
+			mesh.rings=5
+			mesh.radius=s.z*.5
+			mesh.height=s.y
+		elif part.shape=="cylinder":
+			mesh=CylinderMesh.new()
+			mesh.radial_segments=14
+			mesh.rings=1
+			mesh.top_radius=s.x*.5
+			mesh.bottom_radius=s.x*.5
+			mesh.height=s.y
+		else:
+			mesh=BoxMesh.new()
+			mesh.size=s
 		var mat=StandardMaterial3D.new()
 		mat.albedo_color=Color(part.color)
 		mesh.material=mat
 		for j in part.copies:
 			var obj=MeshInstance3D.new()
 			obj.mesh=mesh
+			if part.shape=="sphere": obj.scale.x=s.x/s.z
 			root.add_child(obj)
 			obj.position=Vector3(part.at[0],part.at[1],part.at[2])+s.y*.5*Vector3.UP+Vector3(part.step[0],part.step[1],part.step[2])*j
 	return root
@@ -96,7 +123,7 @@ func burn(p):
 	for j in 5:
 		block(p+Vector3(rng.randf()-.5,.5+j*.31,rng.randf()-.5),Vector3(.35,1.3,.38),"ff8238",0,rng.randf()-.5)
 	for j in 6:
-		block(p+Vector3(.45*j,2+j*1.22,0),Vector3.ONE*(1.3+.33*j),"494348" if j%2 else "605758",j,.47*j)
+		block(p+Vector3(.45*j,2+j*1.18,0),Vector3.ONE*(1.55+.44*j),"494348" if j%2 else "605758",j,.47*j)
 
 func build():
 	rng.seed=1729
@@ -139,7 +166,15 @@ func build():
 					for l in [-1,1]:
 						block(b+Vector3(2.6*l,2,7.56*k),Vector3(1.45,1.85,.2),"393740")
 						block(b+Vector3(3.98*k,2,4*l),Vector3(.14,2,2),"393740")
-				if rng.randf()<.27: burn(b+Vector3(0,h,1))
+				for edge in [-1,1]:
+					block(b+Vector3(0,h-.49,edge*7.72),Vector3(8,.21,.55),"f7dfb6")
+					for column in [-3.68,-1.23,1.23,3.68]:
+						block(b+Vector3(column,1.8,edge*7.69),Vector3(.22,3.62,.26),"d5c4a7")
+				if rng.randf()<.27:
+					burn(b+Vector3(0,h,1))
+					for j in 8:
+						block(b+Vector3(rng.randf_range(-3,3),.22,8.18),Vector3(.6,.5,.45),"763f37",j,j*.81)
+					block(b+Vector3(0,2.4,7.77),Vector3(3.56,.24,.15),"50372a",0,.4)
 			for j in 6:
 				block(p+Vector3(-12,.001,j*3-8),Vector3(.13,.02,1.32),"cbb690")
 				block(p+Vector3(j*3-9,.004,-12),Vector3(.12,.025,rng.randf_range(.45,2.4)),"261f26",j)
@@ -174,3 +209,12 @@ func build():
 	sign_at(Vector3(31,4,-4),"MERCADO CENTRAL")
 	for i in 3: sign_at(Vector3(17,3,-26-i*8),["EL GALLO MÁS GALLO","BANCOS","TROPICÓN"][i])
 	bake()
+
+func flicker(t,eye):
+	if not flame_batch: return
+	for j in flame_transforms.size():
+		var a=flame_transforms[j]
+		if eye.distance_squared_to(a.origin)>1300: continue
+		a.basis.y*=1.15+.48*sin(t*9+j*3.7)
+		a.origin.x+=.15*cos(t*7+j)
+		flame_batch.set_instance_transform(j,a)
