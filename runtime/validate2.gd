@@ -4,6 +4,10 @@ const ENEMIES=["patrulla","saltador","volador","perseguidor","tirador","jefe"]
 const SOLID=["suelo","móvil","bloque","rebote","puerta"]
 const ROLES=["jugador","adorno","salud","moneda","vida","escudo","velocidad","vuelo","doble","pulso","llave","trampa","bandera","salida","patrulla","saltador","volador","perseguidor","tirador","jefe","suelo","móvil","bloque","rebote","puerta"]
 static func check(d,playable):
+	if d.has("tableau"):
+		var error=preload("res://runtime/tableau.gd").validate(d)
+		if error: return error
+		playable=false
 	if d.has("chess"):
 		var c=d.chess
 		if not c is Dictionary or c.size()!=3 or not c.get("cpu") is bool: return "Ajedrez inválido"

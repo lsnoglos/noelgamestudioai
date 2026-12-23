@@ -51,6 +51,7 @@ var play_android=false
 var thumbnails={}
 var pending_thumbs=[]
 var last_save=0
+var tableau
 
 func _ready():
 	get_tree().auto_accept_quit=false
@@ -77,6 +78,14 @@ func _ready():
 	timer.timeout.connect(autosave)
 	add_child(timer)
 	timer.start()
+	if db.data.has("tableau"):
+		services.package="org.noel.luz"+db.data.id
+		tableau=preload("res://editor/tableau_editor.gd").new()
+		for child in get_children():
+			if child is Control: child.hide()
+		add_child(tableau)
+		tableau.setup(self)
+		return
 	get_window().files_dropped.connect(func(files):
 		if not game and files.size(): open_external(files[0]))
 	if not home and FileAccess.file_exists("user://recovery/last.txt"):
@@ -754,6 +763,7 @@ func stop():
 	message("Prueba finalizada · el proyecto conserva su estado")
 
 func message(s):
+	if tableau: tableau.notify_text(s)
 	console=(console+"\n"+s).right(2200)
 	if status:
 		status.text=s
@@ -766,6 +776,7 @@ func _notification(what):
 			get_tree().quit())
 
 func _unhandled_key_input(e):
+	if tableau: return tableau.shortcut(e)
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode==KEY_F5:
 			if game: stop()

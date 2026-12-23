@@ -2,7 +2,7 @@ name: Noel Studio alpha
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/ajedrez-2d-prototipo, feature/noel-asset-studio]
+    branches: [main, feature/ajedrez-2d-prototipo, feature/noel-asset-studio, feature/leon-25d]
     paths: ['.github/workflows/alpha.yml', 'scripts/alpha.sh']
 permissions:
   contents: read
@@ -59,6 +59,9 @@ jobs:
           echo "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  $cache/$package.zip" | sha512sum -c
           unzip -oq "$cache/$package.zip" -d "$cache"
           godot="$cache/$package"
+          mkdir "$cache/gallery"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 100 xvfb-run -a "$godot" --audio-driver Dummy --fixed-fps 60 --script tests/tableau_visual.gd -- "$cache/gallery" 2>&1 | tee "$cache/gallery.log"
+          if grep -E 'SCRIPT ERROR:|^FAIL ' "$cache/gallery.log"; then exit 1; fi
           timeout 260 "$godot" --headless --script tests/asset_studio.gd -- --generate 2>&1 | tee "$cache/tests.log"
           if grep -E 'ERROR:|^FAIL ' "$cache/tests.log"; then exit 1; fi
           python3 tests/asset_batch.py "$cache/cases" --blender "$NOEL_BLENDER"
@@ -66,6 +69,12 @@ jobs:
           cp scripts/BLENDER-COPYING.txt "$cache/cases/"
           cp THIRD_PARTY_NOTICES.md "$cache/cases/"
           cp scripts/Test-NoelAssets.ps1 "$cache/cases/"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Galeria-Leon
+          path: ${{ runner.temp }}/noel-assets/gallery
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: Noel-Asset-Studio-10
@@ -110,6 +119,15 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0' 'platform-tools' </dev/null
           bash scripts/alpha.sh "$RUNNER_TEMP/verified" dist
+      - name: León en 2.5D para Android y proyecto editable
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Leon-Ceniza-y-Luz
+          path: |
+            dist/LeonLuz-Android.apk
+            dist/LeonLuz.nls
+          if-no-files-found: error
+          retention-days: 30
       - name: León Ceniza y biblioteca Blender
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

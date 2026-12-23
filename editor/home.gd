@@ -48,6 +48,8 @@ func landing():
 	var left=UI.scroll_panel(h,288)
 	UI.section(left,"Crear")
 	UI.action(left,"Crear videojuego 2D",wizard.bind("2D"),true)
+	UI.action(left,"Crear aventura 2.5D",func(): start(preload("res://editor/tableau_factory.gd").create(false),"Propiedades"))
+	UI.action(left,"León · Ceniza y luz   /   2.5D",open_tableau,true)
 	UI.action(left,"Crear videojuego 3D",wizard.bind("3D"),true)
 	UI.action(left,"Abrir proyecto…",choose)
 	UI.section(left,"Plantillas y demostraciones")
@@ -267,6 +269,9 @@ func new2(template=false):
 		if not dialog.visible: dialog.queue_free())
 	add_child(dialog)
 	dialog.popup_centered(Vector2i(495,605))
+
+func open_tableau():
+	start(preload("res://editor/tableau_factory.gd").create(),"Propiedades",false)
 
 func open_chess():
 	start(F.chess(),"Propiedades")
