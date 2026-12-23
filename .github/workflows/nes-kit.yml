@@ -1,0 +1,29 @@
+name: NES Android offline kit
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/retro-studio]
+    paths: ['.github/workflows/nes-kit.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          bash retro/prepare.sh "$RUNNER_TEMP/base"
+          mkdir -p kit/build-tools/36.0.0/lib
+          if ! test -f "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar"; then sdkmanager "build-tools;36.0.0" </dev/null; fi
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" kit/build-tools/36.0.0/lib/
+          cp "$RUNNER_TEMP/base/"{classes.dex,AndroidManifest.xml} kit/
+          cd "$RUNNER_TEMP/base/runtime"
+          cp --parents data/{loader.js,emulator.min.js,emulator.min.css,compression/extract7z.js,compression/extractzip.js,cores/reports/fceumm.json,cores/fceumm-wasm.data,cores/fceumm-legacy-wasm.data} "$GITHUB_WORKSPACE/kit/"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: NES-kit
+          path: kit/
+          retention-days: 1
