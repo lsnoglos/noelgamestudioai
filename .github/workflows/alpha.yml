@@ -46,6 +46,15 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0' 'platform-tools' </dev/null
           bash scripts/alpha.sh "$RUNNER_TEMP/verified" dist
+      - name: León Ceniza y biblioteca Blender
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Leon-Ceniza
+          path: |
+            dist/LeonCeniza.apk
+            dist/CenizaGLB
+          if-no-files-found: error
+          retention-days: 30
       - name: Descargar solo el ajedrez para Android
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
