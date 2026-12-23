@@ -32,3 +32,7 @@ Noel Road Kit 1 · nueve mallas originales CC0-1.0 de scripts/roadkit.py, sin de
 ### Model Studio
 
 [Blender](https://www.blender.org/about/license/) es una descarga opcional e independiente en el equipo de edición. La distribución de Windows se verifica contra el [índice oficial 4.5](https://download.blender.org/release/Blender4.5/). El script fuente scripts/noel_model.py se distribuye bajo GPL-3.0-or-later junto con scripts/BLENDER-COPYING.txt. El autor ofrece la geometría y los materiales originales de assets/ng_*.glb bajo CC0-1.0. Recetas y huellas SHA-256 en assets/avenue.json. Ningún juego incluye el intérprete, el generador ni Blender.
+
+### León · Ceniza y luz
+
+Las cuatro láminas retablo*.webp de esta demostración son ilustraciones originales generadas para este proyecto con ChatGPT (OpenAI), sin fotografías ni recursos de juegos de terceros. Las calles, fachadas y distancias son interpretaciones artísticas. Los sonidos proceden del sintetizador del motor. No hay inferencia de imágenes durante la partida.
