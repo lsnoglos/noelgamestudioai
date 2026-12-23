@@ -55,6 +55,13 @@ func landing():
 	UI.action(left,"Noel Adventure   /   2D",open.bind("res://examples/NoelAdventure.noel"))
 	UI.action(left,"Noel Racing   /   3D",func(): start(preload("res://editor/racing.gd").create(),"Mundos"),true)
 	UI.action(left,"Noel Combat   /   3D",func(): start(preload("res://editor/combat_arena.gd").create(),"Mundos"),true)
+	UI.action(left,"León · Ceniza   /   Jugar demo",func():
+		var demo=preload("res://runtime/leon.gd").new()
+		frame.hide()
+		demo.exit_game=func():
+			demo.queue_free()
+			frame.show()
+		add_child(demo))
 	UI.action(left,"Ajedrez LR   /   2D",open_chess)
 	UI.action(left,"Bosque abandonado   /   3D",open.bind("res://examples/Bosque.noel"))
 	UI.section(left,"Recursos y sistema")
