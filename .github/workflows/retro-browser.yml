@@ -1,0 +1,20 @@
+name: Retro local browser testing
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/retro-studio]
+    paths: ['.github/workflows/retro-browser.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          npm pack --ignore-scripts @sparticuz/chromium@131.0.1
+          tar -xzf *.tgz package/bin/chromium.br package/bin/swiftshader.tar.br
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: browser
+          path: package/bin/
+          retention-days: 1
