@@ -6,6 +6,8 @@ const TYPES=["Clásico","Deportivo","Hotel","Torre","Casa","Árbol","Pino","Mont
 const COLORS=["#2093b0","#c92732","#b9684c","#43647d","#ceb882","#719c33","#417947","#596342","#513d37","#abaeb0","#cb2929","#8d613a","#edbb29","#eeeeee"]
 const DEFAULT={"kind":"Casa","floors":2,"color":"#ceb882","scale":1.0,"bend":35,"high":true}
 var current=DEFAULT.duplicate()
+const Arsenal=preload("res://runtime/arsenal.gd")
+var selected_design=0
 var brick=Geometry.wall()
 
 static func valid(r):
@@ -28,6 +30,8 @@ static func compact(prompt=""):
 
 static func matches_request(r,prompt):
 	if not valid(r): return false
+	var design=Arsenal.exact(prompt)
+	if design: return r==design
 	var schema=compact(prompt).schema.properties
 	if not r.kind in schema.kind["enum"]: return false
 	if r.kind==Geometry.KIND:
@@ -93,6 +97,9 @@ func draw(p):
 	p.button("Crear muro GLB",func():s.generate_model(brick),true)
 	if valid(item.get("recipe")) and item.recipe.kind==Geometry.KIND:
 		p.button("Regenerar composición · "+item.label,func():s.generate_model(item.recipe))
+	p.section("Biblioteca · diseños 3D")
+	UI.choice(p.body,Arsenal.NAMES,Arsenal.NAMES[selected_design],func(value): selected_design=Arsenal.NAMES.find(value))
+	p.button("Crear diseño GLB en Blender",func(): s.generate_model(Arsenal.recipe(selected_design)),true)
 	p.section("Con Qwen · composición 3D")
 	p.text("Describe el objeto, medidas y material. Combina piezas sin limitarte al catálogo. Las formas complejas tienen límites; revisa el plan antes de generar.")
 	var description=TextEdit.new()
