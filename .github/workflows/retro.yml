@@ -19,6 +19,8 @@ jobs:
         with:
           name: player
           path: ${{ runner.temp }}/player
+      - shell: pwsh
+        run: ./retro/check.ps1
   android:
     runs-on: ubuntu-24.04
     steps:
@@ -26,3 +28,11 @@ jobs:
         with:
           persist-credentials: false
       - run: bash retro/prepare.sh "$RUNNER_TEMP/kit"
+      - run: bash retro/start.sh
+      - run: bash retro/device.sh
+        timeout-minutes: 10
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Retro-Android
+          path: ${{ runner.temp }}/kit/*.png
