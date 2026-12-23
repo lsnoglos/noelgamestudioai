@@ -28,8 +28,12 @@ class RetroPlayer : Form {
             core.SetVirtualHostNameToFolderMapping("game.example",folder,CoreWebView2HostResourceAccessKind.DenyCors);
             core.NavigationStarting += (s,e) => { e.Cancel = e.Uri != "https://game.example/index.html"; };
             core.NewWindowRequested += (s,e) => { e.Handled=true; };
-            core.DocumentTitleChanged += (s,e) => {
+            core.DocumentTitleChanged += async (s,e) => {
                 if (test && core.DocumentTitle=="NOEL_RUNNING") {
+                    await System.Threading.Tasks.Task.Delay(4500);
+                    using(var image=File.Create(Path.Combine(folder,"screen.png"))) {
+                        await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,image);
+                    }
                     File.WriteAllText(Path.Combine(folder,"started.txt"), id);
                     Close();
                 }

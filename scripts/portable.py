@@ -53,6 +53,7 @@ def main():
     parser.add_argument("out",type=Path)
     parser.add_argument("--godot",default="godot")
     parser.add_argument("--probe",type=Path)
+    parser.add_argument("--retro",type=Path)
     args=parser.parse_args()
     version=subprocess.check_output([args.godot,"--version"],text=True).strip()
     if not version.startswith("4.7.2.stable"): raise ValueError(version)
@@ -77,6 +78,13 @@ def main():
             if name=="llama-server.exe" or name.startswith("LICENSE") or (name.endswith(".dll") and ("-impl" not in name or name=="llama-server-impl.dll")):
                 copy(z,name,tools/"llama"/Path(name).name)
     with zipfile.ZipFile(cache/"uv.zip") as z: copy(z,"uv.exe",tools/"uv.exe")
+    if args.retro:
+        for name in ("Player.exe", "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll",
+                     "WebView2Loader.dll", "WebView2-LICENSE.txt", "AndroidManifest.xml", "classes.dex"):
+            (tools/"retro").mkdir(exist_ok=True)
+            shutil.copyfile(args.retro/name,tools/"retro"/name)
+        shutil.copyfile(ROOT/"retro/install.ps1",tools/"retro/install.ps1")
+        shutil.copyfile(ROOT/"docs/RETRO.md",dest/"RETRO.md")
     if args.probe: shutil.copyfile(args.probe,tools/"hardware.exe")
     for script in ["scripts/install.py","scripts/noel_model.py","scripts/noel_assets.py","scripts/BLENDER-COPYING.txt","laboratory_3d/prepare.py","laboratory_3d/noel_worker.py","laboratory_3d/windows.lock"]:
         shutil.copy(ROOT/script,tools)

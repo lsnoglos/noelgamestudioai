@@ -45,6 +45,7 @@ func run():
 	DirAccess.make_dir_recursive_absolute(folder)
 	for i in 3:
 		var src=sample(i)
+		if i==2 and args.size()>=5: src=FileAccess.get_file_as_bytes(args[4])
 		var path=folder.path_join("fixture."+Cart.EXTS[i][0])
 		var f=FileAccess.open(path,FileAccess.WRITE)
 		f.store_buffer(src)

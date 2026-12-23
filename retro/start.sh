@@ -11,7 +11,8 @@ export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
 if ! test -f "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar"; then sdkmanager 'build-tools;36.0.0' </dev/null; fi
 godot="$kit/$package"
 echo "GODOT=$godot" >>"$GITHUB_ENV"
-timeout 90 "$godot" --headless --script tests/retro.gd -- "$kit/out" "$kit" "$kit/runtime/data" Android |& tee "$kit/log"
+python3 retro/diagnostic.py "$kit/blue.z64"
+timeout 90 "$godot" --headless --script tests/retro.gd -- "$kit/out" "$kit" "$kit/runtime/data" Android "$kit/blue.z64" |& tee "$kit/log"
 if grep -E 'ERROR:|^FAIL ' "$kit/log"; then exit 1; fi
 for i in 0 1 2; do
   file="$(cat "$kit/out/$i.txt")"

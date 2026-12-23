@@ -52,6 +52,9 @@ func landing():
 	UI.action(left,"León · Ceniza y luz   /   2.5D",open_tableau,true)
 	UI.action(left,"Crear videojuego 3D",wizard.bind("3D"),true)
 	UI.action(left,"Abrir proyecto…",choose)
+	UI.section(left,"Noel Retro Studio")
+	for system in 3:
+		UI.action(left,"Editar ROM · "+preload("res://editor/retro_cart.gd").SYSTEMS[system],open_retro.bind(system))
 	UI.section(left,"Plantillas y demostraciones")
 	UI.action(left,"Plataformas · plantilla",new2.bind(true))
 	UI.action(left,"Noel Adventure   /   2D",open.bind("res://examples/NoelAdventure.noel"))
@@ -275,3 +278,8 @@ func open_tableau():
 
 func open_chess():
 	start(F.chess(),"Propiedades")
+
+func open_retro(system):
+	var retro=preload("res://editor/retro_studio.gd").new()
+	retro.open(self,system)
+	return retro

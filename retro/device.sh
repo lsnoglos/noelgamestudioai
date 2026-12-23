@@ -19,10 +19,11 @@ done
 adb shell wm dismiss-keyguard
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell wm size 720x1280
-for i in 0 1; do
+for i in 0 1 2; do
   file="$(cat "$kit/out/$i.txt")"
   rom=fixture.nes
   if [[ "$i" == 1 ]]; then rom=fixture.sfc; fi
+  if [[ "$i" == 2 ]]; then rom=fixture.z64; fi
   hash=$(sha256sum "$kit/out/$rom" | cut -c1-16)
   app="org.noel.retro.r$hash"
   adb install "$file"
