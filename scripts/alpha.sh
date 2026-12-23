@@ -29,6 +29,7 @@ python3 scripts/portable.py "$cache" "$out" --godot "$godot" --probe "$cache/har
 templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
 mkdir -p "$templates"
 unzip -qoj "$cache/Godot_v4.7.2-stable_export_templates.tpz" templates/android_debug.apk templates/version.txt -d "$templates"
+# leon exercises a full walk through all seven stages with continuous fire.
 # chess_mobile checks the projected touch grid for both LAN seats and camera reset.
 export NOEL_RECIPES="$cache/recipes.json"
 for test in leon chess_rules chess_mobile chess_preview chess_project studio2 route2 gltf acceptance inspect route canvas progression menus drive journey route_ops stop_scene race_scene race_plan endurance capsules graphics models avenue wizard composition worlds lan_field lan_room lan_export editor_visual combat3d updater procedural_models; do
