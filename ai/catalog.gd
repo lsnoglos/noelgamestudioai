@@ -31,6 +31,12 @@ static func lookup(d,tools,query,limit=16):
 		if Array(words).any(func(w):return w.length()>3 and (w in name or w in spec.description.to_lower())):
 			items[name]=spec.description
 	var features={}
+	if d.get("mode")=="3D":
+		var kit=preload("res://runtime/arsenal.gd")
+		var matches=kit.search(q)
+		if matches.size(): features["diseños Blender · generar antes de usar"]=matches
+		if "zombi" in q or "apocal" in q or "fin del mundo" in q:
+			features["referencia León Ceniza"]={"lento":"escupida a distancia","rápido":"agarre y secuencia","plasma":"quemadura","electroshot":"aturdir","suministros":"recoger para recuperar salud o munición","alcance":"mecánicas de la demo, no son comandos del editor"}
 	if "audio" in q or "sonido" in q or "música" in q: features.audio=M.SOUNDS
 	if "control" in q or "tecla" in q: features.controls=d.keys
 	if "evento" in q or "regla" in q: features.events=[M.triggers(d),M.ACTIONS]
