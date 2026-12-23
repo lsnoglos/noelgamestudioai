@@ -20,5 +20,5 @@ foreach ($i in 0,1,2) {
     if (Test-Path "$game/error.txt") { Get-Content "$game/error.txt" }
     if (!(Test-Path "$game/started.txt")) { throw "Fallo al arrancar $i" }
     Copy-Item "$game/screen.png" "$env:RUNNER_TEMP/win$i.png"
-    Write-Host "PASS Player $i"
+    Write-Host "Player initialized $i"
 }

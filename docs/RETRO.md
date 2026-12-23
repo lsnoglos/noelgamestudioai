@@ -21,3 +21,7 @@ Extrae el editor Windows x64 en una carpeta nueva. En Inicio elige Editar ROM y 
 ## Pruebas
 
 Ejecuta `godot --headless --script tests/retro.gd` y `godot --headless --script tests/retro_ui.gd` con un perfil temporal. El flujo retro.yml compila los dos reproductores, instala el motor en directorios efímeros y utiliza programas de diagnóstico originales. El diagnóstico azul de N64 usa IPL3 de [libdragon](https://github.com/DragonMinded/libdragon/tree/e356bf3f56f7afbf7e5246329562f145965cfdfc/boot), bajo Unlicense. La señal de inicio del motor por sí sola no demuestra que el cartucho haya ejecutado una pantalla correcta. Las pruebas en hardware físico quedan separadas.
+
+### Estado de la prueba interactiva
+
+NES y SNES mostraron los colores de diagnóstico en Windows y Android virtual. No se ha validado una partida completa. N64 permite importar y empaquetar, pero falló la prueba de vídeo en ambos destinos. Windows registró un desbordamiento de pila en WebAssembly. El flujo compara capturas con los colores de prueba mediante retro/frames.py. La ausencia de imagen esperada en NES o SNES detiene la compilación. Para N64 se emite una advertencia mientras continúe experimental.

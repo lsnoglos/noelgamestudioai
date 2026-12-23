@@ -39,6 +39,8 @@ jobs:
           path: ${{ runner.temp }}/player
       - shell: pwsh
         run: ./retro/check.ps1
+      - run: python -m pip install Pillow==11.3.0
+      - run: python retro/frames.py "${{ runner.temp }}/win"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -69,6 +71,8 @@ jobs:
           if grep -E 'SCRIPT ERROR|^FAIL' "$RUNNER_TEMP/ui.log"; then exit 1; fi
       - run: bash retro/device.sh
         timeout-minutes: 10
+      - run: python -m pip install Pillow==11.3.0
+      - run: python retro/frames.py "${{ runner.temp }}/kit/"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
