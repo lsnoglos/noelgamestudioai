@@ -39,7 +39,7 @@ class RetroPlayer : Form {
                         console[kind]=(...args)=>{ note(args.join(' ')); old.apply(console,args); };
                     }
                     note('WebGL2: '+!!document.createElement('canvas').getContext('webgl2'));
-                    addEventListener('error', e=>note(e.message));
+                    addEventListener('error', e=>note(e.message+' '+e.error?.stack));
                     setTimeout(()=>note(document.body.innerText),12000);
                 })()");
             }
