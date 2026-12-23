@@ -1,0 +1,28 @@
+name: Noel Retro Studio
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/retro-studio]
+    paths: ['retro/**','editor/retro*.gd','exporters/retro*.gd','tests/retro*.gd','.github/workflows/retro.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: ./retro/windows.ps1 "$env:RUNNER_TEMP/player"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: player
+          path: ${{ runner.temp }}/player
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash retro/prepare.sh "$RUNNER_TEMP/kit"

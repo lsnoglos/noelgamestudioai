@@ -1,0 +1,48 @@
+using System;
+using System.IO;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+class RetroPlayer : Form {
+    readonly WebView2 web = new WebView2();
+    readonly string folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "game");
+    readonly bool test;
+    RetroPlayer(bool check) {
+        test = check;
+        Width = 1100; Height = 740;
+        Text = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
+        web.Dock = DockStyle.Fill;
+        Controls.Add(web);
+        Shown += Boot;
+    }
+    async void Boot(object sender, EventArgs evt) {
+        try {
+            string id = File.ReadAllText(Path.Combine(folder,"id.txt")).Trim();
+            if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^[0-9a-f]{64}$"))
+                throw new InvalidDataException("Identificador incorrecto.");
+            var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"NoelRetro",id);
+            var env = await CoreWebView2Environment.CreateAsync(null, data);
+            await web.EnsureCoreWebView2Async(env);
+            var core = web.CoreWebView2;
+            core.SetVirtualHostNameToFolderMapping("game.example",folder,CoreWebView2HostResourceAccessKind.DenyCors);
+            core.NavigationStarting += (s,e) => { e.Cancel = e.Uri != "https://game.example/index.html"; };
+            core.NewWindowRequested += (s,e) => { e.Handled=true; };
+            core.DocumentTitleChanged += (s,e) => {
+                if (test && core.DocumentTitle=="NOEL_RUNNING") {
+                    File.WriteAllText(Path.Combine(folder,"started.txt"), id);
+                    Close();
+                }
+            };
+            core.Navigate("https://game.example/index.html");
+        } catch (Exception e) {
+            if (!test) MessageBox.Show("Comprueba Microsoft Edge WebView2 Runtime. " + e.Message);
+            else File.WriteAllText(Path.Combine(folder,"error.txt"),e.Message);
+            Close();
+        }
+    }
+    [STAThread] static void Main(string[] args) {
+        Application.EnableVisualStyles();
+        Application.Run(new RetroPlayer(args.Length==1 && args[0]=="--check"));
+    }
+}
