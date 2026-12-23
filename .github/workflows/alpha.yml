@@ -2,7 +2,7 @@ name: Noel Studio alpha
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/ajedrez-2d-prototipo]
+    branches: [main, feature/ajedrez-2d-prototipo, feature/noel-asset-studio]
     paths: ['.github/workflows/alpha.yml', 'scripts/alpha.sh']
 permissions:
   contents: read
@@ -17,6 +17,55 @@ jobs:
       - name: Verify Windows PowerShell update and rollback before building packages
         shell: pwsh
         run: python tests/update_windows.py
+  asset-studio:
+    if: github.ref == 'refs/heads/feature/noel-asset-studio'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install verified Blender 4.5.13 LTS for real geometry integration tests
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          version=blender-4.5.13
+          archive="$version-linux-x64.tar.xz"
+          base=https://download.blender.org/release/Blender4.5
+          # Pin the known release digest: downloading the separate checksum file
+          # returned HTTP 403 on a GitHub runner. An altered archive still fails closed.
+          digest=da4e69b06b75b9e642d106496c50e7e240218b411d2f6e18271c1d1d819cef91
+          curl -fsSL --retry 3 "$base/$archive" -o "$archive"
+          printf '%s  %s\n' "$digest" "$archive" | sha256sum -c -
+          tar -xf "$archive"
+          blender="$RUNNER_TEMP/$version-linux-x64/blender"
+          "$blender" --background --factory-startup --python-exit-code 1 --python-expr "import bpy, numpy; assert bpy.app.version == (4,5,13); assert hasattr(bpy.ops.export_scene, 'gltf'); print(numpy.__version__)"
+          echo "NOEL_BLENDER=$blender" >> "$GITHUB_ENV"
+          echo "$(dirname "$blender")" >> "$GITHUB_PATH"
+      - name: Generate original models and reimport both variants in Godot
+        run: |
+          set -euo pipefail
+          cache="$RUNNER_TEMP/noel-assets"
+          mkdir -p "$cache"
+          package=Godot_v4.7.2-stable_linux.x86_64
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$package.zip" -o "$cache/$package.zip"
+          echo "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  $cache/$package.zip" | sha512sum -c
+          unzip -oq "$cache/$package.zip" -d "$cache"
+          godot="$cache/$package"
+          timeout 260 "$godot" --headless --script tests/asset_studio.gd -- --generate 2>&1 | tee "$cache/tests.log"
+          if grep -E 'ERROR:|^FAIL ' "$cache/tests.log"; then exit 1; fi
+          python3 tests/asset_batch.py "$cache/cases" --blender "$NOEL_BLENDER"
+          "$godot" --headless --script tests/asset_import.gd -- "$cache/cases"
+          cp scripts/BLENDER-COPYING.txt "$cache/cases/"
+          cp THIRD_PARTY_NOTICES.md "$cache/cases/"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Noel-Asset-Studio-10
+          path: |
+            ${{ runner.temp }}/noel-assets/cases
+            !${{ runner.temp }}/noel-assets/cases/**/run.log
+          if-no-files-found: error
+          retention-days: 30
   build:
     needs: updater-check
     runs-on: ubuntu-24.04

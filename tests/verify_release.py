@@ -80,7 +80,7 @@ def verify(folder):
             check(all("assets/assets/"+key+"_hdr.png.bytes" in apk.namelist() for key in ("sky", "dusk")), "Environment")
             check(not any("blender" in k.lower() or k.endswith(".py") for k in apk.namelist()), "Editor dependencies")
             with ZipFile(folder / "NoelGameStudioAI-Win64.zip") as bundle:
-                for item in ("noel_model.py", "BLENDER-COPYING.txt"):
+                for item in ("noel_model.py", "noel_assets.py", "BLENDER-COPYING.txt"):
                     check(bundle.getinfo("NoelGameStudioAI/tools/" + item).file_size > 0, item)
         check(set(game) == fields | {"assets"}, "APK fields")
         for key in fields:

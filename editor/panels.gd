@@ -118,7 +118,9 @@ func draw():
 			section("Cambios recientes")
 			for h in d.history.slice(-6): text(h.change)
 		"Gráficos": graphics_panel.draw(self)
-		"Modelos 3D": model_studio.draw(self)
+		"Modelos 3D":
+			button("Noel Asset Studio",open_asset_studio,true)
+			model_studio.draw(self)
 		"Cápsulas": capsules.draw(self)
 		"Multijugador": preload("res://editor/lan_panel.gd").draw(self)
 		"Mundos": world_options()
@@ -182,6 +184,7 @@ func draw():
 		"Audio": audio_page()
 		"Recursos 3D": resources()
 		"Laboratorio 3D":
+			button("Noel Asset Studio",open_asset_studio,true)
 			text("TripoSR · una imagen centrada, preferiblemente con fondo transparente. Las zonas ocultas son estimaciones.")
 			if not FileAccess.file_exists(s.python) or not FileAccess.file_exists(s.lab_script):
 				button("Instalar laboratorio TripoSR",func():app.confirm("Descargar Python, PyTorch, TripoSR y pesos localmente. Requiere varios GB. ¿Continuar?",s.install.bind("TripoSR")),true)
@@ -532,3 +535,6 @@ func settings_page():
 	button("Instalar Java y Android",func():app.confirm("Al continuar aceptas la licencia del SDK Android enlazada en Configuración y la instalación local de Temurin 17. ¿Continuar?",s.install.bind("Android")))
 	button("Instalar TripoSR",func():app.confirm("Descargar TripoSR, Python, PyTorch y pesos en este equipo. Requiere varios GB. ¿Continuar?",s.install.bind("TripoSR")))
 	feedback()
+
+func open_asset_studio():
+	preload("res://editor/asset_studio.gd").new().open(app)

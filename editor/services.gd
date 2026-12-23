@@ -1,5 +1,6 @@
 extends Node
 const Studio=preload("res://editor/model_studio.gd")
+var foundry=preload("res://editor/asset_bank.gd").new()
 var recipe={}
 var model_source=""
 var render_revision=-1
@@ -263,6 +264,9 @@ func ask(text,only_area=false):
 	app.tools.area_scope=-1
 
 func review(value):
+	if foundry.stage=="design":
+		foundry.design_ready(self,value)
+		return
 	if revision!=app.db.revision or level!=app.idx:
 		agent_log="El proyecto cambió. Genera una propuesta nueva."
 		return
@@ -358,6 +362,7 @@ func export_game(folder):
 	report("Preparando "+platform)
 
 func cancel():
+	foundry.stop()
 	if worker: build.cancel()
 	if target:
 		request.cancel_request()
@@ -381,7 +386,8 @@ func _process(_dt):
 	if pid>0 and not OS.is_process_running(pid):
 		var code=OS.get_process_exit_code(pid)
 		pid=-1
-		if job=="GLB":
+		if job=="AssetStudio": foundry.completed(self,code)
+		elif job=="GLB":
 			if render_revision!=app.db.revision or render_project!=app.db.data.id or app.game: report("El proyecto cambió. Repite la generación.")
 			elif code==0 and FileAccess.file_exists(lab_output): import_glb(lab_output,Studio.meta(recipe))
 			else: report("Blender no generó el GLB · "+str(code))
@@ -393,6 +399,7 @@ func _process(_dt):
 				report("Fallo de reconstrucción · "+(FileAccess.get_file_as_string(err).right(240) if FileAccess.file_exists(err) else str(code)))
 		else: report("Instalación terminada" if code==0 else "Falló "+job+" · revisa tools/install.log")
 		if job=="Blender" and app.page=="Modelos 3D": app.panel.draw()
+	foundry.tick(self)
 	if is_instance_valid(progress):
 		var text=info
 		if target: text="Descargando · %.1f MB"%((offset+request.get_downloaded_bytes())/1048576.0)

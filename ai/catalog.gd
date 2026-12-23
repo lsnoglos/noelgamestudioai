@@ -5,10 +5,11 @@ static func lookup(d,tools,query,limit=16):
 	var q=query.to_lower()
 	var words=q.replace(","," ").replace("."," ").split(" ",false)
 	var ranked=[]
+	var concepts=preload("res://editor/asset_plan.gd")
 	for k in d.assets:
 		var e=d.assets[k]
 		var tags=(k+" "+e.label+" "+e.role+" "+e.get("tags","")).to_lower()
-		var score=0
+		var score=concepts.score(q,tags)*2 if d.get("mode")=="3D" else 0
 		for term in words:
 			if term.length()<3: continue
 			if term==k or term==e.label.to_lower(): score+=12
@@ -32,6 +33,10 @@ static func lookup(d,tools,query,limit=16):
 			items[name]=spec.description
 	var features={}
 	if d.get("mode")=="3D":
+		var bank=preload("res://editor/asset_bank.gd")
+		var saved=bank.folder_entries("user://asset_studio/versions",query,4)
+		if saved:
+			features["Asset Studio · importar antes de colocar"]=saved.map(func(row):return [str(row.record.label).left(60),row.record.kind])
 		var kit=preload("res://runtime/arsenal.gd")
 		var matches=kit.search(q)
 		if matches.size(): features["diseños Blender · generar antes de usar"]=matches

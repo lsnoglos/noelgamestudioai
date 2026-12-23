@@ -35,7 +35,7 @@ function Hash([string]$p) {
 function ManagedPath([string]$rel) {
     if ($rel -notmatch '^[A-Za-z0-9_ ./()+-]+$' -or $rel -match '(^|/)\.{1,2}(/|$)' -or $rel -match '//' -or $rel.StartsWith('/')) { throw "Invalid path: $rel" }
     if ($rel -notin @('NoelGameStudioAI.exe','NoelGameStudioAI.pck','NoelUpdate.ps1','THIRD_PARTY_NOTICES.md','INICIO.md','version.json') -and
-        $rel -notmatch '^tools/(Godot\.exe|_sc_|uv\.exe|hardware\.exe|install\.py|noel_model\.py|BLENDER-COPYING\.txt|prepare\.py|noel_worker\.py|windows\.lock|templates/[A-Za-z0-9_.-]+|llama/[A-Za-z0-9_.-]+)$' -and
+        $rel -notmatch '^tools/(Godot\.exe|_sc_|uv\.exe|hardware\.exe|install\.py|noel_model\.py|noel_assets\.py|BLENDER-COPYING\.txt|prepare\.py|noel_worker\.py|windows\.lock|templates/[A-Za-z0-9_.-]+|llama/[A-Za-z0-9_.-]+)$' -and
         $rel -notmatch '^licenses/[A-Za-z0-9_ ./()+-]+$') { throw "Unmanaged path: $rel" }
     $p=$root
     foreach ($part in $rel.Split('/')) {
