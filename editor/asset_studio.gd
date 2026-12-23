@@ -39,7 +39,7 @@ var component
 var accent
 var apply_color
 var art_label
-var picker
+var loop_clip
 
 func open(app):
 	s=app.services
@@ -116,6 +116,8 @@ func _ready():
 	clips=UI.stretch(UI.row(tools))
 	details=UI.label(mid,"Selecciona una versión o genera un diseño nuevo.",14,UI.DIM,true)
 	controls=UI.row(mid)
+	loop_clip=UI.check(mid,"Repetir el clip seleccionado en la partida",false,func(_v):pass)
+	loop_clip.hide()
 	insert=UI.action(mid,"Incorporar al proyecto",include_asset,true)
 	insert.disabled=true
 	var right=UI.scroll_panel(row,242)
@@ -251,6 +253,8 @@ func inspect(folder):
 	details.text="%s   ·   %d triángulos   ·   %d clips   ·   %.2f × %.2f × %.2f m"%[version().to_upper(),v.faces,v.godot_clips.size(),record.meters[0],record.meters[1],record.meters[2]]
 	UI.clear(clips)
 	UI.clear(controls)
+	loop_clip.visible=not v.godot_clips.is_empty() and record.meta.role not in ["enemigo","jugador"]
+	loop_clip.button_pressed=false
 	if v.godot_clips:
 		var items=["Detener"]+v.godot_clips
 		UI.choice(clips,items,"Detener",viewer.play)
@@ -285,7 +289,13 @@ func restore(job,folder):
 func include_asset():
 	if not local_folder or not Bank.intact(local_folder,current): return
 	if s.app.game or s.worker: bank.notice="Finaliza la prueba o exportación"; return
-	s.import_glb(local_folder.path_join(version()+".glb"),current.meta)
+	var meta=current.meta.duplicate(true)
+	if loop_clip.visible and loop_clip.button_pressed:
+		if not viewer.player or not viewer.player.is_playing():
+			bank.notice="Selecciona primero un clip para repetir"
+			return
+		meta.ambient_clip=viewer.player.current_animation
+	s.import_glb(local_folder.path_join(version()+".glb"),meta)
 	queue_free()
 
 func _process(_dt):

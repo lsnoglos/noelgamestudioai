@@ -81,6 +81,8 @@ func spawn(d,obj,root,playing):
 	nodes[obj.id]=body
 	place(obj)
 	if actor: Library.animate(body,obj,"idle")
+	elif playing and entry.get("ambient_clip","")!="":
+		Library.animate(body,{"animations":{"idle":entry.ambient_clip}},"idle")
 
 func place(obj):
 	if not nodes.has(obj.id): return

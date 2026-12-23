@@ -59,3 +59,7 @@ La muestra pública conserva `racing.save_id` de Alpha 6. El archivo de partida 
 ## Ajedrez LR
 
 En NLS 1 el campo opcional chess de proyectos 2D selecciona el tablero por turnos. Incluye palette (entero 0 a 2), level (entero 0 a 10) y cpu (booleano). Se crea con café, nivel 6 y computadora. Sin ese campo continúa el juego de plataformas. No incluye ejecutables ni rutas. Se requiere un editor compatible para jugar esta modalidad.
+
+## Noel Asset Studio
+
+En NLS 1 una ficha GLB puede guardar `ambient_clip`, nombre de animación de hasta 128 caracteres. El valor predeterminado vacío mantiene la escena estática. En partida, las instancias que no son actores repiten el clip si existe. Los personajes conservan su controlador habitual. Las versiones antiguas ignoran este campo opcional. La biblioteca editable permanece fuera del NLS. El proyecto incorpora la variante GLB elegida por hash, junto con su licencia y colisiones.

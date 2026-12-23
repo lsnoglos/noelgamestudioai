@@ -20,6 +20,7 @@ for kind in args.cases:
     if kind not in "king robot stretcher tree wreck colonial cathedral knight zombie tank".split(): raise ValueError(kind)
     folder=Path(tempfile.mkdtemp(prefix=kind+"-",dir=base))
     job=dict(kind=kind,style="natural",quality=0)
+    job.update(author="Noel Asset Studio",license="CC0-1.0")
     if kind in ("knight","zombie"):
         data=kit["knight" if kind=="knight" else "barbarian"]
         source=ROOT/"assets"/data["file"]
@@ -27,6 +28,7 @@ for kind in args.cases:
         shutil.copyfile(source,folder/"source.glb")
         job.update({k:data[k] for k in ("license","author","source")})
     (folder/"job.json").write_text(json.dumps(job),encoding="utf8")
+    print("Generating",kind,flush=True)
     with open(folder/"run.log","wb") as log:
         subprocess.run([args.blender,"-b","--factory-startup","-t","4","--disable-autoexec","--python-exit-code","1","--python",str(ROOT/"scripts/noel_assets.py"),"--",str(folder)],stdout=log,stderr=subprocess.STDOUT,timeout=360,check=True)
     report=json.loads((folder/"report.json").read_text(encoding="utf8"))

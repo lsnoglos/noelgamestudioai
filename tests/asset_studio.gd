@@ -60,8 +60,17 @@ func run():
 		bank.enqueue("Prueba","custom","natural",0,[],{"plan":plan})
 		if not verify(not bank.queue and bank.last==rec.dir,"Caché verificada"): return
 		var n=app.db.data.assets.size()
-		s.import_glb(rec.dir.path_join("android.glb"),rec.record.meta)
+		var meta=rec.record.meta.duplicate(true)
+		meta.ambient_clip=rec.record.versions.android.godot_clips[0]
+		s.import_glb(rec.dir.path_join("android.glb"),meta)
 		if not verify(app.db.data.assets.size()==n+1,"Añadir al proyecto"): return
+		var world=preload("res://runtime/world.gd").new()
+		root.add_child(world)
+		var entry=app.db.data.assets[app.panel.asset_key]
+		var obj=Bank.Model.instance(app.panel.asset_key,entry,3,3)
+		world.spawn(app.db.data,obj,app.db.root,true)
+		if not verify(Bank.Lib.animator(world.nodes[obj.id]).is_playing(),"Clip en mundo jugable"): return
+		world.queue_free()
 		var path=bank.root.path_join("test.nls")
 		if not verify(app.db.save(path),"Guardar proyecto NLS"): return
 		var db=preload("res://editor/storage.gd").new()

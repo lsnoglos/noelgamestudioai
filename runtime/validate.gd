@@ -37,6 +37,7 @@ static func check_project(d):
 		if not entry is Dictionary or not entry.get("tags","") is String or not entry.get("author","") is String or not entry.get("local",false) is bool or not string_keys(entry,["label","license","sha256","file"]): return "Ficha de recurso incompleta"
 		if entry.sha256.length()!=64 or not entry.sha256.is_valid_hex_number(false): return "Hash de recurso inválido"
 		if entry.get("local",false) and entry.file.get_basename()!=entry.sha256: return "Referencia local inválida"
+		if not entry.get("ambient_clip","") is String or entry.get("ambient_clip","").length()>128: return "Clip ambiental inválido"
 		if not entry.get("boxes",[]) is Array or entry.get("boxes",[]).size()>128: return "Colisiones inválidas"
 		for box in entry.get("boxes",[]):
 			if not box is Array or box.size()!=6: return "Colisión incompleta"

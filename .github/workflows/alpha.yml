@@ -35,7 +35,14 @@ jobs:
           # Pin the known release digest: downloading the separate checksum file
           # returned HTTP 403 on a GitHub runner. An altered archive still fails closed.
           digest=da4e69b06b75b9e642d106496c50e7e240218b411d2f6e18271c1d1d819cef91
-          curl -fsSL --retry 3 "$base/$archive" -o "$archive"
+          for host in "$base" https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.5 https://mirrors.nju.edu.cn/blender/release/Blender4.5 https://mirrors.zju.edu.cn/blender/release/Blender4.5; do
+            if curl -fsSL --connect-timeout 10 --max-time 150 --retry 1 "$host/$archive" -o "$archive.part"; then
+              printf '%s  %s\n' "$digest" "$archive.part" | sha256sum -c -
+              mv "$archive.part" "$archive"
+              break
+            fi
+          done
+          test -s "$archive"
           printf '%s  %s\n' "$digest" "$archive" | sha256sum -c -
           tar -xf "$archive"
           blender="$RUNNER_TEMP/$version-linux-x64/blender"
@@ -58,6 +65,7 @@ jobs:
           "$godot" --headless --script tests/asset_import.gd -- "$cache/cases"
           cp scripts/BLENDER-COPYING.txt "$cache/cases/"
           cp THIRD_PARTY_NOTICES.md "$cache/cases/"
+          cp scripts/Test-NoelAssets.ps1 "$cache/cases/"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: Noel-Asset-Studio-10
@@ -84,7 +92,14 @@ jobs:
           # Pin the known release digest: downloading the separate checksum file
           # returned HTTP 403 on a GitHub runner. An altered archive still fails closed.
           digest=da4e69b06b75b9e642d106496c50e7e240218b411d2f6e18271c1d1d819cef91
-          curl -fsSL --retry 3 "$base/$archive" -o "$archive"
+          for host in "$base" https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.5 https://mirrors.nju.edu.cn/blender/release/Blender4.5 https://mirrors.zju.edu.cn/blender/release/Blender4.5; do
+            if curl -fsSL --connect-timeout 10 --max-time 150 --retry 1 "$host/$archive" -o "$archive.part"; then
+              printf '%s  %s\n' "$digest" "$archive.part" | sha256sum -c -
+              mv "$archive.part" "$archive"
+              break
+            fi
+          done
+          test -s "$archive"
           printf '%s  %s\n' "$digest" "$archive" | sha256sum -c -
           tar -xf "$archive"
           blender="$RUNNER_TEMP/$version-linux-x64/blender"

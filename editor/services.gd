@@ -129,7 +129,7 @@ func import_glb(path:String,meta={}):
 			return
 	var entry={"file":name,"original":path.get_file(),"label":path.get_file().get_basename(),"role":"adorno","local":true,"author":"","source":"local","license":"Sin confirmar","sha256":name.get_basename(),"date":Time.get_date_string_from_system()}
 	entry.merge(bank.metadata,true)
-	for k in ["label","role","license","author","source","tags","original","recipe","version","boxes"]:
+	for k in ["label","role","license","author","source","tags","original","recipe","version","boxes","ambient_clip"]:
 		if meta.has(k): entry[k]=meta[k]
 	d.assets[key]=entry
 	if entry.has("recipe"):
