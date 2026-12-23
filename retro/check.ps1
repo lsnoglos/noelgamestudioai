@@ -11,10 +11,12 @@ if ($LASTEXITCODE) {throw "IPL3"}
 & "$kit/Godot_v4.7.2-stable_win64_console.exe" --headless --script tests/retro.gd -- $rom $kit "$kit/runtime/data" Windows "$kit/blue.z64"
 if ($LASTEXITCODE) {throw "Godot test"}
 foreach ($i in 0,1,2) {
+    if ($i -eq 2) { $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--use-angle=swiftshader" }
     $exe=Get-Content "$rom/$i.txt"
     $game=Join-Path (Split-Path $exe) game
     $process=Start-Process -FilePath $exe -ArgumentList '--check' -PassThru
     if (!$process.WaitForExit(65000)) { $process.Kill() }
+    if (Test-Path "$game/browser.log") {Get-Content "$game/browser.log" | Select-Object -Last 24}
     if (Test-Path "$game/error.txt") { Get-Content "$game/error.txt" }
     if (!(Test-Path "$game/started.txt")) { throw "Fallo al arrancar $i" }
     Copy-Item "$game/screen.png" "$env:RUNNER_TEMP/win$i.png"

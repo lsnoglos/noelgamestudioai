@@ -28,6 +28,21 @@ class RetroPlayer : Form {
             core.SetVirtualHostNameToFolderMapping("game.example",folder,CoreWebView2HostResourceAccessKind.DenyCors);
             core.NavigationStarting += (s,e) => { e.Cancel = e.Uri != "https://game.example/index.html"; };
             core.NewWindowRequested += (s,e) => { e.Handled=true; };
+            if (test) {
+                core.WebMessageReceived += (s,e) => {
+                    File.AppendAllText(Path.Combine(folder,"browser.log"),e.WebMessageAsJson + Environment.NewLine);
+                };
+                await core.AddScriptToExecuteOnDocumentCreatedAsync(@"(function(){
+                    const note = text => window.chrome.webview.postMessage(String(text).slice(0,350));
+                    for(const kind of ['log','warn','error']) {
+                        const old = console[kind];
+                        console[kind]=(...args)=>{ note(args.join(' ')); old.apply(console,args); };
+                    }
+                    note('WebGL2: '+!!document.createElement('canvas').getContext('webgl2'));
+                    addEventListener('error', e=>note(e.message));
+                    setTimeout(()=>note(document.body.innerText),12000);
+                })()");
+            }
             core.DocumentTitleChanged += async (s,e) => {
                 if (test && core.DocumentTitle=="NOEL_RUNNING") {
                     await System.Threading.Tasks.Task.Delay(4500);
