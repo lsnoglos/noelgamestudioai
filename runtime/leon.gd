@@ -243,6 +243,7 @@ func fire():
 	var best=null
 	var dist=28.0
 	for f in foes:
+		if f.life<=0: continue
 		var delta2=flat(f.n)-hero
 		var depth=delta2.dot(forward())
 		if depth>0 and depth<dist and absf(delta2.cross(forward()))<.81+.1*depth and clear_line(hero,flat(f.n)):
@@ -292,6 +293,7 @@ func combat(dt):
 			n.rotation.z=.17*sin(clock*43)
 			if f.burn<=0 and f.shock<=0:
 				n.rotation.z=0
+				if f.life>0: Lib.animate(n,{"animations":M.ANIMS},"run" if f.fast else "walk")
 				if f.life<=0:
 					foes.erase(f)
 					killed+=1
@@ -391,6 +393,7 @@ func _process(dt):
 	size2=get_viewport_rect().size
 	dt=minf(dt,.066)
 	clock+=dt
+	city.flicker(clock,cam.position)
 	timer+=dt
 	cooldown-=dt
 	flash-=dt
@@ -410,8 +413,13 @@ func _process(dt):
 	elif phase=="play":
 		tick(dt)
 	elif phase=="end":
-		if stage==3: cam.rotation.y=lerpf(cam.rotation.y,-PI*.5,dt*2)
-		if stage==4: cam.rotation.x=lerpf(cam.rotation.x,-1.0,dt)
+		if stage in [1,2,3,4,5] and timer<1.55:
+			var mark=City.Sites[stage]+Vector2(8,-4)
+			var focus=v(mark,4.7 if stage==5 else 1.75)
+			cam.look_at(focus)
+			if stage in [1,2,5]: cam.position=cam.position.move_toward(v(mark+Vector2(0,1.2),1.58),dt*5.2)
+		if stage==3 and timer>=1.55: cam.rotation.y=lerpf(cam.rotation.y,-PI*.5,dt*2)
+		if stage==4 and timer>=1.55: cam.rotation.x=lerpf(cam.rotation.x,-1.0,dt)
 		if stage==6:
 			cam.position+=Vector3(0,dt*2,dt*2)
 			cam.look_at(sprayer.position+Vector3.UP*3)
@@ -454,6 +462,9 @@ func _draw():
 	var mint=Color("69f4d8")
 	var gold=Color("ffd493")
 	if phase=="play":
+		for j in 36:
+			var ash=Vector2(fposmod(j*271+clock*31+sin(j+clock)*12,w),fposmod(j*131+clock*43,h))
+			draw_circle(ash,1.5,Color("ffe1ac88"))
 		for p in pickups:
 			var top=p.n.position+Vector3.UP*1.2
 			if not cam.is_position_behind(top) and flat(p.n).distance_to(hero)<17:
