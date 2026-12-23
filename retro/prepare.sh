@@ -15,7 +15,7 @@ cp "$out/dex/classes.dex" "$out/classes.dex"
 curl -fsSL --retry 3 https://github.com/EmulatorJS/EmulatorJS/releases/download/v4.2.3/4.2.3.7z -o "$out/data.7z"
 echo "07d451bc06fa3ad04ab30d9b94eb63ac34ad0babee52d60357b002bde8f3850b  $out/data.7z" | sha256sum -c
 7z x -y -o"$out/runtime" "$out/data.7z" >/dev/null
-find "$out/runtime" -type f | grep -E 'loader.js|fceumm|mupen64|snes9x|compression/|emulator.min' | head -60
+find "$out/runtime" -type f | grep -E 'loader.js|fceumm|parallel_n64|snes9x|compression/|emulator.min' | head -60
 python3 - "$out" <<'PY'
 import sys, pathlib
 p=pathlib.Path(sys.argv[1])/'AndroidManifest.xml'

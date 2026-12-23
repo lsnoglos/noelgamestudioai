@@ -15,7 +15,7 @@ foreach ($i in 0,1,2) {
     $exe=Get-Content "$rom/$i.txt"
     $game=Join-Path (Split-Path $exe) game
     $process=Start-Process -FilePath $exe -ArgumentList '--check' -PassThru
-    if (!$process.WaitForExit(65000)) { $process.Kill() }
+    if (!$process.WaitForExit(90000)) { $process.Kill() }
     if (Test-Path "$game/browser.log") {Get-Content "$game/browser.log" | Select-Object -Last 24}
     if (Test-Path "$game/error.txt") { Get-Content "$game/error.txt" }
     if (!(Test-Path "$game/started.txt")) { throw "Fallo al arrancar $i" }

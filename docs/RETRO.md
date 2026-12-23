@@ -16,7 +16,7 @@ Extrae el editor Windows x64 en una carpeta nueva. En Inicio elige Editar ROM y 
 - Nintendo 64 .z64, .v64 y .n64. Identifica el orden de bytes sin transformar el contenido guardado. Máximo 64 MiB.
 - La vista hexadecimal utiliza direcciones del archivo, no de la CPU. Ir acepta desplazamientos hexadecimales sin prefijo. Aplicar cambia un byte. Hay hasta 4096 ediciones y deshacer. Guardar copia genera una nueva carpeta y verifica el SHA-256 de origen y de salida.
 - No se interpretan mapas, rutinas ni personajes. No se corrigen automáticamente CRC internos. Las ROM modificadas pueden dejar de arrancar. No se transfieren partidas previas, BIOS ni periféricos. Las variantes con distinta huella tienen almacenamiento separado. El empaquetado no garantiza fidelidad, compatibilidad, rapidez o guardado en todos los juegos.
-- [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS/tree/v4.2.3) ejecuta FCEUmm, Snes9x y Mupen64Plus-Next en WebAssembly. El APK usa WebView con recursos locales sin permiso de Internet. El EXE usa WebView2 con carpeta virtual. No hay recompilación del cartucho a instrucciones ARM o x86. N64 es especialmente sensible a WebGL, GPU y controladores.
+- [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS/tree/v4.2.3) ejecuta FCEUmm, Snes9x y ParaLLEl N64 en WebAssembly. El APK usa WebView con recursos locales sin permiso de Internet. El EXE usa WebView2 con carpeta virtual. No hay recompilación del cartucho a instrucciones ARM o x86. N64 es especialmente sensible a WebGL, GPU y controladores.
 
 ## Pruebas
 

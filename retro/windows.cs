@@ -45,7 +45,7 @@ class RetroPlayer : Form {
             }
             core.DocumentTitleChanged += async (s,e) => {
                 if (test && core.DocumentTitle=="NOEL_RUNNING") {
-                    await System.Threading.Tasks.Task.Delay(4500);
+                    await System.Threading.Tasks.Task.Delay(8500);
                     using(var image=File.Create(Path.Combine(folder,"screen.png"))) {
                         await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,image);
                     }

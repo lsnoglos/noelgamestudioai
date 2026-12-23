@@ -24,7 +24,8 @@ for offset, word in [(4,0x200000),(8,320),(12,2),(20,0x03e52239),
                      (24,525),(28,0xc15),(32,0x0c150c15),(36,0x006c02ec),
                      (40,0x002501ff),(44,0x000e0204),(48,512),(52,1024),(0,0x3202)]:
     code.extend([0x3c090000 | (word >> 16), 0x35290000 | (word & 65535), 0xad090000 | offset])
-code.extend([0x1000ffff, 0])
+# Poll the scan line and acknowledge the VI interrupt, avoiding an idle branch.
+code.extend([0x8d0a0010, 0xad000010, 0x1000fffd, 0])
 rom = header + struct.pack(f">{len(code)}I", *code)
 pathlib.Path(sys.argv[1]).write_bytes(rom.ljust(2**21, b"\0"))
 

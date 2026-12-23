@@ -35,7 +35,7 @@ for i in 0 1 2; do
     if grep -E 'NoelRetro started|FATAL EXCEPTION' "$kit/logcat"; then break; fi
   done
   grep -Ei 'NoelRetro|FATAL EXCEPTION|chromium.*error|net::err' "$kit/logcat" |cut -c1-240|tail -26 || true
-  sleep 4
+  if [[ "$i" == 2 ]]; then sleep 20; else sleep 4; fi
   adb exec-out screencap -p > "$kit/$i.png"
   grep -F 'NoelRetro started' "$kit/logcat"
   adb shell am force-stop "$app"

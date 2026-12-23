@@ -1,7 +1,7 @@
 extends RefCounted
 const Cart=preload("res://editor/retro_cart.gd")
 const Android=preload("res://exporters/build.gd")
-const CORES=["fceumm","snes9x","mupen64plus_next"]
+const CORES=["fceumm","snes9x","parallel_n64"]
 const COMMON=["loader.js","emulator.min.js","emulator.min.css","compression/extract7z.js","compression/extractzip.js"]
 const PLAYER=["Player.exe","Microsoft.Web.WebView2.Core.dll","Microsoft.Web.WebView2.WinForms.dll","WebView2Loader.dll","WebView2-LICENSE.txt"]
 const HTML="""<!doctype html><html lang="es"><head><meta charset="utf-8">

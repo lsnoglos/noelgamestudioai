@@ -241,7 +241,7 @@ func install_sync():
 	var archive=ProjectSettings.globalize_path("user://retro-"+Crypto.new().generate_random_bytes(8).hex_encode()+".7z")
 	var code=OS.execute(curl,["-fsSL","--max-time","900","--retry","1","https://github.com/EmulatorJS/EmulatorJS/releases/download/v4.2.3/4.2.3.7z","-o",archive],installer_log,true)
 	if code==0 and FileAccess.get_sha256(archive)=="07d451bc06fa3ad04ab30d9b94eb63ac34ad0babee52d60357b002bde8f3850b":
-		code=OS.execute(seven,["x","-y","-o"+engine.runtime.get_base_dir(),archive,"data/loader.js","data/emulator.min.*","data/compression/*","data/cores/fceumm-*","data/cores/snes9x-*","data/cores/mupen64plus_next-*","data/cores/reports/*.json"],installer_log,true)
+		code=OS.execute(seven,["x","-y","-o"+engine.runtime.get_base_dir(),archive,"data/loader.js","data/emulator.min.*","data/compression/*","data/cores/fceumm-*","data/cores/snes9x-*","data/cores/parallel_n64-*","data/cores/reports/*.json"],installer_log,true)
 	else: code=1
 	DirAccess.remove_absolute(archive)
 	if code: return ""
