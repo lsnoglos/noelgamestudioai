@@ -14,7 +14,8 @@ static func integer(x,lo,hi):
 	return V.finite(x,lo,hi) and floor(x)==x
 
 static func validate(d):
-	if d.tableau!=1 or d.has("chess") or d.has("racing"): return "Formato de escena incompatible"
+	if d.has("closing") and not V.string_keys(d,["closing"],180): return "Créditos incorrectos"
+	if not integer(d.tableau,1,1) or d.has("chess") or d.has("racing"): return "Formato de escena incompatible"
 	for a in d.levels:
 		if not a is Dictionary or not a.get("set") is Dictionary: return "Falta la escena"
 		var s=a.set
@@ -25,7 +26,9 @@ static func validate(d):
 			if not p is Dictionary or not integer(p.get("type"),0,12) or not V.finite(p.get("x"),45,W-45) or not V.finite(p.get("y"),410,600) or not V.finite(p.get("scale"),.6,1.7) or not integer(p.get("color"),0,4) or not integer(p.get("modules"),1,4) or not V.finite(p.get("speed"),25,240) or not integer(p.get("hp"),1,80): return "Ficha de escena inválida"
 			if not p.get("parts") is Array or p.parts.size()!=4: return "Faltan piezas"
 			for part in p.parts:
-				if not integer(part,0,3): return "Pieza inválida"
+				if part is String:
+					if not d.assets.has(part) or not d.assets[part] is Dictionary or d.assets[part].get("local")!=true: return "Dibujo ausente"
+				elif not integer(part,0,3): return "Pieza inválida"
 			if p.type==0: hero+=1
 			if p.type==12: gate+=1
 		if hero!=1 or gate!=1: return "Se necesita un protagonista y un destino"

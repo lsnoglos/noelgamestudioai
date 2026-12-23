@@ -21,7 +21,7 @@ var zoom=1.0
 var focus=550.0
 var drag=-1
 var start
-var prev
+var drawings=preload("res://runtime/sprites.gd").new()
 var held={}
 var hover_pose=0
 var sound
@@ -45,7 +45,9 @@ static func load_art():
 			glow.set_pixel(x,y,Color(1,1,1,f*f))
 	halo=ImageTexture.create_from_image(glow)
 
-func setup(d,index=0,edit=false):
+func setup(d,index=0,edit=false,folder="res://"):
+	drawings.root=folder
+	drawings.entries=d.assets
 	load_art()
 	clip_contents=true
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -112,6 +114,7 @@ func _gui_input(e):
 	if not session.doc: return
 	if not editing:
 		var idx=-1
+		if e is InputEventMouseButton and e.device==InputEvent.DEVICE_ID_EMULATION: return
 		if e is InputEventScreenTouch or e is InputEventScreenDrag: idx=e.index
 		elif not e is InputEventMouseButton: return
 		accept_event()
@@ -125,11 +128,15 @@ func _gui_input(e):
 		if exit_fn and at.x>1000 and at.y<73:
 			exit_fn.call()
 			return
-		if at.x>926 and at.y<73: session.press(KEY_P)
-		elif session.mode!="fight": session.press(KEY_ENTER)
+		if session.mode in ["fight","pause"] and at.x>926 and at.y<73: session.press(KEY_P)
+		elif session.mode!="fight":
+			session.press(KEY_ENTER)
+			if session.mode=="fight": print("Tableau | partida")
 		else:
 			var key=KEY_A if at.x<123 else (KEY_D if at.x<275 else (KEY_K if at.x<880 else (KEY_W if at.x<980 else KEY_J)))
 			held[idx]=key
+			if key==KEY_D: print("Tableau | avanzar")
+			if key==KEY_J: print("Tableau | disparar")
 			session.press(key)
 		return
 	if e is InputEventMouseButton:
@@ -207,6 +214,14 @@ func structure(o):
 
 # Joint space is local to the hip. Split sleeves and trousers at elbows and knees.
 func limb(skin,id,at,w,h,bend,tint,u=0.0,v=1.0):
+	if skin is String:
+		var custom=drawings.texture(drawings.entries[skin])
+		if custom:
+			draw_set_transform_matrix(draw_base*Transform2D(bend,at))
+			var region=Rect2(0,custom.get_height()*u,custom.get_width(),custom.get_height()*(v-u))
+			draw_texture_rect_region(custom,Rect2(-w*.47,-3,w,h+5),region,tint)
+			return
+		skin=0
 	var tile=TILES[id]
 	var row=JOINTS[skin]
 	var src=Rect2(tile[0],lerpf(row[0],row[1],u),tile[1]-tile[0],(row[1]-row[0])*(v-u))
@@ -251,7 +266,7 @@ func actor(o):
 	for side in [-1,1]:
 		if side==1:
 			limb(r[1],1,Vector2(lean*.5,-51),54 if large else 43,53,.12 if enemy else .05,c)
-			limb(r[0],0,shoulder+Vector2(8 if enemy else 0,-37),48 if large or r[0]==2 else 40,38,.15 if enemy else -.04,c)
+			limb(r[0],0,shoulder+Vector2(8 if enemy else 0,-37),48 if large or (not r[0] is String and r[0]==2) else 40,38,.15 if enemy else -.04,c)
 		var up=-1.1+side*.22 if enemy else (-1.05 if side==-1 else -.48)
 		if fire: up=-1.52 if enemy else -.82
 		var arm=shoulder+Vector2(-5*side,0)
@@ -364,18 +379,23 @@ func hud():
 	var h=session.hero
 	var title=session.doc.levels[session.level].name
 	var m=session.mode
+	if m=="end":
+		for n in 60:
+			var pos=Vector2(fposmod(n*111+sin(clock+n)*63,1100),fposmod(620+n*83-clock*(41+n),620))
+			light(pos,15,Color(.48,1,.9,.82))
+			draw_circle(pos,2,ICE)
 	if m not in ["fight","pause"]:
 		panel(0,0,1100,620,Color(.01,.025,.055,.18))
 		panel(0,382,1100,238)
 		panel(54,416,49,3,GOLD)
-		var headings={"intro":title,"lost":"Vuelve a levantarte","won":"Sector a salvo","end":"León vuelve a respirar"}
+		var headings={"intro":title,"lost":"Vuelve a levantarte","won":"Sector a salvo","end":"León vuelve a respirar" if session.scene.cure else "Misión cumplida"}
 		var chapter="%02d   /   %02d"%[session.level+1,session.doc.levels.size()]
 		label(session.doc.name.to_upper()+"     •     "+chapter,116,424,16,GOLD)
 		label(headings[m],51,479,44,INK,990)
 		var msg=session.scene.intro
 		if m=="lost": msg="La ciudad aún te necesita. Volvé a intentarlo desde este sector."
 		if m=="won": msg="Siguiente parada   ·   "+session.doc.levels[session.level+1].name
-		if m=="end": msg="Bien hecho, soldado. Has salvado el mundo.     •     Idea y creación   "+session.doc.author+"  +  ChatGPT"
+		if m=="end": msg=session.doc.get("closing","Aventura completada   ·   "+session.doc.author)
 		draw_multiline_string(ThemeDB.fallback_font,Vector2(55,514),msg,HORIZONTAL_ALIGNMENT_LEFT,950,20,2,INK)
 		label("TOCA PARA CONTINUAR    /    ENTER" if m!="end" else "VOLVER A JUGAR    /    ENTER",55,593,16,ICE)
 		if m=="intro" and session.level==0: label("A D   Mover     W   Saltar     J   Plasma     K   Arco",565,593,16,INK)

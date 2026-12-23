@@ -52,10 +52,30 @@ func run():
 	edit.add_level(true)
 	check(app.db.data.levels.size()==8,"Duplicar área")
 	edit.remove_area()
+	var pad=edit.draw_part(0,0)
+	pad.source.fill_rect(Rect2i(12,12,27,33),Color.TOMATO)
+	pad.confirmed.emit()
+	pad.hide()
+	await process_frame
+	var part=app.area().set.cast[0].parts[0]
+	if not check(part is String and app.db.data.assets.has(part),"Adjuntar dibujo"):
+		quit(1)
+		return
 	edit.play()
 	await process_frame
 	var game=edit.preview
-	game.session.press(KEY_ENTER)
+	var tap=InputEventScreenTouch.new()
+	tap.index=0
+	tap.position=game.size*.5
+	tap.pressed=true
+	game._gui_input(tap)
+	check(game.session.mode=="fight","Continuar con toque")
+	tap.position=game.offset()+Vector2(176,563)*game.mag
+	game._gui_input(tap)
+	check(game.held.get(0)==KEY_D,"Botón táctil de avance")
+	tap.pressed=false
+	game._gui_input(tap)
+	check(not game.held,"Soltar botón")
 	game.session.tick(.04,1,true)
 	check(game.session.hero.x!=app.area().set.cast[0].x,"Simulación aislada")
 	edit.stop()
@@ -63,6 +83,7 @@ func run():
 	check(app.db.save(path) and app.db.open(path) and app.db.data.levels.size()==7 and app.area().set.cast[0].parts[3]==3,"NLS "+app.db.error)
 	var build=preload("res://exporters/build.gd").new()
 	check(build.stage(app.db.data,app.db.root,"Android") and FileAccess.file_exists(build.work+"/assets/retablo00.webp.bytes"),"Juego autónomo "+build.error)
+	check(FileAccess.file_exists(build.work+"/resources/"+part+".png.bytes"),"Dibujo incluido en el juego")
 	print("GAME_DIR=",build.work)
 	await process_frame
 	quit(int(failed))

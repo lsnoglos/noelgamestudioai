@@ -143,7 +143,7 @@ func reload_view(i=-1):
 		btn.clip_text=true
 		btn.tooltip_text=a.name
 		btn.alignment=HORIZONTAL_ALIGNMENT_LEFT
-	view.setup(db.data,app.idx,true)
+	view.setup(db.data,app.idx,true,db.root)
 	view.drag=-1
 	select(i if i<view.session.scene.cast.size() else -1)
 
@@ -195,10 +195,17 @@ func select(i):
 		U.section(right,"Personaje articulado")
 		for k in 4:
 			U.label(right,T.PARTS[k],13,U.DIM)
-			U.choice(right,T.LOOKS,T.LOOKS[o.parts[k]],func(v):
+			var looks=T.LOOKS.duplicate()
+			var custom=o.parts[k] is String
+			if custom: looks.append("Personalizado")
+			U.choice(right,looks,looks.back() if custom else looks[o.parts[k]],func(v):
+				if v=="Personalizado": return
 				var parts=db.data.levels[app.idx].set.cast[i].parts.duplicate()
 				parts[k]=T.LOOKS.find(v)
 				change(parts,i,"parts"))
+			var brush_row=U.row(right)
+			U.stretch(U.action(brush_row,"Dibujar",draw_part.bind(i,k)))
+			U.stretch(U.action(brush_row,"PNG…",import_part.bind(i,k)))
 		var clips=["Reposo","Correr","Atacar"]
 		U.choice(right,clips,clips[0],func(v): view.hover_pose=clips.find(v))
 		U.number(right,"Rapidez",o.speed,25,240,1,change.bind(i,"speed"))
@@ -212,6 +219,31 @@ func select(i):
 	if o.type not in [0,12]:
 		U.action(right,"Duplicar",duplicate_item)
 		U.action(right,"Eliminar",remove)
+
+func draw_part(i,slot):
+	var pad=preload("res://editor/tableau_paint.gd").new()
+	pad.show_pad(self,i,slot)
+	return pad
+
+func import_part(i,slot):
+	app.confirm("Usa una pieza PNG de tu autoría sobre fondo transparente. ¿Puedes incluirla en tu juego?",func():
+		app.choose(FileDialog.FILE_MODE_OPEN_FILE,["*.png ; Pieza propia"],attach.bind(i,slot)))
+
+func attach(path,i,slot):
+	var f=FileAccess.open(path,FileAccess.READ)
+	if not f or f.get_length()>4194304 or f.get_length()<24: return notify_text("Usa un PNG de hasta 4 MB.")
+	var buf=f.get_buffer(f.get_length())
+	var img=Image.new()
+	if buf.slice(16,20).hex_encode().hex_to_int()>1024 or buf.slice(20,24).hex_encode().hex_to_int()>1024 or img.load_png_from_buffer(buf)!=OK or not img.get_used_rect().has_area(): return notify_text("Usa un PNG con contenido de hasta 1024 × 1024.")
+	var name=db.ingest(path,"png")
+	if not name: return notify_text("No se pudo guardar el dibujo.")
+	var key=name.get_basename()
+	var d=db.data.duplicate(true)
+	var w=img.get_width()
+	var h=img.get_height()
+	d.assets[key]={"label":"Pieza propia","role":"adorno","file":name,"sha256":key,"local":true,"license":"Creación propia","author":d.author,"frames":[[0,0,w,h]],"fps":1,"w":w,"h":h,"layer":9}
+	d.levels[app.idx].set.cast[i].parts[slot]=key
+	if apply(d,"Dibujo aplicado y articulado"): reload_view(i)
 
 func apply(d,note):
 	if not db.apply(d,note):
@@ -238,7 +270,9 @@ func set_scene(v,key):
 func change(v,i,key):
 	var d=db.data.duplicate(true)
 	d.levels[app.idx].set.cast[i][key]=v
-	if apply(d,"Cambios aplicados"): view.session.scene.cast[i][key]=v
+	if apply(d,"Cambios aplicados"):
+		view.session.scene.cast[i][key]=v
+		if key=="parts": select(i)
 
 func move(i,x,y):
 	var d=db.data.duplicate(true)
@@ -308,7 +342,7 @@ func play():
 	preview.exit_fn=stop
 	app.add_child(preview)
 	preview.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	preview.setup(db.data.duplicate(true),app.idx)
+	preview.setup(db.data.duplicate(true),app.idx,false,db.root)
 	hide()
 
 func stop():

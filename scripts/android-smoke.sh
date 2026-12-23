@@ -106,6 +106,28 @@ for _ in {1..40}; do
                     grep -F "Ajedrez LR listo" "$sandbox/chess.log"
                     if grep -E 'SCRIPT ERROR|FATAL EXCEPTION' "$sandbox/chess.log"; then exit 1; fi
                 fi
+                if [[ -n "${1:-}" && -f "$(dirname "$1")/LeonLuz-Android.apk" ]]; then
+                    adb install -r "$(dirname "$1")/LeonLuz-Android.apk"
+                    adb logcat -c
+                    luz=org.noel.luz8d3f09bc7f8e4dfa
+                    adb shell monkey -p "$luz" 1
+                    for _ in {1..40}; do
+                        adb logcat -d > "$sandbox/luz.log"
+                        if grep -F 'Ceniza y luz | 2.5D' "$sandbox/luz.log"; then break; fi
+                        sleep 2
+                    done
+                    sleep 3
+                    adb shell input tap 600 430
+                    sleep 2
+                    adb shell input swipe 205 648 205 648 900
+                    adb shell input tap 1190 646
+                    sleep 2
+                    adb shell pidof "$luz"
+                    adb logcat -d > "$sandbox/luz.log"
+                    for action in partida avanzar disparar; do grep -F "Tableau | $action" "$sandbox/luz.log"; done
+                    if grep -E 'SCRIPT ERROR|FATAL EXCEPTION' "$sandbox/luz.log"; then exit 1; fi
+                    adb exec-out screencap -p > "$RUNNER_TEMP/race-check/LeonLuz.png"
+                fi
                 exit 0
             fi
         done

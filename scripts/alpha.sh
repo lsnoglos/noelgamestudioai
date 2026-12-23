@@ -56,6 +56,7 @@ python3 tests/verify_release.py "$out"
 python3 scripts/update_bundle.py "$out"
 "$godot" --headless --script tests/tableau_delivery.gd -- "$out" Android
 unzip -tq "$out/LeonLuz-Android.apk"
+python3 tests/tableau_apk.py "$out"
 
 "$godot" --headless --script tests/leon.gd -- "$out"
 test -s "$out/LeonCeniza.apk"

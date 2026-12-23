@@ -77,6 +77,7 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 		if d.has("tableau"):
 			game.tableau=d.tableau
 			game.id=d.id
+			if d.has("closing"): game.closing=d.closing
 			game.author=d.get("author","")
 			for key in preload("res://runtime/tableau.gd").ART:
 				var file="assets/"+key+".webp"
@@ -93,6 +94,10 @@ func stage(d,folder,target,package="org.noel.bosque",version="1.0"):
 	if target in ["Windows","Android","Linux"] and d.has("lan"): game.lan=d.lan
 	var credits=["Godot Engine · MIT · godotengine.org/license"]
 	for a in d.levels:
+		if d.has("tableau"):
+			for o in a.set.cast:
+				for part in o.parts:
+					if part is String: game.assets[part]=d.assets[part].duplicate(true)
 		for obj in a.objects:
 			if not game.assets.has(obj.asset): game.assets[obj.asset]=d.assets[obj.asset].duplicate(true)
 	for k in d.audio: game.audio[k]=d.audio[k].duplicate(true)

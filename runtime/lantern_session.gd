@@ -102,12 +102,14 @@ func shoot(arc):
 	cooldown=.56 if arc else .21
 	hero.strike=.135
 	var nearest=701
+	var aim=hero.y-94-hero.jump
 	for o in scene.cast:
 		var dx=o.x-hero.x
 		if o.type>0 and o.type<5 and absf(dx)<nearest:
 			nearest=absf(dx)
+			aim=o.y-.55*T.dimensions(o).y
 			hero.dir=signf(dx) if dx else 1
-	bolt.append({"x":hero.x+hero.dir*12,"y":hero.y-94-hero.jump,"speed":hero.dir*955,"kind":2 if arc else 1,"ttl":.84})
+	bolt.append({"x":hero.x+hero.dir*12,"y":hero.y-94-hero.jump,"vy":(aim-(hero.y-94-hero.jump))*955/maxf(60,nearest),"target":aim,"speed":hero.dir*955,"kind":2 if arc else 1,"ttl":.84})
 	cue.emit("energy_nova" if arc else "energy_plasma")
 
 func hurt(n):
@@ -194,6 +196,7 @@ func tick(dt,axis,firing):
 		if mode!="fight": return
 	for b in bolt.duplicate():
 		b.x+=dt*b.speed
+		if b.kind: b.y=move_toward(b.y,b.target,absf(b.vy)*dt)
 		b.ttl-=dt
 		if b.ttl<=0:
 			bolt.erase(b)

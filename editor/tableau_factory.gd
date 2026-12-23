@@ -27,6 +27,8 @@ static func create(demo=true):
 	d.graphics.height=620
 	d.genre="Acción lateral"
 	d.tableau=1
+	if demo: d.id="8d3f09bc7f8e4dfa"
+	if demo: d.closing="Bien hecho, soldado. Has salvado el mundo.    •    Idea: Noel López    /    Creación: Noel López + ChatGPT"
 	d.author="Noel López" if demo else ""
 	d.levels=[]
 	if demo:
